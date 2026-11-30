@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
 import { BookOpenText, Code2, Mail, Linkedin, Github } from "lucide-react";
+import SectionHeading from "@/components/SectionHeading";
 import { trackEvent } from "@/utils/analytics";
 
 type ContactItem = {
@@ -14,7 +14,7 @@ type ContactItem = {
 const contacts: ContactItem[] = [
   {
     label: "Email",
-    icon: <Mail className="w-4 h-4" />,
+    icon: <Mail className="w-4 h-4" aria-hidden="true" />,
     link: "mailto:kaushikyellanki@gmail.com",
     eventName: "email_click",
     trackingParams: {
@@ -24,7 +24,7 @@ const contacts: ContactItem[] = [
   },
   {
     label: "LinkedIn",
-    icon: <Linkedin className="w-4 h-4" />,
+    icon: <Linkedin className="w-4 h-4" aria-hidden="true" />,
     link: "https://www.linkedin.com/in/yellankikaushik/",
     eventName: "linkedin_click",
     trackingParams: {
@@ -34,7 +34,7 @@ const contacts: ContactItem[] = [
   },
   {
     label: "GitHub",
-    icon: <Github className="w-4 h-4" />,
+    icon: <Github className="w-4 h-4" aria-hidden="true" />,
     link: "https://github.com/YellankiKaushik",
     eventName: "github_click",
     trackingParams: {
@@ -44,7 +44,7 @@ const contacts: ContactItem[] = [
   },
   {
     label: "Medium",
-    icon: <BookOpenText className="w-4 h-4" />,
+    icon: <BookOpenText className="w-4 h-4" aria-hidden="true" />,
     link: "https://medium.com/@kaushikyellanki",
     eventName: "contact_medium_click",
     secondaryEventName: "medium_click",
@@ -56,7 +56,7 @@ const contacts: ContactItem[] = [
   },
   {
     label: "Dev.to",
-    icon: <Code2 className="w-4 h-4" />,
+    icon: <Code2 className="w-4 h-4" aria-hidden="true" />,
     link: "https://dev.to/kaushikyellanki",
     eventName: "contact_devto_click",
     secondaryEventName: "devto_click",
@@ -68,77 +68,31 @@ const contacts: ContactItem[] = [
   },
 ];
 
-const GetInTouchSection = () => {
+export default function GetInTouchSection() {
   return (
-    <section className="py-8 md:py-10 px-4 relative overflow-hidden">
-
-      <motion.div
-        className="absolute inset-0 bg-gradient-cyber opacity-8"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 0.08 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1 }}
-      />
-
-      <div className="container mx-auto max-w-5xl relative z-10">
-
-        {/* Heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-2xl md:text-3xl font-bold text-white mb-3 text-center text-glow"
-        >
-          Get in Touch
-        </motion.h2>
-
-        <p className="text-center text-white/80 text-sm md:text-base font-semibold mb-8">
-          Open to full-time software and AI roles, AI product work, secure AI integrations, project collaboration, and technical conversations.
-        </p>
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-          {contacts.map((item, index) => (
-            <motion.a
-              key={index}
-              href={item.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                if (item.eventName) {
-                  trackEvent(item.eventName, item.trackingParams);
-                }
-
-                if (item.secondaryEventName) {
-                  trackEvent(item.secondaryEventName, item.trackingParams);
-                }
-              }}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08, duration: 0.4 }}
-              whileHover={{ y: -4, scale: 1.02 }}
-              className="
-                glass-card
-                h-12 px-4
-                flex items-center gap-2
-                text-sm
-                justify-center
-                whitespace-nowrap
-                hover-glow
-              "
-            >
-              <span className="text-primary-light">
-                {item.icon}
-              </span>
-              <span className="text-white">
-                {item.label}
-              </span>
-            </motion.a>
-          ))}
-        </div>
+    <footer id="contact" className="contact-ending" tabIndex={-1} aria-labelledby="contact-title">
+      <div className="wrap contact-content">
+        <SectionHeading
+          id="contact-title"
+          title="Get in Touch"
+          description="I'm open to software and AI roles, project collaborations, and conversations about building practical AI systems."
+        />
+        <nav className="contact-links" aria-label="Contact and social profiles">
+          {contacts.map(item => {
+            const isEmail = item.label === "Email";
+            return (
+              <a key={item.label} href={item.link} className={isEmail ? "contact-email golden-surface" : "golden-surface"}
+                target={isEmail ? undefined : "_blank"} rel={isEmail ? undefined : "noopener noreferrer"}
+                onClick={() => {
+                  if (item.eventName) trackEvent(item.eventName, item.trackingParams);
+                  if (item.secondaryEventName) trackEvent(item.secondaryEventName, item.trackingParams);
+                }}>
+                {item.icon}<span>{isEmail ? item.link.slice("mailto:".length) : item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
       </div>
-    </section>
+    </footer>
   );
-};
-
-export default GetInTouchSection;
+}
