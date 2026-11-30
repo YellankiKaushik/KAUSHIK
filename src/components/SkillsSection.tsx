@@ -1,28 +1,16 @@
-import { motion } from "framer-motion";
-import {
-  BrainCircuit,
-  Cloud,
-  Code2,
-  Database,
-  GitBranch,
-  PenTool,
-  Server,
-  Trophy,
-  Users,
-} from "lucide-react";
-
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import SectionHeading from "@/components/SectionHeading";
 
 const skills = [
   {
     category: "Languages",
-    icon: <Code2 className="w-4 h-4" />,
-    /* context: "Used across AI prototypes, React/Vite interfaces, Python ML workflows, and deployed portfolio projects.", */
+
     items: ["Python", "JavaScript", "TypeScript", "HTML", "CSS"],
   },
   {
     category: "AI & Machine Learning",
-    icon: <BrainCircuit className="w-4 h-4" />,
-    /* context: "Visible in AGROGUIA.AI, YouTube Review, AI Crowd Intelligence, Sistemaa Electoral, and internship ML evaluation work.", */
+
     items: [
       "scikit-learn",
       "PyTorch",
@@ -37,8 +25,7 @@ const skills = [
   },
   {
     category: "Web Development",
-    icon: <PenTool className="w-4 h-4" />,
-    /* context: "Used to build recruiter-facing dashboards, AI product interfaces, case-study pages, and the portfolio assistant UI.", */
+
     items: [
       "React",
       "Next.js",
@@ -50,8 +37,7 @@ const skills = [
   },
   {
     category: "Backend / APIs",
-    icon: <Server className="w-4 h-4" />,
-    /* context: "Supported by full-stack projects with serverless routes, API integrations, auth foundations, and data-backed workflows.", */
+
     items: [
       "Node.js",
       "Express",
@@ -70,8 +56,7 @@ const skills = [
   },
   {
     category: "Data & Visualization",
-    icon: <Database className="w-4 h-4" />,
-    /* context: "Shown through Tableau work, Recharts dashboards, sentiment analysis views, and model-output interpretation.", */
+
     items: [
       "Tableau",
       "Recharts",
@@ -84,8 +69,7 @@ const skills = [
   },
   {
     category: "Tools & Development Workflow",
-    icon: <GitBranch className="w-4 h-4" />,
-    /* context: "Used for open-source project work, documentation, version control, testing, and deployment-ready builds.", */
+
     items: [
       "Git",
       "GitHub",
@@ -97,8 +81,7 @@ const skills = [
   },
   {
     category: "Deployment & Platforms",
-    icon: <Cloud className="w-4 h-4" />,
-    /* context: "Supported by live projects deployed across frontend, serverless, Streamlit, and Google Cloud environments.", */
+
     items: [
       "GitHub Pages",
       "Vercel",
@@ -109,8 +92,7 @@ const skills = [
   },
   {
     category: "Product / Builder Skills",
-    icon: <Trophy className="w-4 h-4" />,
-    /* context: "Demonstrated through practical AI products, hackathon prototypes, and challenge participation pages.", */
+
     items: [
       "Hackathon Execution",
       "Time-Bound Building",
@@ -123,8 +105,7 @@ const skills = [
   },
   {
     category: "Professional Skills",
-    icon: <Users className="w-4 h-4" />,
-    /* context: "Supported by internship work, community roles, event promotion, team collaboration, and technical communication.", */
+
     items: [
       "Analytical Thinking",
       "Structured Problem Solving",
@@ -137,104 +118,78 @@ const skills = [
   },
 ];
 
-const SkillsSection = () => {
+const capabilities = [
+  {
+    title: "Applied AI",
+    use: "I combine local weather and farm profiles with language model output to generate structured guidance for a farm dashboard.",
+    tools: "Next.js, OpenRouter, OpenWeather",
+    slug: "agroguia-ai",
+    example: "AGROGUIA.AI",
+  },
+  {
+    title: "Full-stack applications & integrations",
+    use: "I connect browser voice capture, local storage and Notion sync so spoken thoughts become tasks people can return to.",
+    tools: "React, TypeScript, Web Speech API, Notion API",
+    slug: "hazlo",
+    example: "Hazlo",
+  },
+  {
+    title: "Data analysis & visualization",
+    use: "I turn YouTube comments and transcripts into summaries and sentiment charts that make viewer feedback easier to review.",
+    tools: "Python, Flask, YouTube Data API, Recharts",
+    slug: "youtube-review",
+    example: "Integrated Review of YouTube Videos",
+  },
+  {
+    title: "Backend, APIs & deployment",
+    use: "I built a rule-based voter education flow with Gemini for open-ended questions, then packaged the service for Cloud Run.",
+    tools: "Express, Google Gemini, Docker, Google Cloud Run",
+    slug: "sistemaa-electoral",
+    example: "Sistemaa Electoral",
+  },
+];
+
+export default function SkillsSection() {
   return (
-    <section className="py-12 px-4 relative overflow-hidden">
-
-      {/* SAME background as Education */}
-      <motion.div
-        className="absolute inset-0 bg-gradient-cyber opacity-5"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 0.05 }}
-        viewport={{ once: true }}
-        transition={{ duration: 2 }}
+    <div className="wrap band expertise">
+      <SectionHeading
+        id="skills-title"
+        title="Skills & Expertise"
+        description="I build across AI, web applications, data and APIs. These projects show how I put those skills to work."
       />
 
-      {/* SAME floating glows as Education */}
-      <motion.div
-        className="absolute top-32 right-16 w-32 h-32 bg-gradient-neon rounded-full blur-3xl opacity-8"
-        animate={{ x: [0, -20, 0], y: [0, 15, 0] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-      />
+      <div className="expertise-grid">
+        {capabilities.map(capability => (
+          <article className="capability golden-surface" key={capability.slug}>
+            <h3 className="record-title">{capability.title}</h3>
+            <p className="copy">{capability.use}</p>
+            <p className="meta capability-stack">{capability.tools}</p>
+            <Link className="text-link capability-proof" to={"/project/" + capability.slug}>
+              <span>{capability.example}</span><ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
+      </div>
 
-      <motion.div
-        className="absolute bottom-32 left-16 w-20 h-20 bg-gradient-cosmic rounded-full blur-2xl opacity-8"
-        animate={{ x: [0, 25, 0], y: [0, -12, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 8 }}
-      />
-
-      <div className="container mx-auto max-w-6xl relative z-10">
-
-        {/* SAME heading style as Education */}
-        <motion.h2
-          initial={{ opacity: 0, y: -30, scale: 0.9 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
-          className="text-3xl font-bold text-white mb-10 text-center text-glow"
-        >
-          Skills & Expertise
-        </motion.h2>
-
-        <div className="space-y-8">
-          {skills.map((category, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              whileHover={{ y: -2 }}
-              className="glass-card p-6 hover-glow"
-            >
-              <div className="flex items-start gap-4">
-
-                {/* ORIGINAL ICON STYLE (UNCHANGED) */}
-                <div className="p-2 bg-gradient-cosmic rounded-lg">
-                  <div className="w-4 h-4 text-white flex items-center justify-center">
-                    {category.icon}
-                  </div>
-                </div>
-
-                <div className="flex-1">
-                  <h3 className="text-xl font-semibold text-white mb-4">
-                    {category.category}
-                  </h3>
-
-                  <p className="mb-5 max-w-3xl text-sm leading-relaxed text-white/65">
-                    {"context" in category ? String(category.context) : null}
-                  </p>
-
-                  <div className="flex flex-wrap gap-3">
-                    {category.items.map((skill, i) => (
-                      <motion.span
-                        key={i}
-                        whileHover={{ scale: 1.02 }}
-                        className="
-                          px-4 py-2
-                          bg-gradient-cosmic/20
-                          text-primary-light
-                          rounded-full
-                          text-sm
-                          border border-primary/30
-                          hover:border-primary/60
-                          transition-all
-                          backdrop-blur-sm
-                        "
-                      >
-                        {skill}
-                      </motion.span>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-            </motion.div>
+      <details className="capability-inventory">
+        <summary className="golden-surface">
+          <span>
+            <span className="inventory-title">View full technology &amp; skills list</span>
+            <span className="meta inventory-hint">Nine categories, from languages to professional skills.</span>
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="inventory-grid">
+          {skills.map(group => (
+            <div className="inventory-group golden-surface" key={group.category}>
+              <h3>{group.category}</h3>
+              <ul className="inventory-items" role="list">
+                {group.items.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
           ))}
         </div>
-      </div>
-    </section>
+      </details>
+    </div>
   );
-};
-
-export default SkillsSection;
+}
