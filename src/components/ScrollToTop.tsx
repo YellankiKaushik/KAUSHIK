@@ -1,14 +1,26 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { trackPageView } from "@/utils/analytics";
 
 export default function ScrollToTop() {
-  const { pathname, search } = useLocation();
-
+  const { pathname, search, hash, key, state } = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
-    window.scrollTo(0, 0);
-    trackPageView(`${window.location.pathname}${search}`, document.title);
+    if (pathname === "/" && (hash === "#about" || hash === "#FeaturedInSection")) {
+      navigate({ pathname, search, hash: "#home" }, { replace: true, state });
+      return;
+    }
+    const fragment = hash.slice(1);
+    const target = fragment && document.getElementById(fragment);
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, search, hash, key, state, navigate]);
+  useEffect(() => {
+    trackPageView(window.location.pathname + search, document.title);
   }, [pathname, search]);
-
   return null;
 }

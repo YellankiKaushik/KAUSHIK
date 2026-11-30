@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
 import { useEffect } from "react";
-import Navigation from "@/components/Navigation";
 import HeroSection from "@/components/HeroSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import EducationSection from "@/components/EducationSection";
@@ -8,10 +6,7 @@ import ProjectsSection from "@/components/ProjectsSection";
 import CertificationsSection from "@/components/CertificationsSection";
 import SkillsSection from "@/components/SkillsSection";
 import AchievementsSection from "@/components/AchievementsSection";
-import FeaturedInSection from "@/components/FeaturedInSection";
-import GetInTouchSection from "@/components/GetInTouchSection";
 import { setPageSeo } from "@/utils/seo";
-import { SignalDailySection } from "@/components/SignalDaily";
 
 const Index = () => {
   useEffect(() => {
@@ -21,55 +16,36 @@ const Index = () => {
     );
   }, []);
 
-  return (
-    <>
-      <Navigation />
+  useEffect(() => {
+    const targets = document.querySelectorAll(
+      "main > section:not(#home) .section-title, " +
+      "#experience .record-row, #skills .capability, #projects .project-feature, " +
+      "#certifications .credential-card, #contact .contact-content > *"
+    );
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute("data-revealed", "");
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -32px 0px", threshold: 0.08 });
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="pt-20"
-      >
-        <section id="home">
-          <HeroSection />
-        </section>
+    targets.forEach(target => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      targets.forEach(target => target.removeAttribute("data-revealed"));
+    };
+  }, []);
 
-        <section id="FeaturedInSection">
-          <FeaturedInSection />
-        </section>
-
-        <section id="experience">
-          <ExperienceSection />
-        </section>
-
-        <section id="skills">
-          <SkillsSection />
-        </section>
-
-        <section id="projects">
-          <ProjectsSection />
-        </section>
-
-        <section id="education">
-          <EducationSection />
-        </section>
-
-        <section id="certifications">
-          <CertificationsSection />
-        </section>
-
-        <section id="achievements">
-          <AchievementsSection />
-        </section>
-
-        <section id="contact">
-          <GetInTouchSection />
-        </section>
-        <SignalDailySection />
-      </motion.div>
-    </>
-  );
+  return <>
+    <section id="home" tabIndex={-1} aria-label="Introduction"><HeroSection /></section>
+    <section id="experience" tabIndex={-1} aria-label="Experience"><ExperienceSection /></section>
+    <section id="skills" tabIndex={-1} aria-labelledby="skills-title"><SkillsSection /></section>
+    <section id="projects" tabIndex={-1} aria-label="Selected work"><ProjectsSection /></section>
+    <section id="education" tabIndex={-1} aria-label="Education"><EducationSection /></section>
+    <section id="certifications" tabIndex={-1} aria-label="Certifications"><CertificationsSection /></section>
+    <section id="achievements" tabIndex={-1} aria-label="Achievements"><AchievementsSection /></section>
+  </>;
 };
 
 export default Index;
