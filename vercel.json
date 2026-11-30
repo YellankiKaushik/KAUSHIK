@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "portfolio-upgrades-2026": false
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
