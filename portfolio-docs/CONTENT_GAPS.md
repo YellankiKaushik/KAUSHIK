@@ -16,7 +16,6 @@ EXTRACTED from repository audit. This file identifies what needs manual review o
 - `public/*`
 - `README.md`
 - `docs/FINAL_PORTFOLIO_REBUILD_REPORT.md`
-- `PORTFOLIO_AUDIT_REPORT.md`
 
 ## Critical / High Priority
 
@@ -231,7 +230,6 @@ Priority missing links:
 NEEDS VERIFICATION:
 
 - Historical primary-URL ambiguity: resolved locally on 25 October 2026 using the owner-selected canonical host and Vercel redirect mapping; see the Live Portfolio URL entry below. Deployment verification of the correction is still pending.
-- Older `PORTFOLIO_AUDIT_REPORT.md` refers to GitHub Pages as live URL and older app state.
 - Challenge dates and statuses.
 - Certification validity.
 - UptoSkills period ended May 2026 in current data; verify no newer status exists.
