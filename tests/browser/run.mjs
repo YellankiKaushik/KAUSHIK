@@ -78,6 +78,9 @@ async function checkA11y(page, label) {
   const items = violations.map(({ id, impact }) => ({ id, impact }));
   console.log(`Accessibility ${label}: ${JSON.stringify(items)}`);
   assert.deepEqual(items.filter(({ impact }) => impact === "serious" || impact === "critical"), []);
+  assert.deepEqual(items.filter(({ id }) => [
+    "landmark-banner-is-top-level", "landmark-no-duplicate-banner", "landmark-unique",
+  ].includes(id)), []);
 }
 
 async function checkNavigationAndRoutes(page) {
