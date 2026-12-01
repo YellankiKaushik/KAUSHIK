@@ -1,4 +1,4 @@
-import { projects } from "./projects";
+import { projects } from "./projects.js";
 
 export type ChallengeDataStatus = "verified" | "needs-details";
 
