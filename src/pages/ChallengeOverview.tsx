@@ -20,7 +20,8 @@ function ChallengeLink({ challenge }: { challenge: ChallengeParticipation }) {
 export default function ChallengeOverview() {
   useEffect(() => {
     setPageSeo("Challenge & Participation Experience | Kaushik Yellanki",
-      "Kaushik Yellanki’s hackathon builds and challenge participation, with project details and links to available evidence.");
+      "Kaushik Yellanki's hackathon builds and challenge participation, with project details and links to available evidence.",
+      "/experience/challenge-participation");
     trackEvent("challenge_overview_view", { challenge_count: sortedChallenges.length });
   }, []);
 
