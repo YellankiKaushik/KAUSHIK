@@ -5,7 +5,11 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      fontFamily: { sans: ["var(--font)"], display: ["var(--display-font)"] },
+      fontFamily: {
+        sans: ["var(--font)"],
+        display: ["var(--display-font)"],
+        "section-heading": ["var(--section-heading-font)"],
+      },
       fontSize: {
         sm: ["var(--type-meta)", "1.5"],
         base: ["var(--type-body)", "1.6"],
@@ -21,7 +25,7 @@ export default {
         background: "var(--paper)",
         surface: "var(--surface)",
         line: "var(--line)",
-        primary: { DEFAULT: "#f59e0b", light: "var(--gold)", foreground: "var(--ink)" },
+        primary: { DEFAULT: "rgb(var(--amber-rgb) / <alpha-value>)", light: "var(--gold)", foreground: "var(--ink)" },
         accent: { DEFAULT: "var(--gold)", light: "var(--gold)" },
       },
     },
