@@ -35,12 +35,20 @@ export const setPageSeo = (
 
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+  let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
   if (canonicalPath === null) {
     canonical?.remove();
     ogUrl?.remove();
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.appendChild(robots);
+    }
+    robots.content = "noindex";
     return;
   }
 
+  robots?.remove();
   const url = new URL(canonicalPath, portfolioOrigin).href;
   if (!canonical) {
     canonical = document.createElement("link");
