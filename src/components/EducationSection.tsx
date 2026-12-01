@@ -42,7 +42,7 @@ export default function EducationSection() {
   return <div className="band soft"><div className="wrap">
     <SectionHeading title="Education" />
     <div className="section-records">{education.map(entry => <details key={entry.degree} className="disclosure golden-surface">
-      <summary>{entry.degree}<span className="meta block mt-1">{entry.school} · {entry.period}</span></summary>
+      <summary><span className="record-title">{entry.degree}</span><span className="meta block mt-1">{entry.school} · {entry.period}</span></summary>
       <div className="disclosure-body copy"><p>{entry.description}</p><p>{entry.gpa.trim()}</p><p>Coursework includes {entry.coursework.join(", ")}.</p></div>
     </details>)}</div>
   </div></div>;
