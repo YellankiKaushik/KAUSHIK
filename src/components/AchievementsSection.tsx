@@ -40,10 +40,10 @@ const achievements = [
 
 
 export default function AchievementsSection() {
-  return <div className="wrap band border-t border-line">
+  return <div className="wrap band">
     <SectionHeading title="Achievements" />
     <div className="section-records">{achievements.map(entry => <details className="disclosure golden-surface" key={entry.title}>
-      <summary>{entry.title}<span className="meta block">{entry.year}</span></summary>
+      <summary><span className="record-title">{entry.title}</span><span className="meta block">{entry.year}</span></summary>
       <div className="disclosure-body"><p className="copy">{entry.description}</p>
         <a href={entry.link} target="_blank" rel="noopener noreferrer" className="text-link">View related work ↗</a></div>
     </details>)}</div>
