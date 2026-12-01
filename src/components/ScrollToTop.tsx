@@ -48,7 +48,12 @@ export default function ScrollToTop() {
   }, [archive, key]);
 
   useEffect(() => {
-    trackPageView(window.location.pathname + search, document.title);
+    let current = true;
+    // Route effects update the title in the same commit.
+    queueMicrotask(() => {
+      if (current) trackPageView(window.location.pathname + search, document.title);
+    });
+    return () => { current = false; };
   }, [pathname, search]);
   return null;
 }
