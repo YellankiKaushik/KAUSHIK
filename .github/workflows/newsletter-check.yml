@@ -25,6 +25,20 @@ jobs:
       - run: npx --no-install tsc --noEmit -p tsconfig.node.json
       - run: npx --no-install eslint .
       - run: node --test tests/*.test.mjs
+      - name: Verify the packaged Vercel assistant
+        env:
+          VERCEL_TELEMETRY_DISABLED: '1'
+          npm_config_audit: 'false'
+          npm_config_fund: 'false'
+        run: |
+          mkdir -p .vercel
+          # Use the existing Vercel frontend build and package the function without fetching project environment values.
+          cat > .vercel/project.json <<'JSON'
+          {"projectId":"prj_portfolio-local-smoke","orgId":"team_portfolio-local-smoke","settings":{"framework":"vite","nodeVersion":"24.x","installCommand":"","buildCommand":"","outputDirectory":"dist-vercel.local"}}
+          JSON
+          npm exec --yes --package=vercel@54.4.1 -- vercel build --standalone --non-interactive --no-color
+          PORTFOLIO_VERCEL_OUTPUT=.vercel/output node --test tests/portfolio-chat.test.mjs
+          git diff --exit-code -- package.json package-lock.json
       - name: Reject high or critical production dependency advisories
         run: npm audit --omit=dev --audit-level=high
       - name: Audit the full dependency tree
