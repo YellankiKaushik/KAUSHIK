@@ -1,6 +1,6 @@
-import { experiences } from "./experiences";
-import { getAvailableProjectDemo, projects } from "./projects";
-import { challenges, sortedChallenges, verifiedChallenges } from "./challenges";
+import { experiences } from "./experiences.js";
+import { getAvailableProjectDemo, projects } from "./projects.js";
+import { challenges, sortedChallenges, verifiedChallenges } from "./challenges.js";
 
 const contactLinks = {
   email: "mailto:kaushikyellanki@gmail.com",
