@@ -1,0 +1,168 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { StaticRouter } from "react-router-dom/server.mjs";
+import { createServer } from "vite";
+
+let vite;
+let fixtureVite;
+let PortfolioPages;
+let archiveProjects;
+let projects;
+
+const publishedFixture = {
+  id: "test-edition",
+  version: 1,
+  slug: "test-edition",
+  title: "Test edition",
+  topic: "Test topic",
+  intro: "Test introduction",
+  closing: "Test closing",
+  publishedAt: "2026-12-01",
+  items: [{
+    headline: "Test story",
+    summary: "Test summary",
+    why: "Test editorial context",
+    source: "Test source",
+    url: "https://example.com/source",
+    published_at: "2026-11-30",
+  }],
+};
+
+const makeServer = (plugins = []) => createServer({
+  plugins: [{
+    // The home route's media initializes browser playback state during rendering.
+    name: "test-static-hero-media",
+    enforce: "pre",
+    load(id) {
+      if (id.replaceAll("\\", "/").endsWith("/src/components/HeroMedia.tsx")) return "export default function HeroMedia() { return null; }";
+    },
+  }, ...plugins],
+  appType: "custom",
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+});
+
+before(async () => {
+  vite = await makeServer();
+  ({ PortfolioPages } = await vite.ssrLoadModule("/src/App.tsx"));
+  ({ archiveProjects, projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
+});
+
+after(async () => {
+  await Promise.all([vite?.close(), fixtureVite?.close()]);
+});
+
+function renderRoute(path, Pages = PortfolioPages, basename = "/KAUSHIK/", state) {
+  const pathname = basename.replace(/\/$/, "") + path;
+  return renderToStaticMarkup(createElement(StaticRouter, { location: { pathname, state }, basename }, createElement(Pages)));
+}
+
+function displayedProjects(html) {
+  return [...html.matchAll(/aria-label="Read case study[^"]*" href="(?:\/KAUSHIK)?\/project\/([^"]+)"/g)].map(match => match[1]);
+}
+
+test("Selected Work keeps its six projects in order and links to the archive", () => {
+  const home = renderRoute("/");
+  assert.deepEqual(displayedProjects(home), ["agroguia-ai", "youtube-review", "hazlo", "ai-crowd-intelligence", "sistemaa-electoral", "gym-membership"]);
+  assert.match(home, /href="\/KAUSHIK\/projects"[^>]*>Explore More of My Work/);
+  assert.match(home, /id="contact"/);
+});
+
+test("homepage renders the restored records and the six aligned sibling sections", () => {
+  const home = renderRoute("/");
+  for (const id of ["experience", "skills", "projects", "education", "certifications", "achievements"]) {
+    assert.match(home, new RegExp(`<section id="${id}"[^>]*><div class="wrap band">`));
+  }
+  assert.equal((home.match(/class="record-card experience-card/g) ?? []).length, 5);
+  const skills = home.match(/<section id="skills"[\s\S]*?<\/section>/)[0];
+  assert.equal((skills.match(/class="skills-category golden-surface/g) ?? []).length, 9);
+  assert.equal((skills.match(/<li>/g) ?? []).length, 65);
+  assert.equal((skills.match(/<li>Streamlit<\/li>/g) ?? []).length, 2);
+  assert.equal((home.match(/class="record-card education-card/g) ?? []).length, 3);
+  assert.equal((home.match(/aria-label="Show certifications page [1-4]"/g) ?? []).length, 4);
+  assert.equal((home.match(/class="record-card achievement-card/g) ?? []).length, 5);
+  assert.match(home, /class="wrap contact-content"/);
+});
+
+test("the archive includes the reviewed additions and all ten detail routes still render", () => {
+  const archive = renderRoute("/projects");
+  assert.match(archive, /<h1[^>]*>All Projects<\/h1>/);
+  assert.match(archive, /href="\/KAUSHIK\/#projects"[^>]*>.*Back to Portfolio/);
+  assert.deepEqual(displayedProjects(archive), ["agroguia-ai", "youtube-review", "hazlo", "ai-crowd-intelligence", "sistemaa-electoral", "gym-membership", "krishi-seva", "psymatch", "vaaniplan", "google-product-analysis"]);
+  assert.match(archive, /href="https:\/\/github\.com\/YellankiKaushik\/Similarity-Dating-Platform"/);
+  assert.match(archive, /href="https:\/\/public\.tableau\.com\/app\/profile\/yellanki\.kaushik\/viz\/PublicInterestAnalysisofGoogleProducts\/Dashboard2"/);
+  assert.equal(archiveProjects.length, 10);
+  assert.doesNotMatch(archive, /id="contact"/);
+  assert.equal(projects.length, 10);
+  for (const project of projects) {
+    const detail = renderRoute(`/project/${project.slug}`);
+    assert.match(detail, /The problem/, project.slug);
+    assert.match(detail, /id="contact"/, project.slug);
+  }
+});
+
+test("project details show the return link for the visitor's collection", () => {
+  const direct = renderRoute("/project/hazlo");
+  assert.match(direct, /href="\/KAUSHIK\/#projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Selected work<\/a>/);
+  const fromArchive = renderRoute("/project/hazlo", PortfolioPages, "/KAUSHIK/", { fromProjectArchive: true });
+  assert.match(fromArchive, /href="\/KAUSHIK\/projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
+});
+
+test("the newsletter archive and missing-edition routes omit portfolio contact", () => {
+  for (const base of ["/KAUSHIK/", "/"]) {
+    const newsletter = renderRoute("/newsletter", PortfolioPages, base);
+    assert.match(newsletter, /<h1[^>]*>Signal Daily<\/h1>/);
+    assert.match(newsletter, /Edition archive/);
+    assert.doesNotMatch(newsletter, /id="contact"/);
+    const invalid = renderRoute("/newsletter/missing-edition", PortfolioPages, base);
+    assert.match(invalid, /<h1[^>]*>Edition not found<\/h1>/);
+    assert.doesNotMatch(invalid, /id="contact"/);
+  }
+});
+
+test("a published edition renders its story, context, dates, source and editorial footer", async () => {
+  fixtureVite = await makeServer([{
+    name: "test-newsletter-catalog",
+    enforce: "pre",
+    load(id) {
+      if (id.replaceAll("\\", "/").endsWith("/src/data/newsletters.json")) return JSON.stringify([publishedFixture]);
+    },
+  }]);
+  const { PortfolioPages: FixturePages } = await fixtureVite.ssrLoadModule("/src/App.tsx");
+  const archive = renderRoute("/newsletter", FixturePages);
+  assert.match(archive, /Latest edition/);
+  assert.match(archive, /href="\/KAUSHIK\/newsletter\/test-edition"[^>]*>Test edition/);
+  assert.match(archive, /Search editions/);
+  const edition = renderRoute("/newsletter/test-edition", FixturePages);
+  for (const content of ["Test edition", "Test introduction", "Test story", "Test summary", "Test editorial context", "https://example.com/source", "2026-11-30", "Test closing", "Signal Daily archive"]) {
+    assert.ok(edition.includes(content), content);
+  }
+  assert.doesNotMatch(edition, /id="contact"/);
+});
+
+test("the sitemap lists the archive and each public case study", async () => {
+  const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/kaaush\.vercel\.app([^<]*)<\/loc>/g)].map(match => match[1]);
+  assert.ok(paths.includes("/projects"));
+  for (const project of archiveProjects) assert.ok(paths.includes(`/project/${project.slug}`), project.slug);
+});
+
+test("the existing Pages fallback reconstructs the archive path on direct load", async () => {
+  const [fallback, index] = await Promise.all([
+    readFile(new URL("../public/404.html", import.meta.url), "utf8"),
+    readFile(new URL("../index.html", import.meta.url), "utf8"),
+  ]);
+  const script = html => html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+  const initial = new URL("https://example.com/KAUSHIK/projects");
+  let redirected;
+  initial.replace = location => { redirected = new URL(location); };
+  runInNewContext(script(fallback), { window: { location: initial } });
+  assert.equal(redirected.href, "https://example.com/KAUSHIK/?/projects");
+  let restored;
+  runInNewContext(script(index), { window: { location: redirected, history: { replaceState: (_, __, path) => { restored = path; } } } });
+  assert.equal(restored, "/KAUSHIK/projects");
+  assert.match(renderRoute("/projects", PortfolioPages, "/"), /All Projects/);
+});
