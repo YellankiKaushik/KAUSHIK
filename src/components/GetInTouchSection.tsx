@@ -1,4 +1,4 @@
-import { BookOpenText, Code2, Mail, Linkedin, Github } from "lucide-react";
+import { ArrowUpRight, BookOpenText, Code2, Mail, Linkedin, Github } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { trackEvent } from "@/utils/analytics";
 
@@ -68,30 +68,48 @@ const contacts: ContactItem[] = [
   },
 ];
 
-export default function GetInTouchSection() {
+const [email, ...socialProfiles] = contacts;
+
+function trackContact(item: ContactItem) {
+  if (item.eventName) trackEvent(item.eventName, item.trackingParams);
+  if (item.secondaryEventName) trackEvent(item.secondaryEventName, item.trackingParams);
+}
+
+export default function GetInTouchSection({ expanded = false }: { expanded?: boolean }) {
+  const emailAddress = email.link.slice("mailto:".length);
+  const contactLinks = (
+    <nav className="contact-links" aria-label="Contact and social profiles">
+      {(expanded ? socialProfiles : contacts).map(item => {
+        const isEmail = item === email;
+        return (
+          <a key={item.label} href={item.link} className={isEmail ? "contact-email golden-surface" : "golden-surface"}
+            target={isEmail ? undefined : "_blank"} rel={isEmail ? undefined : "noopener noreferrer"}
+            onClick={() => trackContact(item)}>
+            {item.icon}<span>{isEmail ? emailAddress : item.label}</span>
+            {expanded && <ArrowUpRight className="contact-arrow" size={14} aria-hidden="true" />}
+          </a>
+        );
+      })}
+    </nav>
+  );
+
   return (
-    <footer id="contact" className="contact-ending" tabIndex={-1} aria-labelledby="contact-title">
+    <footer id="contact" className={expanded ? "contact-ending contact-ending-expanded" : "contact-ending"} tabIndex={-1} aria-labelledby="contact-title">
       <div className="wrap contact-content">
         <SectionHeading
           id="contact-title"
           title="Get in Touch"
           description="I'm open to software and AI roles, project collaborations, and conversations about building practical AI systems."
         />
-        <nav className="contact-links" aria-label="Contact and social profiles">
-          {contacts.map(item => {
-            const isEmail = item.label === "Email";
-            return (
-              <a key={item.label} href={item.link} className={isEmail ? "contact-email golden-surface" : "golden-surface"}
-                target={isEmail ? undefined : "_blank"} rel={isEmail ? undefined : "noopener noreferrer"}
-                onClick={() => {
-                  if (item.eventName) trackEvent(item.eventName, item.trackingParams);
-                  if (item.secondaryEventName) trackEvent(item.secondaryEventName, item.trackingParams);
-                }}>
-                {item.icon}<span>{isEmail ? item.link.slice("mailto:".length) : item.label}</span>
-              </a>
-            );
-          })}
-        </nav>
+        {expanded ? <div className="contact-panel">
+          <div className="contact-primary">
+            <p>Email me directly</p>
+            <a href={email.link} className="action golden-surface" onClick={() => trackContact(email)}>
+              {email.icon}<span>{emailAddress}</span><ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+          {contactLinks}
+        </div> : contactLinks}
       </div>
     </footer>
   );
