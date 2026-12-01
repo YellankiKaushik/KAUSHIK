@@ -4,12 +4,14 @@ import type { PortfolioProject } from "@/data/projects";
 
 import { isProjectImageAvailable } from "@/utils/projectMedia";
 
-export default function ProjectMedia({ project }: { project: PortfolioProject }) {
+export default function ProjectMedia({ project, textFallback = false }: { project: PortfolioProject; textFallback?: boolean }) {
   const [failedUrl, setFailedUrl] = useState<string>();
   const image = project.image;
+  const available = isProjectImageAvailable(image) && image !== failedUrl;
+  if (!available && textFallback) return null;
 
   return <div className="project-media">
-    {isProjectImageAvailable(image) && image !== failedUrl
+    {available
       ? <img src={image} alt={project.title + " application screenshot"} width="1600" height="900"
           loading="lazy" decoding="async" onError={() => setFailedUrl(image)} />
       : <div className="project-placeholder">
