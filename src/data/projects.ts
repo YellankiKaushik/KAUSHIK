@@ -18,6 +18,7 @@ export type PortfolioProject = {
   medium?: string;
   order?: number;
   visible?: boolean;
+  archive?: boolean;
   featured?: boolean;
   caseStudy?: {
     whyItMatters?: string;
@@ -295,6 +296,7 @@ export const projects: PortfolioProject[] = [
     medium: "",
     order: 7,
     visible: false,
+    archive: true,
     featured: true,
   },
   {
@@ -330,11 +332,12 @@ export const projects: PortfolioProject[] = [
     results: [
       "Built a working React + TypeScript matching prototype with questionnaire scoring, 15-trait profile modeling, cosine similarity ranking, dashboard UI, mock chat, and FastAPI auth foundation.",
     ],
-    github: "https://github.com/YellankiKaushik/Dating.git",
+    github: "https://github.com/YellankiKaushik/Similarity-Dating-Platform",
     live: "",
     medium: "",
     order: 8,
     visible: false,
+    archive: true,
     featured: false,
   },
   {
@@ -369,6 +372,7 @@ export const projects: PortfolioProject[] = [
     medium: "",
     order: 90,
     visible: false,
+    archive: true,
   },
   {
     slug: "google-product-analysis",
@@ -397,9 +401,17 @@ export const projects: PortfolioProject[] = [
     ],
     screenshots: [projectImage("google-product-analysis.png")],
     github: "",
-    live: "https://public.tableau.com/app/profile/yellanki.kaushik",
+    live: "https://public.tableau.com/app/profile/yellanki.kaushik/viz/PublicInterestAnalysisofGoogleProducts/Dashboard2",
     medium: "",
     order: 91,
     visible: false,
+    archive: true,
   },
 ];
+
+// Visibility controls Selected Work. Other projects require an explicit archive review.
+export const selectedProjects = projects.filter(project => project.visible !== false)
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+export const archiveProjects = projects.filter(project => project.archive ?? (project.visible !== false))
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
