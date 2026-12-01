@@ -66,7 +66,7 @@ async function checkLayout(page, width, height) {
     assert.ok(Math.abs(left - layout.edges[0][0]) < 1 && Math.abs(right - layout.edges[0][1]) < 1,
       `Section edges differ at ${width}px`);
   }
-  if (width >= 1280) {
+  if (width >= 1024) {
     assert.ok(layout.experienceTop >= height, `Experience appears at the first fold at ${width}×${height}`);
     assert.ok(Math.max(layout.heroCopyBottom, layout.reelBottom) <= height, `Hero spills below the fold at ${width}×${height}`);
   }
@@ -174,6 +174,8 @@ async function checkDirectRoutes(page, base) {
   assert.equal(projects.length, 10);
   await goto(page, "experience/challenge-participation", base);
   await heading(page, "Challenges & participation").waitFor();
+  await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href ===
+    "https://kaaush.vercel.app/experience/challenge-participation");
   const challenges = await details(page.locator("main").getByRole("link", { name: /^Read details for / }), "Read details for ");
   assert.ok(challenges.length > 1);
   for (const [path, title] of [
@@ -185,6 +187,12 @@ async function checkDirectRoutes(page, base) {
   ]) {
     await loadAndRefresh(path, title);
   }
+  await page.waitForFunction(() => document.title === "Page not found | Kaushik Yellanki" &&
+    document.querySelector('meta[name="robots"]')?.content === "noindex" &&
+    !document.querySelector('link[rel="canonical"], meta[property="og:url"]'));
+  await page.getByRole("link", { name: /Return to portfolio/ }).click();
+  await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href === "https://kaaush.vercel.app/" &&
+    !document.querySelector('meta[name="robots"]'));
   console.log(`Direct load and refresh at ${base.pathname}: ${projects.length} case studies, ${roles.length} experience details, ${challenges.length} challenge details`);
 }
 
