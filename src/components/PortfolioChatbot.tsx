@@ -271,7 +271,7 @@ const PortfolioChatbot = () => {
       {isOpen && (
         <section id="portfolio-assistant" role="dialog" aria-labelledby="assistant-title" className="chat-dialog">
           <div className="chat-surface golden-surface">
-            <header className="chat-heading">
+            <div className="chat-heading">
               <div className="chat-title">
                 <span className="chat-mark"><Bot size={19} aria-hidden="true" /></span>
                 <h2 id="assistant-title">Kaushik Portfolio Assistant</h2>
@@ -280,7 +280,7 @@ const PortfolioChatbot = () => {
                 className="chat-close">
                 <X size={17} aria-hidden="true" />
               </button>
-            </header>
+            </div>
 
             <div ref={messagesRef} className="chat-scroll">
               <div className="chat-starters">
