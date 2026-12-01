@@ -1,5 +1,5 @@
 const projectImage = (fileName: string) =>
-  `${import.meta.env.BASE_URL}projects/${fileName}`;
+  `${(import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/"}projects/${fileName}`;
 
 export type PortfolioProject = {
   slug: string;
