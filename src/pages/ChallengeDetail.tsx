@@ -16,7 +16,7 @@ export default function ChallengeDetail() {
   useEffect(() => {
     if (!challenge) return;
     setPageSeo(challenge.title + " | Challenge Participation | Kaushik Yellanki",
-      challenge.summary, "/challenges/" + challenge.slug);
+      challenge.summary, challenge.dataStatus === "verified" ? "/challenges/" + challenge.slug : null);
     trackEvent("challenge_detail_view", {
       challenge_slug: challenge.slug, challenge_title: challenge.title, data_status: challenge.dataStatus,
     });
