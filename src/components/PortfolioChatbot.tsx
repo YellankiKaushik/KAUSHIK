@@ -2,6 +2,7 @@ import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { suggestedChatbotQuestions } from "@/data/portfolioKnowledge";
 import { getPortfolioAnswer } from "@/utils/portfolioChatbotEngine";
+import { isAIEnhancedCategory } from "@/utils/portfolioChatPolicy";
 import { trackEvent } from "@/utils/analytics";
 
 type ChatMessage = {
@@ -15,6 +16,7 @@ type AnswerSource = "openrouter" | "local_fallback" | "local_only";
 
 const initialAssistantMessage =
   "Hi, I'm Kaushik's portfolio assistant. I help recruiters review verified portfolio information about his AI systems, projects, skills, experience, challenge participation, writing, and contact links.";
+const assistantRequestTimeoutMs = 15_000;
 
 const createMessage = (
   role: ChatMessage["role"],
@@ -30,17 +32,6 @@ const getRecentConversation = (messages: ChatMessage[]) =>
     .filter((message) => message.content !== initialAssistantMessage)
     .slice(-6)
     .map(({ role, content }) => ({ role, content }));
-
-const aiEnhancedCategories = new Set([
-  "identity",
-  "projects",
-  "project_detail",
-  "skills",
-  "experience",
-  "challenges",
-  "achievements",
-  "writing",
-]);
 
 const getLengthBucket = (message: string) => {
   if (message.length <= 60) return "short";
@@ -125,7 +116,7 @@ const PortfolioChatbot = () => {
     const userMessage = createMessage("user", trimmedPrompt);
     const localResult = getPortfolioAnswer(trimmedPrompt);
     const localAnswer = localResult.content;
-    const shouldUseAI = aiEnhancedCategories.has(localResult.category);
+    const shouldUseAI = import.meta.env.BASE_URL === "/" && isAIEnhancedCategory(localResult.category);
     const assistantMessage = createMessage(
       "assistant",
       shouldUseAI ? "Thinking..." : localAnswer
@@ -155,10 +146,13 @@ const PortfolioChatbot = () => {
     }
 
     setIsLoading(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), assistantRequestTimeoutMs);
 
     try {
       const response = await fetch("/api/portfolio-chat", {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
         },
@@ -218,6 +212,7 @@ const PortfolioChatbot = () => {
         )
       );
     } finally {
+      window.clearTimeout(timeout);
       setIsLoading(false);
     }
   };
