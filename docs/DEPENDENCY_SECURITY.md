@@ -1,6 +1,16 @@
 # Dependency release review
 
-## Current local Phase 3 remediation — 25 October 2026
+## Stage 2 dependency remediation - 1 December 2026
+
+The Windows audit blocked Stage 2 before publication. The installed `cross-spawn` 7.0.6 is shared by ESLint and `tailwindcss → sucrase → glob → foreground-child`. The current [critical Windows advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) lists 7.1.0 as the fix for the 7.x line. Both callers declare compatible 7.x ranges.
+
+The dependency update uses Sucrase 3.35.1 under Tailwind 3.4.19. Sucrase [replaced `glob` with `tinyglobby`](https://github.com/alangpierce/sucrase/blob/main/CHANGELOG.md), removing that path to the affected `glob` and `minimatch` versions. `typescript-eslint` 8.73.0 keeps its packages on the same release and [requires patched `minimatch`](https://github.com/typescript-eslint/typescript-eslint/blob/v8.73.0/packages/typescript-estree/package.json). ESLint's `minimatch` 3.1.5 is outside the [affected 7.x–11.0.0 range](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+
+React Router DOM 7.18.7 uses React Router 7.18.7 through its supported v7 compatibility exports. The two advisories first identify 7.18.0 as fixed. In the v6 portfolio, route destinations use fixed paths, bundled records, and validated newsletter slugs. No user-supplied redirect target was identified. The application renders with `createRoot` and `BrowserRouter`, so it has no SSR error hydration path. These are properties of this application. The older dependencies still fall within the advisory ranges. [Open redirect](https://github.com/advisories/GHSA-wrjc-x8rr-h8h6) and [SSR hydration](https://github.com/advisories/GHSA-337j-9hxr-rhxg).
+
+Release verification requires the generated lockfile, a clean install and fresh production and full dependency audits. The existing high and critical audit checks remain active. Browser coverage checks both deployment paths, anchors, history, focus restoration and route refresh. See the candidate commit's Actions run for the actual outcomes.
+
+## Historical local Phase 3 remediation - 25 October 2026
 
 Portfolio HEAD remains `7909c58e409bf316d57d2c2d17c85f6ea144979f` on `feat/signal-daily-newsletter`, plus uncommitted changes. The old protected preview still serves that committed SHA; production remains `fd0f0be68e9434854ffb702928c2fadd92ced17d`. This local audit does not update or certify either deployed build.
 
