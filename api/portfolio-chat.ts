@@ -1,4 +1,5 @@
 import { isAIEnhancedCategory } from "../src/utils/portfolioChatPolicy.mjs";
+import { getPortfolioAnswer } from "../src/utils/portfolioChatbotEngine.js";
 
 type ChatRole = "user" | "assistant";
 
@@ -43,9 +44,7 @@ const openRouterTimeoutMs = 12000;
 const providerWindowMs = 60_000;
 const maxProviderRequestsPerWindow = 20;
 const maxProviderRequestsInFlight = 2;
-const defaultCategory = "fallback";
-const missingInformationResponse =
-  "I can answer questions about Kaushik's portfolio, projects, skills, experience, challenge participation, writing, and contact links. That information is not listed in the portfolio, so I do not want to guess.";
+const requestFields = new Set(["message", "conversation", "category", "localAnswer"]);
 
 // This budget is shared by requests to one warm serverless instance.
 const providerBudget = { windowEnds: 0, requests: 0, inFlight: 0 };
@@ -72,14 +71,15 @@ const sendJson = (
 };
 
 const isConversationMessage = (value: unknown): value is ConversationMessage => {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
 
   const message = value as Record<string, unknown>;
   return (
+    Object.keys(message).every(key => key === "role" || key === "content") &&
     (message.role === "user" || message.role === "assistant") &&
     typeof message.content === "string" &&
-    message.content.trim().length > 0 &&
-    message.content.trim().length <= maxMessageLength
+    message.content.length <= maxMessageLength &&
+    message.content.trim().length > 0
   );
 };
 
@@ -92,28 +92,21 @@ const sanitizeConversation = (
     return { messages: [], error: "Conversation must be an array." };
   }
 
-  const recentConversation = conversation.slice(-maxConversationTurns);
-
-  if (!recentConversation.every(isConversationMessage)) {
+  if (conversation.length > maxConversationTurns || !conversation.every(isConversationMessage)) {
     return {
       messages: [],
       error:
-        "Conversation messages must use user or assistant roles and content of 1000 characters or less.",
+        "Conversation must contain at most six user or assistant turns of 1000 characters or less.",
     };
   }
 
   return {
-    messages: recentConversation.map((message) => ({
+    messages: conversation.filter(message => message.role === "user").map((message) => ({
       role: message.role,
       content: message.content.trim(),
     })),
   };
 };
-
-const getCategory = (category: unknown) =>
-  typeof category === "string" && category.trim()
-    ? category.trim().slice(0, 80)
-    : defaultCategory;
 
 const createSystemPrompt = () => `
 You are Kaushik Yellanki's portfolio assistant.
@@ -221,26 +214,28 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   const body = input as ChatRequestBody;
-  const message =
-    typeof body.message === "string" ? body.message.trim() : "";
-  const localAnswer =
-    typeof body.localAnswer === "string" ? body.localAnswer.trim() : "";
-  const category = getCategory(body.category);
-
-  if (!message) {
+  if (Object.keys(body).some(key => !requestFields.has(key))) {
+    return sendJson(res, 400, { error: "Unexpected request field." });
+  }
+  if (typeof body.message !== "string" || !body.message.trim()) {
     return sendJson(res, 400, { error: "Message is required." });
   }
 
-  if (message.length > maxMessageLength) {
+  if (body.message.length > maxMessageLength) {
     return sendJson(res, 400, {
       error: `Message must be ${maxMessageLength} characters or less.`,
     });
   }
 
-  if (localAnswer.length > maxLocalAnswerLength) {
+  // Accept the previous client shape while ignoring its proposed answer and category.
+  if (body.localAnswer !== undefined &&
+      (typeof body.localAnswer !== "string" || body.localAnswer.length > maxLocalAnswerLength)) {
     return sendJson(res, 400, {
       error: `Local answer must be ${maxLocalAnswerLength} characters or less.`,
     });
+  }
+  if (body.category !== undefined && (typeof body.category !== "string" || body.category.length > 80)) {
+    return sendJson(res, 400, { error: "Invalid category." });
   }
 
   const { messages: conversation, error: conversationError } =
@@ -250,14 +245,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return sendJson(res, 400, { error: conversationError });
   }
 
-  if (!localAnswer) {
-    return sendJson(res, 200, {
-      answer: missingInformationResponse,
-      source: "local_fallback",
-      category: defaultCategory,
-    });
-  }
-
+  const message = body.message.trim();
+  const { content: localAnswer, category } = getPortfolioAnswer(message);
   const fallback = { answer: localAnswer, source: "local_fallback", category } as const;
   if (!process.env.OPENROUTER_API_KEY || !isAIEnhancedCategory(category) || !reserveProviderRequest()) {
     return sendJson(res, 200, fallback);
