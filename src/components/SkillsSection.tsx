@@ -130,7 +130,7 @@ export default function SkillsSection() {
         <div className="skills-categories">
           {skills.map(({ category, icon: Icon, items }) => (
             <m.article
-              className="skills-category"
+              className="skills-category golden-surface"
               key={category}
               initial={reducedMotion ? false : { opacity: 0.72, y: 10 }}
               whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
