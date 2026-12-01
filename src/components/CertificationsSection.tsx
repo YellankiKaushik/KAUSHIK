@@ -292,7 +292,10 @@ export default function CertificationsSection() {
           onPointerMove={moveGesture}
           onPointerUp={finishGesture}
           onPointerCancel={cancelGesture}
-          onLostPointerCapture={cancelGesture}
+          onLostPointerCapture={event => {
+            // Touch starts with implicit capture on the card, then transfers it here.
+            if (event.target === event.currentTarget) cancelGesture(event);
+          }}
           onPointerLeave={event => {
             if (!gesture.current?.dragging) clearGesture(event.currentTarget);
           }}
