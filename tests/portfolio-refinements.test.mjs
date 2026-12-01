@@ -4,14 +4,20 @@ import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server.mjs";
+import * as Router from "react-router-dom";
 import { createServer } from "vite";
+
+// The same routing assertions cover the v6 baseline and the v7 migration.
+const { StaticRouter } = "StaticRouter" in Router ? Router : await import("react-router-dom/server.mjs");
 
 let vite;
 let fixtureVite;
 let PortfolioPages;
 let archiveProjects;
 let projects;
+let experiences;
+let challenges;
+let getPortfolioAnswer;
 
 const publishedFixture = {
   id: "test-edition",
@@ -32,7 +38,7 @@ const publishedFixture = {
   }],
 };
 
-const makeServer = (plugins = []) => createServer({
+const makeServer = (plugins = [], subscribeUsername = "") => createServer({
   plugins: [{
     // The home route's media initializes browser playback state during rendering.
     name: "test-static-hero-media",
@@ -42,6 +48,7 @@ const makeServer = (plugins = []) => createServer({
     },
   }, ...plugins],
   appType: "custom",
+  define: { "import.meta.env.VITE_BUTTONDOWN_USERNAME": JSON.stringify(subscribeUsername) },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
 });
 
@@ -49,6 +56,9 @@ before(async () => {
   vite = await makeServer();
   ({ PortfolioPages } = await vite.ssrLoadModule("/src/App.tsx"));
   ({ archiveProjects, projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
+  ({ experiences } = await vite.ssrLoadModule("/src/data/experiences.ts"));
+  ({ challenges } = await vite.ssrLoadModule("/src/data/challenges.ts"));
+  ({ getPortfolioAnswer } = await vite.ssrLoadModule("/src/utils/portfolioChatbotEngine.ts"));
 });
 
 after(async () => {
@@ -111,12 +121,72 @@ test("project details show the return link for the visitor's collection", () => 
   assert.match(fromArchive, /href="\/KAUSHIK\/projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
 });
 
+test("both deployment bases retain all eight homepage anchors and the missing-page return link", () => {
+  for (const base of ["/KAUSHIK/", "/"]) {
+    const home = renderRoute("/", PortfolioPages, base);
+    for (const id of ["home", "experience", "skills", "projects", "education", "certifications", "achievements", "contact"]) {
+      assert.ok(new RegExp(`<(?:section|footer) id="${id}"[^>]*tabindex="-1"`).test(home), `Focusable anchor ${base}#${id}`);
+    }
+    const missing = renderRoute("/missing/page", PortfolioPages, base);
+    assert.match(missing, /<h1[^>]*>Page not found<\/h1>/);
+    assert.match(missing, new RegExp(`href="${base}"[^>]*>[^<]*Return to portfolio`));
+  }
+});
+
+test("unavailable project demos leave the original source and case study available", () => {
+  const home = renderRoute("/");
+  const archive = renderRoute("/projects");
+  const unavailable = projects.filter(project => project.demoUnavailable);
+  assert.deepEqual(unavailable.map(project => project.slug), ["ai-crowd-intelligence", "sistemaa-electoral", "gym-membership"]);
+  for (const project of unavailable) {
+    const detail = renderRoute(`/project/${project.slug}`);
+    assert.ok(project.live);
+    for (const html of [home, archive, detail]) assert.ok(!html.includes(`href="${project.live}"`));
+    assert.ok(detail.includes(`href="${project.github}"`));
+    assert.match(detail, /The hosted demo is currently unavailable/);
+  }
+  const challenge = challenges.find(entry => entry.relatedProjectSlug === "ai-crowd-intelligence");
+  const detail = renderRoute(`/challenges/${challenge.slug}`);
+  assert.ok(!detail.includes(`href="${challenge.liveUrl}"`));
+  assert.ok(detail.includes(`href="${challenge.githubUrl}"`));
+});
+
+test("experience and challenge records link to their maintained detail routes", () => {
+  const home = renderRoute("/");
+  assert.equal(experiences.length, 5);
+  for (const experience of experiences) {
+    const path = experience.detailRoute ?? `/experience/${experience.slug}`;
+    assert.ok(home.includes(`href="/KAUSHIK${path}"`), path);
+    const detail = renderRoute(path);
+    assert.equal((detail.match(/<h1\b/g) ?? []).length, 1, path);
+    if (experience.linktype === "challenge") {
+      assert.match(home, /Hackathons and challenges/);
+      assert.match(detail, /Challenges &amp; participation/);
+    } else {
+      assert.ok(detail.includes(experience.title.replaceAll("&", "&amp;")), path);
+    }
+  }
+  for (const challenge of challenges) {
+    const detail = renderRoute(`/challenges/${challenge.slug}`);
+    const title = renderToStaticMarkup(createElement("h1", null, challenge.title)).slice(4, -5);
+    assert.ok(detail.includes(title), challenge.slug);
+    assert.doesNotMatch(detail, /Challenge not found/);
+  }
+});
+
+test("the deterministic assistant returns the verified contact address and public project evidence", () => {
+  assert.match(getPortfolioAnswer("What is Kaushik's email address?").content, /kaushikyellanki@gmail\.com/);
+  assert.match(getPortfolioAnswer("Tell me about PsyMatch").content, /github\.com\/YellankiKaushik\/Similarity-Dating-Platform/);
+  assert.match(getPortfolioAnswer("Tell me about the Tableau project").content, /PublicInterestAnalysisofGoogleProducts\/Dashboard2/);
+});
+
 test("the newsletter archive and missing-edition routes omit portfolio contact", () => {
   for (const base of ["/KAUSHIK/", "/"]) {
     const newsletter = renderRoute("/newsletter", PortfolioPages, base);
     assert.match(newsletter, /<h1[^>]*>Signal Daily<\/h1>/);
     assert.match(newsletter, /Edition archive/);
     assert.doesNotMatch(newsletter, /id="contact"/);
+    assert.doesNotMatch(newsletter, /buttondown\.com\/api\/emails/);
     const invalid = renderRoute("/newsletter/missing-edition", PortfolioPages, base);
     assert.match(invalid, /<h1[^>]*>Edition not found<\/h1>/);
     assert.doesNotMatch(invalid, /id="contact"/);
@@ -130,12 +200,13 @@ test("a published edition renders its story, context, dates, source and editoria
     load(id) {
       if (id.replaceAll("\\", "/").endsWith("/src/data/newsletters.json")) return JSON.stringify([publishedFixture]);
     },
-  }]);
+  }], "portfolio-test-fixture");
   const { PortfolioPages: FixturePages } = await fixtureVite.ssrLoadModule("/src/App.tsx");
   const archive = renderRoute("/newsletter", FixturePages);
   assert.match(archive, /Latest edition/);
   assert.match(archive, /href="\/KAUSHIK\/newsletter\/test-edition"[^>]*>Test edition/);
   assert.match(archive, /Search editions/);
+  assert.match(archive, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/portfolio-test-fixture" method="post"/);
   const edition = renderRoute("/newsletter/test-edition", FixturePages);
   for (const content of ["Test edition", "Test introduction", "Test story", "Test summary", "Test editorial context", "https://example.com/source", "2026-11-30", "Test closing", "Signal Daily archive"]) {
     assert.ok(edition.includes(content), content);
