@@ -2,7 +2,7 @@ import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { suggestedChatbotQuestions } from "@/data/portfolioKnowledge";
 import { getPortfolioAnswer } from "@/utils/portfolioChatbotEngine";
-import { isAIEnhancedCategory } from "@/utils/portfolioChatPolicy";
+import { isAIEnhancedCategory } from "@/utils/portfolioChatPolicy.mjs";
 import { trackEvent } from "@/utils/analytics";
 
 type ChatMessage = {

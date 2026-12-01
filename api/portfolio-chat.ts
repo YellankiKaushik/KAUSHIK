@@ -1,4 +1,4 @@
-import { isAIEnhancedCategory } from "../src/utils/portfolioChatPolicy.ts";
+import { isAIEnhancedCategory } from "../src/utils/portfolioChatPolicy.mjs";
 
 type ChatRole = "user" | "assistant";
 

@@ -9,4 +9,5 @@ const enhancedCategories = new Set([
   "writing",
 ]);
 
-export const isAIEnhancedCategory = (category: string) => enhancedCategories.has(category);
+/** @param {string} category */
+export const isAIEnhancedCategory = category => enhancedCategories.has(category);
