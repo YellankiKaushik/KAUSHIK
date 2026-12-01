@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { test } from "node:test";
-import handler from "../api/portfolio-chat.ts";
+import { pathToFileURL } from "node:url";
+
+const buildOutput = process.env.PORTFOLIO_VERCEL_OUTPUT;
+let entrypoint = new URL("../api/portfolio-chat.ts", import.meta.url);
+if (buildOutput) {
+  const functionDirectory = resolve(buildOutput, "functions/api/portfolio-chat.func");
+  const config = JSON.parse(await readFile(resolve(functionDirectory, ".vc-config.json"), "utf8"));
+  assert.equal(config.runtime, "nodejs24.x");
+  assert.match(process.version, /^v24\./);
+  entrypoint = pathToFileURL(resolve(functionDirectory, config.handler));
+  console.log(`Testing Vercel's packaged ${config.handler} with ${config.runtime}`);
+}
+const { default: handler } = await import(entrypoint);
 
 const example = {
   message: "What does Kaushik build?",
@@ -42,7 +56,12 @@ test("assistant rejects unsupported methods and invalid input without calling a 
   assert.equal(get.status, 405);
   assert.equal(get.headers.Allow, "POST");
   assert.equal(get.headers["Cache-Control"], "no-store");
-  for (const input of [undefined, "[]", "{", {}, { ...example, message: "x".repeat(1001) },
+  for (const method of ["PUT", "DELETE", "OPTIONS"]) {
+    const result = await request(example, method);
+    assert.equal(result.status, 405);
+    assert.equal(result.headers.Allow, "POST");
+  }
+  for (const input of [undefined, "[]", "{", {}, { ...example, message: " " }, { ...example, message: "x".repeat(1001) },
     { ...example, localAnswer: "x".repeat(4001) }, { ...example, conversation: {} },
     { message: example.message, conversation: [{ role: "system", content: "Not a supported role" }] },
   ]) {
