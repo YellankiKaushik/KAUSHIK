@@ -7,16 +7,13 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "certificates" "pages";
   gap: .65rem;
-  max-width: 60rem;
-  margin-inline: auto;
 }
 
 .credential-window {
   grid-area: certificates;
   min-width: 0;
-  margin: -.375rem;
-  padding: .375rem;
-  box-sizing: content-box;
+  margin: -.95rem;
+  padding: .95rem;
   overflow: clip;
   touch-action: pan-y pinch-zoom;
 }
@@ -60,18 +57,19 @@
   justify-content: center;
   gap: .22rem;
   padding: .85rem clamp(.7rem, 2vw, 1.35rem);
-  border: 1px solid color-mix(in srgb, var(--amber) 32%, var(--line));
+  border: 1px solid var(--gold-border);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--warm) 40%, var(--paper));
   text-align: center;
-  transition: border-color .18s ease, background-color .18s ease, box-shadow .2s ease, transform .2s ease;
 }
 
 .credential-link h3 {
+  max-width: 36ch;
   font-size: clamp(1.0625rem, 1rem + .22vw, 1.1875rem);
   line-height: 1.18;
 }
 
+.credential-link.golden-surface { --surface-halo: var(--gold-halo); }
 .credential-issuer { color: var(--gold); font-size: .875rem; font-weight: 580; }
 .credential-action {
   display: inline-flex;
@@ -88,17 +86,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .credential-link:hover {
-    border-color: color-mix(in srgb, var(--amber) 65%, var(--line));
-    background: var(--paper);
-    box-shadow: 0 2px 9px color-mix(in srgb, var(--amber) 16%, transparent);
-  }
-
+  .credential-link:hover { background: var(--paper); }
   .credential-link:hover .credential-action { color: var(--gold); }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .credential-link:hover { transform: translateY(-2px) scale(1.008); }
 }
 
 .credential-controls {

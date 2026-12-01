@@ -124,7 +124,7 @@ function CredentialLink({ credential, index, reducedMotion }: {
       aria-hidden={!isPresent}
     >
       <a
-        className="credential-link"
+        className="credential-link golden-surface"
         href={credential.link}
         target="_blank"
         rel="noopener noreferrer"
@@ -262,7 +262,7 @@ export default function CertificationsSection() {
       >
         <div className="credential-controls">
           <button
-            className="credential-rotation"
+            className="credential-rotation golden-surface"
             type="button"
             aria-label={rotationEnabled ? "Pause certificate slideshow" : "Play certificate slideshow"}
             onClick={() => setRotationPreference(!rotationEnabled)}
@@ -274,6 +274,7 @@ export default function CertificationsSection() {
             {Array.from({ length: pageCount }, (_, index) => (
               <button
                 key={index}
+                className="golden-surface"
                 type="button"
                 aria-label={`Show certifications page ${index + 1}`}
                 aria-current={index === page ? "page" : undefined}
