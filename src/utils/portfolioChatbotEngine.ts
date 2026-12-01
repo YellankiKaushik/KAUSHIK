@@ -1,6 +1,6 @@
-import { portfolioKnowledge } from "@/data/portfolioKnowledge";
-import { getAvailableProjectDemo } from "@/data/projects";
-import { getChallengeProofLink } from "@/data/challenges";
+import { portfolioKnowledge } from "../data/portfolioKnowledge.js";
+import { getAvailableProjectDemo } from "../data/projects.js";
+import { getChallengeProofLink } from "../data/challenges.js";
 
 export type ChatbotAnswer = {
   content: string;
