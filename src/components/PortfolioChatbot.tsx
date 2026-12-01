@@ -29,7 +29,7 @@ const createMessage = (
 
 const getRecentConversation = (messages: ChatMessage[]) =>
   messages
-    .filter((message) => message.content !== initialAssistantMessage)
+    .filter((message) => message.role === "user" && message.content.length <= 1000)
     .slice(-6)
     .map(({ role, content }) => ({ role, content }));
 
@@ -158,8 +158,6 @@ const PortfolioChatbot = () => {
         },
         body: JSON.stringify({
           message: trimmedPrompt,
-          localAnswer,
-          category: localResult.category,
           conversation: getRecentConversation(messages),
         }),
       });
