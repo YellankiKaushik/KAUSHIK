@@ -15,6 +15,7 @@ export type PortfolioProject = {
   screenshots?: string[];
   github?: string;
   live?: string;
+  demoUnavailable?: true;
   medium?: string;
   order?: number;
   visible?: boolean;
@@ -32,6 +33,9 @@ export type PortfolioProject = {
     limitations?: string[];
   };
 };
+
+export const getAvailableProjectDemo = (project: PortfolioProject) =>
+  project.demoUnavailable ? undefined : project.live;
 
 export const projects: PortfolioProject[] = [
   {
@@ -184,6 +188,7 @@ export const projects: PortfolioProject[] = [
     ],
     github: "https://github.com/YellankiKaushik/AI-Crowd-Intelligence-Assistant.git",
     live: "https://ai-crowd-intelligence-148352897207.asia-south1.run.app",
+    demoUnavailable: true,
     medium: "",
     order: 4,
     featured: true,
@@ -222,6 +227,7 @@ export const projects: PortfolioProject[] = [
     ],
     github: "https://github.com/YellankiKaushik/Sistemaa-Electoral",
     live: "https://election-app-116362886136.asia-south1.run.app/",
+    demoUnavailable: true,
     medium: "",
     order: 5,
     featured: true,
@@ -258,6 +264,7 @@ export const projects: PortfolioProject[] = [
     screenshots: [projectImage("fitzone-gym-membership.png")],
     github: "https://github.com/YellankiKaushik/Gym-Membership.git",
     live: "https://yellankikaushik.github.io/Gym-Membership/",
+    demoUnavailable: true,
     medium: "",
     order: 6,
     featured: true,
