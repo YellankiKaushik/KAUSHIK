@@ -1,0 +1,178 @@
+#certifications .section-heading {
+  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.credential-carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "certificates" "pages";
+  gap: .65rem;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.credential-window {
+  grid-area: certificates;
+  min-width: 0;
+  margin: -.375rem;
+  padding: .375rem;
+  box-sizing: content-box;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+.credential-track {
+  transform: translateX(var(--credential-drag, 0px));
+  transition: transform .18s ease-out;
+}
+
+.credential-window[data-dragging] .credential-track { transition: none; user-select: none; }
+.credential-window[data-dragging] .credential-link { cursor: grabbing; }
+
+.credential-grid {
+  --credential-gap: clamp(.75rem, 1.6vw, 1.2rem);
+  --credential-row: 8.15rem;
+  --credential-rows: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--credential-rows), minmax(var(--credential-row), auto));
+  gap: var(--credential-gap);
+}
+
+.credential-item { min-width: 0; }
+.credential-item[aria-hidden="true"] { pointer-events: none; }
+
+.credential-item:only-child {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  width: calc((100% - var(--credential-gap)) / 2);
+  place-self: center;
+}
+
+.credential-item:only-child .credential-link { min-height: var(--credential-row); }
+
+.credential-link {
+  display: flex;
+  min-height: 7.85rem;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .22rem;
+  padding: .85rem clamp(.7rem, 2vw, 1.35rem);
+  border: 1px solid color-mix(in srgb, var(--amber) 32%, var(--line));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warm) 40%, var(--paper));
+  text-align: center;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.credential-link h3 {
+  font-size: clamp(1.0625rem, 1rem + .22vw, 1.1875rem);
+  line-height: 1.18;
+}
+
+.credential-issuer { color: var(--gold); font-size: .875rem; font-weight: 580; }
+.credential-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  margin-block-start: .18rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.credential-link:focus-visible {
+  border-color: var(--deep-gold);
+  background: color-mix(in srgb, var(--highlight) 10%, var(--paper));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .credential-link:hover {
+    border-color: color-mix(in srgb, var(--amber) 65%, var(--line));
+    background: var(--paper);
+    box-shadow: 0 2px 9px color-mix(in srgb, var(--amber) 16%, transparent);
+  }
+
+  .credential-link:hover .credential-action { color: var(--gold); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .credential-link:hover { transform: translateY(-2px) scale(1.008); }
+}
+
+.credential-controls {
+  grid-area: pages;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+
+.credential-rotation {
+  display: inline-flex;
+  min-width: 4.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  border-radius: .4rem;
+  color: var(--gold);
+  font-size: .8rem;
+  font-weight: 620;
+}
+
+.credential-rotation:hover { background: var(--warm); }
+
+.credential-pages {
+  display: flex;
+  gap: .1rem;
+}
+
+.credential-pages button {
+  display: grid;
+  width: clamp(2rem, 8vw, 2.75rem);
+  min-height: 2.75rem;
+  place-items: center;
+  border-radius: .4rem;
+}
+
+.credential-pages span {
+  width: .45rem;
+  height: .4rem;
+  border-radius: 999px;
+  background: #85837c;
+  transition: width .22s ease, background-color .22s ease;
+}
+
+.credential-pages button:not([aria-current]):hover span { background: var(--gold); }
+.credential-pages [aria-current="page"] span {
+  width: 1.55rem;
+  background: var(--amber);
+  box-shadow: inset 0 0 0 1px var(--deep-gold);
+}
+
+@media (max-width: 52rem) {
+  .credential-link {
+    gap: .16rem;
+    padding-block: .58rem;
+    padding-inline: .7rem;
+  }
+
+  .credential-link h3 { font-size: 1.0625rem; }
+}
+
+@media (max-width: 40rem) {
+  .credential-grid {
+    --credential-row: 7.5rem;
+    --credential-rows: 4;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .credential-item:only-child { width: 100%; }
+  .credential-link { min-height: 7rem; }
+}
+
+@media (max-width: 22.5rem) {
+  .credential-link { padding-inline: .55rem; }
+  .credential-link h3 { font-size: 1rem; }
+}

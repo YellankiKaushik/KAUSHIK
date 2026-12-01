@@ -1,16 +1,17 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
+import { BrainCircuit, Cloud, Code2, Database, GitBranch, PenTool, Server, Trophy, Users } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import "./SkillsSection.css";
 
 const skills = [
   {
     category: "Languages",
-
+    icon: Code2,
     items: ["Python", "JavaScript", "TypeScript", "HTML", "CSS"],
   },
   {
     category: "AI & Machine Learning",
-
+    icon: BrainCircuit,
     items: [
       "scikit-learn",
       "PyTorch",
@@ -25,7 +26,7 @@ const skills = [
   },
   {
     category: "Web Development",
-
+    icon: PenTool,
     items: [
       "React",
       "Next.js",
@@ -37,7 +38,7 @@ const skills = [
   },
   {
     category: "Backend / APIs",
-
+    icon: Server,
     items: [
       "Node.js",
       "Express",
@@ -56,7 +57,7 @@ const skills = [
   },
   {
     category: "Data & Visualization",
-
+    icon: Database,
     items: [
       "Tableau",
       "Recharts",
@@ -69,7 +70,7 @@ const skills = [
   },
   {
     category: "Tools & Development Workflow",
-
+    icon: GitBranch,
     items: [
       "Git",
       "GitHub",
@@ -81,7 +82,7 @@ const skills = [
   },
   {
     category: "Deployment & Platforms",
-
+    icon: Cloud,
     items: [
       "GitHub Pages",
       "Vercel",
@@ -92,7 +93,7 @@ const skills = [
   },
   {
     category: "Product / Builder Skills",
-
+    icon: Trophy,
     items: [
       "Hackathon Execution",
       "Time-Bound Building",
@@ -105,7 +106,7 @@ const skills = [
   },
   {
     category: "Professional Skills",
-
+    icon: Users,
     items: [
       "Analytical Thinking",
       "Structured Problem Solving",
@@ -118,78 +119,35 @@ const skills = [
   },
 ];
 
-const capabilities = [
-  {
-    title: "Applied AI",
-    use: "I combine local weather and farm profiles with language model output to generate structured guidance for a farm dashboard.",
-    tools: "Next.js, OpenRouter, OpenWeather",
-    slug: "agroguia-ai",
-    example: "AGROGUIA.AI",
-  },
-  {
-    title: "Full-stack applications & integrations",
-    use: "I connect browser voice capture, local storage and Notion sync so spoken thoughts become tasks people can return to.",
-    tools: "React, TypeScript, Web Speech API, Notion API",
-    slug: "hazlo",
-    example: "Hazlo",
-  },
-  {
-    title: "Data analysis & visualization",
-    use: "I turn YouTube comments and transcripts into summaries and sentiment charts that make viewer feedback easier to review.",
-    tools: "Python, Flask, YouTube Data API, Recharts",
-    slug: "youtube-review",
-    example: "Integrated Review of YouTube Videos",
-  },
-  {
-    title: "Backend, APIs & deployment",
-    use: "I built a rule-based voter education flow with Gemini for open-ended questions, then packaged the service for Cloud Run.",
-    tools: "Express, Google Gemini, Docker, Google Cloud Run",
-    slug: "sistemaa-electoral",
-    example: "Sistemaa Electoral",
-  },
-];
-
 export default function SkillsSection() {
+  const reducedMotion = useReducedMotion();
+
   return (
-    <div className="wrap band expertise">
-      <SectionHeading
-        id="skills-title"
-        title="Skills & Expertise"
-        description="I build across AI, web applications, data and APIs. These projects show how I put those skills to work."
-      />
+    <div className="wrap band">
+      <SectionHeading id="skills-title" title="Skills & Expertise" />
 
-      <div className="expertise-grid">
-        {capabilities.map(capability => (
-          <article className="capability golden-surface" key={capability.slug}>
-            <h3 className="record-title">{capability.title}</h3>
-            <p className="copy">{capability.use}</p>
-            <p className="meta capability-stack">{capability.tools}</p>
-            <Link className="text-link capability-proof" to={"/project/" + capability.slug}>
-              <span>{capability.example}</span><ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </article>
-        ))}
-      </div>
-
-      <details className="capability-inventory">
-        <summary className="golden-surface">
-          <span>
-            <span className="inventory-title">View full technology &amp; skills list</span>
-            <span className="meta inventory-hint">Nine categories, from languages to professional skills.</span>
-          </span>
-          <ChevronDown size={18} aria-hidden="true" />
-        </summary>
-        <div className="inventory-grid">
-          {skills.map(group => (
-            <div className="inventory-group golden-surface" key={group.category}>
-              <h3>{group.category}</h3>
-              <ul className="inventory-items" role="list">
-                {group.items.map(item => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
+      <LazyMotion features={domAnimation} strict>
+        <div className="skills-categories">
+          {skills.map(({ category, icon: Icon, items }) => (
+            <m.article
+              className="skills-category"
+              key={category}
+              initial={reducedMotion ? false : { opacity: 0.72, y: 10 }}
+              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.36, ease: "easeOut" }}
+            >
+              <span className="skills-category-icon" aria-hidden="true"><Icon size={17} /></span>
+              <div className="skills-category-content">
+                <h3 className="professional-heading">{category}</h3>
+                <ul className="skills-pills" role="list">
+                  {items.map(item => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            </m.article>
           ))}
         </div>
-      </details>
+      </LazyMotion>
     </div>
   );
 }
