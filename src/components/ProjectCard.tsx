@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { PortfolioProject } from "@/data/projects";
+import { getAvailableProjectDemo, type PortfolioProject } from "@/data/projects";
 import ProjectMedia from "@/components/ProjectMedia";
 import { trackEvent } from "@/utils/analytics";
 
@@ -20,7 +20,7 @@ export default function ProjectCard({ project, summary = project.description, te
   };
   const links = [
     { url: project.github, label: "Source", destination: "github" },
-    { url: project.live, label: "Live demo", destination: "live_demo" },
+    { url: getAvailableProjectDemo(project), label: "Live demo", destination: "live_demo" },
     ...(archive ? [{ url: project.medium, label: "Write-up", destination: "medium" }] : []),
   ];
 
