@@ -1,11 +1,8 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { projects, type PortfolioProject } from "@/data/projects";
-import ProjectMedia from "@/components/ProjectMedia";
+import { selectedProjects } from "@/data/projects";
+import ProjectCard from "@/components/ProjectCard";
 import SectionHeading from "@/components/SectionHeading";
-import { trackEvent } from "@/utils/analytics";
-
-const visibleProjects = projects.filter(p => p.visible !== false).sort((a,b) => (a.order ?? 0) - (b.order ?? 0));
 
 const showcase: Record<string, { summary?: string; stack: string[] }> = {
   "agroguia-ai": {
@@ -60,34 +57,14 @@ const showcase: Record<string, { summary?: string; stack: string[] }> = {
   }
 };
 
-function technologyLine(project: PortfolioProject) {
-  const selection = showcase[project.slug]?.stack ?? project.techStack.slice(0, 4);
-  return selection.filter(technology => project.techStack.includes(technology)).join(" · ");
-}
-
-function ProjectLinks({ project }: { project: PortfolioProject }) {
-  return <div className="project-links">
-    <Link className="text-link" to={"/project/" + project.slug} aria-label={"Read case study for " + project.title}
-      onClick={() => trackEvent("project_detail_click", { location: "projects_section", project_slug: project.slug, project_title: project.title })}>
-      Read case study <ArrowRight size={16} /></Link>
-    {[[project.github,"Source","github"],[project.live,"Live demo","live_demo"]].map(([url,label,destination]) => url &&
-      <a key={label} className="social-link" href={url} target="_blank" rel="noopener noreferrer" aria-label={project.title + " " + label}
-        onClick={() => trackEvent("project_outbound_click", { location: "projects_section", project_slug: project.slug, project_title: project.title, destination })}>{label}<ArrowUpRight size={14}/></a>)}
-  </div>;
-}
-
 export default function ProjectsSection() {
-  return <div className="band"><div className="wrap">
+  return <div className="wrap band">
     <SectionHeading title="Selected Work" description="Projects in AI and full-stack development" />
-    <div className="project-grid">{visibleProjects.map(project =>
-      <article className="project-feature golden-surface" key={project.slug}>
-        <ProjectMedia project={project} />
-        <div className="project-body">
-          <h3 className="project-name">{project.title}</h3>
-          <p className="copy">{showcase[project.slug]?.summary ?? project.description}</p>
-          <p className="tech-line">{technologyLine(project)}</p>
-          <ProjectLinks project={project} />
-        </div>
-      </article>)}</div>
-  </div></div>;
+    <div className="project-grid">
+      {selectedProjects.map(project => <ProjectCard key={project.slug} project={project} summary={showcase[project.slug]?.summary} technologies={showcase[project.slug]?.stack} />)}
+    </div>
+    <div className="projects-more">
+      <Link className="action golden-surface" to="/projects">Explore More of My Work <ArrowRight size={18} aria-hidden="true" /></Link>
+    </div>
+  </div>;
 }
