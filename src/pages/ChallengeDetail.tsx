@@ -30,12 +30,12 @@ export default function ChallengeDetail() {
   return <DetailLayout back={overview} label="Challenges & participation">
     <header className="detail-heading">
       <p className="eyebrow">{documented ? "Challenge build" : "Details being documented"}</p>
-      <h1 className="page-title">{challenge.title}</h1>
+      <h1 className="page-title professional-heading">{challenge.title}</h1>
       <ChallengeMetadata challenge={challenge} />
       <p className="copy record-summary">{documented ? challenge.summary : "The project, role and outcome have yet to be documented publicly."}</p>
     </header>
     {hasLinks && <section className="challenge-proof golden-surface">
-      <h2>Project and event links</h2>
+      <h2 className="professional-heading professional-subheading">Project and event links</h2>
       <ChallengeEvidence challenge={challenge} location="challenge_detail" />
     </section>}
     {documented && <>
