@@ -3,6 +3,17 @@ import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import { experiences } from "@/data/experiences";
 import { trackEvent } from "@/utils/analytics";
+import edunetLogo from "@/assets/logos/edunet-logo.png";
+import crowdsourceLogo from "@/assets/logos/crowdsourcevbit.jpg";
+import aashayLogo from "@/assets/logos/Aashayvbit.jpg";
+import uptoskillsLogo from "@/assets/logos/uptoskills.png";
+
+const logos: Record<string, string> = {
+  "uptoskills-ai-research": uptoskillsLogo,
+  "edunet-ai-engineer": edunetLogo,
+  "crowdsource-marketing": crowdsourceLogo,
+  "aashay-social-media": aashayLogo,
+};
 
 const activity: Record<string, string> = {
   "challenge-participation": "Hackathons and challenges",
@@ -18,9 +29,10 @@ export default function ExperienceSection() {
     <div className="record-stack">
       {experiences.map(entry => {
         const challenge = entry.linktype === "challenge";
+        const logo = logos[entry.slug];
         return <article key={entry.slug} className="record-card experience-card golden-surface">
           <span className="record-icon" aria-hidden="true">
-            {entry.logo ? <img src={entry.logo} alt="" loading="lazy" width={34} height={34} /> : <Trophy size={23} />}
+            {logo ? <img src={logo} alt="" loading="lazy" width={34} height={34} /> : <Trophy size={23} />}
           </span>
           <div className="record-card-content">
             <h3 className="record-title">{entry.title}</h3>

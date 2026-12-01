@@ -1,8 +1,3 @@
-import edunetLogo from "../assets/logos/edunet-logo.png";
-import crowdsourceLogo from "../assets/logos/crowdsourcevbit.jpg";
-import aashayLogo from "../assets/logos/Aashayvbit.jpg";
-import uptoskillsLogo from "../assets/logos/uptoskills.png";
-
 export const experiences = [
     {
         slug: "challenge-participation",
@@ -44,7 +39,6 @@ export const experiences = [
         projectLink: "",
         detailRoute: "/experience/challenge-participation",
         linktype: "challenge",
-        logo: ""
     },
 
     {
@@ -89,8 +83,6 @@ export const experiences = [
             "",
 
         linktype: "github",
-
-        logo: uptoskillsLogo
     },
 
     {
@@ -133,8 +125,6 @@ export const experiences = [
         projectLink: "https://aidiagnose.streamlit.app/",
 
         linktype: "live",
-
-        logo: edunetLogo
     },
 
     {
@@ -178,8 +168,6 @@ export const experiences = [
             "https://www.instagram.com/p/CstD5DVRwvl/?hl=en&img_index=1",
 
         linktype: "instagram",
-
-        logo: crowdsourceLogo
     },
 
     {
@@ -223,8 +211,6 @@ export const experiences = [
             "https://www.instagram.com/p/CxVLnPTRs0a/?hl=en&img_index=4",
 
         linktype: "instagram",
-
-        logo: aashayLogo
     }
 
 ];
