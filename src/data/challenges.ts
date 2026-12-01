@@ -1,3 +1,5 @@
+import { projects } from "./projects";
+
 export type ChallengeDataStatus = "verified" | "needs-details";
 
 export type ChallengeParticipation = {
@@ -413,3 +415,11 @@ export const challengeProofLinkKeys = [
 ] as const;
 
 export type ChallengeProofLinkKey = (typeof challengeProofLinkKeys)[number];
+
+export function getChallengeProofLink(challenge: ChallengeParticipation, key: ChallengeProofLinkKey) {
+  const url = challenge[key];
+  if (key === "liveUrl" && url && projects.some(project =>
+    project.slug === challenge.relatedProjectSlug && project.demoUnavailable && project.live === url,
+  )) return null;
+  return url;
+}
