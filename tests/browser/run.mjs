@@ -1,0 +1,398 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
+  ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
+const { chromium } = requireTool("playwright");
+const { AxeBuilder } = requireTool("@axe-core/playwright");
+
+const root = new URL(process.env.PORTFOLIO_ROOT_PREVIEW ?? "http://127.0.0.1:4174/");
+const pages = new URL(process.env.PORTFOLIO_PAGES_PREVIEW ?? "http://127.0.0.1:4173/KAUSHIK/");
+const sizes = [
+  [1920, 1080], [1600, 900], [1440, 900], [1366, 768], [1280, 720],
+  [1024, 768], [768, 1024], [390, 844], [320, 720],
+];
+const contentEdges = ["#experience", "#skills", "#projects", "#education", "#certifications", "#achievements", "#contact"];
+const homeAnchors = ["#home", ...contentEdges];
+const goto = async (page, path, base = root) => {
+  const response = await page.goto(new URL(path, base).href);
+  assert.ok(response?.ok(), `Preview request failed: ${path} (${response?.status()})`);
+};
+const heading = (page, name) => page.getByRole("heading", { level: 1, name, exact: true });
+
+async function checkHomepageRecords(page) {
+  for (const [selector, count] of [
+    [".hero .social-link", 3], ["#experience .experience-card", 5],
+    ["#skills .skills-category", 9], ["#skills .skills-pills li", 65],
+    ["#projects .project-feature", 6], ["#education .education-card", 3],
+    ["#achievements .achievement-card", 5], ["#contact.contact-ending-expanded .contact-panel", 1],
+  ]) {
+    assert.equal(await page.locator(selector).count(), count, selector);
+  }
+  const profiles = page.locator(".hero .social-link");
+  const profile = profiles.first();
+  await profile.hover();
+  assert.notEqual(await profile.evaluate(link => getComputedStyle(link).boxShadow), "none");
+  await page.mouse.move(4, 4);
+  await profile.press("Tab");
+  assert.equal(await profiles.nth(1).evaluate(link => link.matches(":focus-visible")), true);
+  assert.notEqual(await profiles.nth(1).evaluate(link => getComputedStyle(link).boxShadow), "none");
+}
+
+async function checkLayout(page, width, height) {
+  await goto(page, "");
+  await heading(page, "Kaushik Yellanki").waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const layout = await page.evaluate(sections => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const timing = performance.getEntriesByType("navigation")[0];
+    return {
+      window: [innerWidth, innerHeight],
+      scrollWidth: document.documentElement.scrollWidth,
+      experienceTop: rect("#experience h2").top,
+      heroCopyBottom: rect(".hero-utilities").bottom,
+      reelBottom: rect(".hero-media-frame").bottom,
+      edges: sections.map(section => {
+        const { left, right } = rect(`${section} > .wrap`);
+        return [left, right];
+      }),
+      domContentLoadedMs: timing.domContentLoadedEventEnd,
+    };
+  }, contentEdges);
+  assert.deepEqual(layout.window, [width, height]);
+  assert.ok(layout.scrollWidth <= width, `Horizontal overflow at ${width}px`);
+  for (const [left, right] of layout.edges) {
+    assert.ok(Math.abs(left - layout.edges[0][0]) < 1 && Math.abs(right - layout.edges[0][1]) < 1,
+      `Section edges differ at ${width}px`);
+  }
+  if (width >= 1280) {
+    assert.ok(layout.experienceTop >= height, `Experience appears at the first fold at ${width}×${height}`);
+    assert.ok(Math.max(layout.heroCopyBottom, layout.reelBottom) <= height, `Hero spills below the fold at ${width}×${height}`);
+  }
+  console.log(`Layout ${width}×${height}: Experience y=${Math.round(layout.experienceTop)}, DOM ready ${Math.round(layout.domContentLoadedMs)} ms`);
+}
+
+async function checkA11y(page, label) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const items = violations.map(({ id, impact }) => ({ id, impact }));
+  console.log(`Accessibility ${label}: ${JSON.stringify(items)}`);
+  assert.deepEqual(items.filter(({ impact }) => impact === "serious" || impact === "critical"), []);
+}
+
+async function checkNavigationAndRoutes(page) {
+  await goto(page, "");
+  const rail = page.getByRole("navigation", { name: "Homepage scroll index" });
+  assert.equal(await rail.getByRole("link").count(), 8);
+  assert.deepEqual(await rail.getByRole("link").evaluateAll(links => links.map(link => new URL(link.href).hash)), homeAnchors);
+  const experience = rail.getByRole("link", { name: "Experience", exact: true });
+  await experience.focus();
+  assert.equal(await experience.evaluate(el => el.matches(":focus-visible")), true);
+  await experience.press("Enter");
+  await page.waitForURL("**/#experience");
+  await page.waitForFunction(() => document.activeElement?.id === "experience");
+  await page.waitForFunction(() => document.querySelector(".scroll-index-link[aria-current]")?.getAttribute("aria-label") === "Experience");
+  const initialScroll = await page.evaluate(() => scrollY);
+  const railArea = await rail.locator(".scroll-index-track").boundingBox();
+  await page.mouse.move(railArea.x + railArea.width / 2, railArea.y + railArea.height * 0.15);
+  await page.mouse.down();
+  await page.mouse.move(railArea.x + railArea.width / 2, railArea.y + railArea.height * 0.85, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction(y => scrollY > y + 100, initialScroll);
+
+  for (const anchor of homeAnchors) {
+    await rail.locator(`a[href$="${anchor}"]`).click();
+    await page.waitForURL(new URL(anchor, root).href);
+    await page.waitForFunction(id => document.activeElement?.id === id, anchor.slice(1));
+  }
+  await page.locator(".nav-links").getByRole("link", { name: "Projects", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".nav-links a[aria-current]")?.textContent === "Projects");
+  await page.locator("#projects").getByRole("link", { name: "Read case study for Hazlo" }).click();
+  await heading(page, "Hazlo").waitFor();
+  await page.getByRole("link", { name: "Selected work", exact: true }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "projects");
+
+  await page.getByRole("link", { name: "Explore More of My Work" }).click();
+  await heading(page, "All Projects").waitFor();
+  assert.equal(await page.locator(".archive-grid .project-feature").count(), 10);
+  assert.equal(await rail.count(), 0);
+  const caseStudy = page.locator("#archive-hazlo");
+  await caseStudy.scrollIntoViewIfNeeded();
+  const archiveOffset = await page.evaluate(() => scrollY);
+  await caseStudy.click();
+  await heading(page, "Hazlo").waitFor();
+  await page.getByRole("link", { name: "Back to All Projects" }).click();
+  await heading(page, "All Projects").waitFor();
+  await page.waitForFunction(() => document.activeElement?.id === "archive-hazlo");
+  await page.waitForFunction(offset => Math.abs(scrollY - offset) <= 2, archiveOffset);
+  await page.goForward();
+  await heading(page, "Hazlo").waitFor();
+  await page.goBack();
+  await heading(page, "All Projects").waitFor();
+  await page.reload();
+  await heading(page, "All Projects").waitFor();
+  await checkA11y(page, "project archive");
+
+  await goto(page, "newsletter");
+  await heading(page, "Signal Daily").waitFor();
+  assert.equal(await page.locator("#contact").count(), 0);
+  const subscription = page.getByRole("button", { name: "Subscribe" });
+  if (await subscription.count()) {
+    assert.match(await page.locator("form").filter({ has: subscription }).getAttribute("action"), /^https:\/\/buttondown\.com\//);
+  }
+  await checkA11y(page, "newsletter");
+  await goto(page, "newsletter/qa-missing-edition");
+  await heading(page, "Edition not found").waitFor();
+  assert.equal(await page.locator("#contact").count(), 0);
+  await page.waitForFunction(() => !document.querySelector('link[rel="canonical"]'));
+
+  const siteNav = page.locator(".nav-links");
+  await siteNav.getByRole("link", { name: "Contact", exact: true }).click();
+  await page.waitForURL("**/#contact");
+  await page.waitForFunction(() => document.activeElement?.id === "contact");
+}
+
+async function checkDirectRoutes(page, base) {
+  const loadAndRefresh = async (path, title) => {
+    await goto(page, path, base);
+    await heading(page, title).waitFor();
+    const response = await page.reload();
+    assert.ok(response?.ok(), `Preview refresh failed: ${path} (${response?.status()})`);
+    await heading(page, title).waitFor();
+  };
+  const details = (links, label) => links.evaluateAll((items, prefix) => items.map(link => [
+    link.href, link.getAttribute("aria-label").slice(prefix.length),
+  ]), label);
+  await goto(page, "", base);
+  const roles = await details(page.locator("#experience").getByRole("link", { name: /^View details for / }), "View details for ");
+  assert.equal(roles.length, 4);
+  await goto(page, "projects", base);
+  const projects = await details(page.locator(".archive-grid").getByRole("link", { name: /^Read case study for / }), "Read case study for ");
+  assert.equal(projects.length, 10);
+  await goto(page, "experience/challenge-participation", base);
+  await heading(page, "Challenges & participation").waitFor();
+  const challenges = await details(page.locator("main").getByRole("link", { name: /^Read details for / }), "Read details for ");
+  assert.ok(challenges.length > 1);
+  for (const [path, title] of [
+    ["projects", "All Projects"], ...projects, ...roles,
+    ["experience/challenge-participation", "Challenges & participation"], ...challenges,
+    ["newsletter", "Signal Daily"],
+    ["newsletter/qa-missing-edition", "Edition not found"],
+    ["qa-missing-page", "Page not found"],
+  ]) {
+    await loadAndRefresh(path, title);
+  }
+  console.log(`Direct load and refresh at ${base.pathname}: ${projects.length} case studies, ${roles.length} experience details, ${challenges.length} challenge details`);
+}
+
+async function checkAssistant(page, base) {
+  await goto(page, "", base);
+  let requests = 0;
+  await page.route("**/api/portfolio-chat", async route => {
+    requests += 1;
+    await route.fulfill({ status: 503, json: { error: "QA fixture" } });
+  });
+  const launcher = page.locator(".chat-trigger");
+  await launcher.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  assert.equal(await dialog.locator(".chat-close").evaluate(el => document.activeElement === el), true);
+  const input = dialog.getByRole("textbox");
+  await input.fill("What is Kaushik's email address?");
+  await input.press("Enter");
+  await dialog.getByRole("log").getByText(/kaushikyellanki@gmail\.com/).waitFor();
+  assert.equal(requests, 0);
+  await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
+  await page.waitForFunction(() => {
+    const messages = document.querySelectorAll(".chat-message");
+    return messages.length >= 5 && messages[messages.length - 1].textContent.includes("Kaushik");
+  });
+  assert.equal(requests, base.pathname === "/" ? 1 : 0);
+  await checkA11y(page, `assistant ${base.pathname}`);
+  await input.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await launcher.evaluate(el => document.activeElement === el), true);
+}
+
+async function checkMotionAndCredentials(page) {
+  await goto(page, "");
+  const track = page.locator(".hero-rotation-track");
+  assert.equal(await track.locator("span").count(), 5);
+  const activeStatement = () => track.evaluate(el => {
+    const transform = getComputedStyle(el).transform;
+    if (transform === "none") return 0;
+    const offset = Math.abs(new DOMMatrixReadOnly(transform).m42);
+    return Math.round(offset / (el.offsetHeight / 5));
+  });
+  const statements = new Set();
+  for (let i = 0; i < 24 && statements.size < 4; i++) {
+    statements.add((await activeStatement()) % 4);
+    await page.waitForTimeout(500);
+  }
+  assert.equal(statements.size, 4);
+
+  const video = page.locator(".hero-media video");
+  await page.waitForFunction(() => {
+    const media = document.querySelector(".hero-media video");
+    return media && media.readyState >= 2 && !media.paused;
+  });
+  await page.getByRole("button", { name: "Pause video", exact: true }).click();
+  assert.equal(await video.evaluate(el => el.paused), true);
+  await page.getByRole("button", { name: "Play video", exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector(".hero-media video").paused);
+
+  const carousel = page.locator(".credential-carousel");
+  const grid = carousel.locator(".credential-grid");
+  const pageNumber = async () => Number(await grid.getAttribute("data-page"));
+  const waitForPage = pageIndex => grid.and(page.locator(`[data-page="${pageIndex}"]`)).waitFor({ timeout: 4500 });
+  await carousel.scrollIntoViewIfNeeded();
+  await page.mouse.move(4, 4);
+  let previous = await pageNumber();
+  const initialHeight = (await carousel.boundingBox()).height;
+  const started = performance.now();
+  for (let i = 0; i < 12; i++) {
+    previous = (previous % 4) + 1;
+    await waitForPage(previous);
+    const height = (await carousel.boundingBox()).height;
+    assert.ok(Math.abs(height - initialHeight) <= 2, "Credential carousel height changed");
+  }
+  const elapsed = performance.now() - started;
+  assert.ok(elapsed >= 21_000 && elapsed <= 34_000, `12 carousel advances took ${Math.round(elapsed)} ms`);
+  console.log(`Three certificate rotations completed in ${Math.round(elapsed)} ms`);
+
+  await carousel.hover();
+  previous = await pageNumber();
+  await page.waitForTimeout(2350);
+  assert.equal(await pageNumber(), previous, "Carousel advanced while hovered");
+  await page.getByRole("button", { name: "Pause certificate slideshow" }).click();
+  assert.equal(await page.getByRole("button", { name: "Play certificate slideshow" }).count(), 1);
+  const credentialLinks = new Set();
+  for (let i = 1; i <= 4; i++) {
+    const control = page.getByRole("button", { name: `Show certifications page ${i}` });
+    await control.press("Enter");
+    await waitForPage(i);
+    assert.equal(await control.evaluate(el => document.activeElement === el), true);
+    const links = await grid.getByRole("link").evaluateAll(nodes => nodes.map(link => link.href));
+    assert.equal(links.length, i === 4 ? 1 : 4);
+    for (const link of links) {
+      assert.equal(new URL(link).protocol, "https:");
+      credentialLinks.add(link);
+    }
+  }
+  assert.equal(credentialLinks.size, 13);
+
+  const area = await carousel.locator(".credential-window").boundingBox();
+  await page.mouse.move(area.x + area.width * 0.65, area.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width * 0.36, area.y + 40, { steps: 8 });
+  await page.mouse.up();
+  await waitForPage(1);
+  await page.getByRole("button", { name: "Play certificate slideshow" }).click();
+  previous = await pageNumber();
+  await page.mouse.move(4, 4);
+  await page.waitForTimeout(2350);
+  assert.equal(await pageNumber(), previous, "Carousel advanced while a control had focus");
+  await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
+  await page.waitForTimeout(2350);
+  assert.equal(await pageNumber(), previous, "Carousel advanced while offscreen");
+  await carousel.scrollIntoViewIfNeeded();
+  await waitForPage((previous % 4) + 1);
+
+  const other = await page.context().newPage();
+  try {
+    await other.bringToFront();
+    if (await page.evaluate(() => document.hidden)) {
+      previous = await pageNumber();
+      await other.waitForTimeout(2350);
+      assert.equal(await pageNumber(), previous, "Carousel advanced in background");
+      await page.bringToFront();
+      await waitForPage((previous % 4) + 1);
+    } else {
+      console.log("Background-tab visibility test unavailable in this browser mode.");
+    }
+  } finally {
+    await other.close();
+  }
+}
+
+async function checkTouchSwipe(page) {
+  const viewport = page.locator(".credential-window");
+  await viewport.scrollIntoViewIfNeeded();
+  const area = await viewport.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  try {
+    const y = Math.round(area.y + 45);
+    const x = Math.round(area.x + area.width * 0.8);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 5; i++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: Math.round(x - (area.width / 10) * i), y }],
+      });
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.locator('.credential-grid[data-page="2"]').waitFor();
+  } finally {
+    await session.detach();
+  }
+}
+
+async function checkPortraitFallback(page) {
+  await page.route("**/media/personal-reel.mp4", route => route.abort());
+  await goto(page, "");
+  await heading(page, "Kaushik Yellanki").waitFor();
+  await page.locator(".hero-media video").waitFor({ state: "detached" });
+  const portrait = page.getByRole("img", { name: "Kaushik Yellanki", exact: true });
+  await portrait.waitFor();
+  await page.waitForFunction(() => document.querySelector(".hero-media img")?.naturalWidth > 0);
+  await page.unroute("**/media/personal-reel.mp4");
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  for (const [width, height] of sizes) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", hasTouch: width <= 768 });
+    try {
+      const page = await context.newPage();
+      const pageErrors = [];
+      page.on("pageerror", error => pageErrors.push(error.message));
+      await checkLayout(page, width, height);
+      if (width === 1440) {
+        await checkHomepageRecords(page);
+        assert.equal(await page.locator(".hero-rotation-track").evaluate(el => getComputedStyle(el).animationName), "none");
+        assert.equal(await page.getByRole("button", { name: "Play certificate slideshow" }).count(), 1);
+        await checkA11y(page, "desktop homepage");
+        await checkNavigationAndRoutes(page);
+        await checkDirectRoutes(page, root);
+        await checkAssistant(page, root);
+        await checkPortraitFallback(page);
+      } else if (width === 390) {
+        const menu = page.locator(".nav-menu summary");
+        await menu.press("Enter");
+        assert.equal(await menu.evaluate(el => el.parentElement.open), true);
+        await menu.press("Escape");
+        assert.equal(await menu.evaluate(el => !el.parentElement.open && document.activeElement === el), true);
+        await checkA11y(page, "mobile homepage");
+        await checkTouchSwipe(page);
+        await checkAssistant(page, pages);
+        await menu.press("Enter");
+        await page.locator(".menu-list").getByRole("link", { name: "Experience", exact: true }).click();
+        await page.waitForURL(new URL("#experience", pages).href);
+        await page.waitForFunction(() => document.activeElement?.id === "experience");
+        await checkDirectRoutes(page, pages);
+      }
+      assert.deepEqual(pageErrors, [], `Unexpected JavaScript errors at ${width}px`);
+    } finally {
+      await context.close();
+    }
+  }
+  const motionContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  try {
+    await checkMotionAndCredentials(await motionContext.newPage());
+  } finally {
+    await motionContext.close();
+  }
+  console.log("Browser verification passed.");
+} finally {
+  await browser.close();
+}
