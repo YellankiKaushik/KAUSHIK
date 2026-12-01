@@ -77,7 +77,7 @@ function ProjectLinks({ project }: { project: PortfolioProject }) {
 }
 
 export default function ProjectsSection() {
-  return <div className="band work-section"><div className="wrap">
+  return <div className="band"><div className="wrap">
     <SectionHeading title="Selected Work" description="Projects in AI and full-stack development" />
     <div className="project-grid">{visibleProjects.map(project =>
       <article className="project-feature golden-surface" key={project.slug}>
