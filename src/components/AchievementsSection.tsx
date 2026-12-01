@@ -1,3 +1,4 @@
+import { ArrowUpRight, Award } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
 const achievements = [
@@ -42,10 +43,17 @@ const achievements = [
 export default function AchievementsSection() {
   return <div className="wrap band">
     <SectionHeading title="Achievements" />
-    <div className="section-records">{achievements.map(entry => <details className="disclosure golden-surface" key={entry.title}>
-      <summary><span className="record-title">{entry.title}</span><span className="meta block">{entry.year}</span></summary>
-      <div className="disclosure-body"><p className="copy">{entry.description}</p>
-        <a href={entry.link} target="_blank" rel="noopener noreferrer" className="text-link">View related work ↗</a></div>
-    </details>)}</div>
+    <div className="achievement-grid">
+      {achievements.map(entry => <article className="record-card achievement-card golden-surface" key={entry.title}>
+        <div className="achievement-meta">
+          <span className="record-icon" aria-hidden="true"><Award size={21} /></span>
+          <time className="meta" dateTime={entry.year}>{entry.year}</time>
+        </div>
+        <h3 className="record-title">{entry.title}</h3>
+        <p className="copy">{entry.description}</p>
+        <a href={entry.link} target="_blank" rel="noopener noreferrer" className="text-link"
+          aria-label={"View related work for " + entry.title}>View Related Work <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </article>)}
+    </div>
   </div>;
 }

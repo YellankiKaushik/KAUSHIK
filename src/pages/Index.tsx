@@ -19,8 +19,7 @@ const Index = () => {
   useEffect(() => {
     const targets = document.querySelectorAll(
       "main > section:not(#home) .section-title, " +
-      "#experience .record-row, #projects .project-feature, " +
-      "#contact .contact-content > *"
+      "main > section .record-card, #projects .project-feature"
     );
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {

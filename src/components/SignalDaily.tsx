@@ -1,22 +1,83 @@
-import { ArrowLeft, Newspaper } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Newspaper, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import catalog from "@/data/newsletters.json";
 import { setPageSeo } from "@/utils/seo";
+import "./SignalDaily.css";
 
 type Story = { headline: string; summary: string; why: string; source: string; url: string; published_at: string };
 type Edition = { id: string; version: number; slug: string; title: string; topic: string; intro: string; closing: string; publishedAt: string; items: Story[] };
 const editions = [...catalog as Edition[]].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+const topics = [...new Set(editions.map(record => record.topic))];
 
 function Subscribe() {
   const username = import.meta.env.VITE_BUTTONDOWN_USERNAME || "";
-  if (!/^[a-zA-Z0-9_-]+$/.test(username)) return <p className="text-secondary-foreground">Email subscriptions are not activated yet. Editions will be readable here without signing up.</p>;
-  return <form action={`https://buttondown.com/api/emails/embed-subscribe/${username}`} method="post" className="flex flex-wrap gap-3">
-    <label className="w-full" htmlFor="signal-email">Get Signal Daily by email</label>
-    <input id="signal-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="rounded-lg bg-white border border-muted-foreground/55 p-3 max-w-full" />
-    <input type="hidden" name="embed" value="1" /><button className="action golden-surface" type="submit">Subscribe</button>
-    <p className="w-full text-sm text-secondary-foreground">Buttondown manages confirmation and unsubscribe. Confirm your address to opt in.</p>
-  </form>;
+  return (
+    <aside className="signal-subscribe" aria-labelledby="signal-subscribe-title">
+      <Mail size={20} aria-hidden="true" />
+      <h2 className="professional-heading" id="signal-subscribe-title">Get Signal Daily by email</h2>
+      {/^[a-zA-Z0-9_-]+$/.test(username) ? (
+        <form action={`https://buttondown.com/api/emails/embed-subscribe/${username}`} method="post">
+          <label htmlFor="signal-email">Email address</label>
+          <input id="signal-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
+          <input type="hidden" name="embed" value="1" />
+          <button className="action golden-surface" type="submit">Subscribe <ArrowRight size={16} aria-hidden="true" /></button>
+          <p className="meta">Buttondown manages confirmation and unsubscribe. Confirm your address to opt in.</p>
+        </form>
+      ) : (
+        <p className="copy">Email subscriptions are not activated yet. Editions will be readable here without signing up.</p>
+      )}
+    </aside>
+  );
+}
+
+function EditionMeta({ edition }: { edition: Edition }) {
+  return <p className="signal-edition-meta">
+    <span>{edition.topic}</span>
+    <time dateTime={edition.publishedAt}>{edition.publishedAt.slice(0, 10)}</time>
+  </p>;
+}
+
+function EditionCard({ edition, latest }: { edition: Edition; latest: boolean }) {
+  return (
+    <article className={latest ? "edition-card edition-latest golden-surface" : "edition-card golden-surface"}>
+      {latest && <p className="eyebrow">Latest edition</p>}
+      <EditionMeta edition={edition} />
+      <h3 className="professional-heading"><Link to={`/newsletter/${edition.slug}`}>{edition.title}</Link></h3>
+      <p className="copy">{edition.intro}</p>
+    </article>
+  );
+}
+
+function EditionArticle({ edition }: { edition: Edition }) {
+  return (
+    <article className="reading-width signal-article">
+      <header className="signal-article-heading">
+        <p className="eyebrow">Signal Daily</p>
+        <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{edition.title}</h1>
+        <EditionMeta edition={edition} />
+        <p className="signal-intro">{edition.intro}</p>
+      </header>
+      {edition.items.map((item, index) => (
+        <section key={`${index}-${item.url}`} className="signal-story">
+          <h2 className="professional-heading professional-subheading">{item.headline}</h2>
+          <p className="signal-story-copy">{item.summary}</p>
+          <p className="signal-context"><strong>Why it matters</strong> {item.why}</p>
+          <div className="signal-source">
+            {/^https?:\/\//.test(item.url) && (
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-link">
+                Source: {item.source} <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
+            {item.published_at && (
+              <time className="meta" dateTime={item.published_at}>Source date: {item.published_at.slice(0, 10)}</time>
+            )}
+          </div>
+        </section>
+      ))}
+      <p className="signal-closing">{edition.closing}</p>
+    </article>
+  );
 }
 
 export function NewsletterPage() {
@@ -45,100 +106,63 @@ export function NewsletterPage() {
       );
     }
   }, [edition, slug]);
-  const filtered = editions.filter(record => (!topic || record.topic === topic) && `${record.title} ${record.intro}`.toLowerCase().includes(query.toLowerCase()));
+
+  const search = query.trim().toLowerCase();
+  const filtered = editions.filter(record => (!topic || record.topic === topic) && `${record.title} ${record.intro}`.toLowerCase().includes(search));
   return (
-    <div className="wrap publication reading-page break-words">
-      <div className={slug ? "reading-width mx-auto" : undefined}>
-        <nav aria-label="Newsletter navigation" className="mb-4 flex flex-wrap items-center gap-x-6">
-          <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-primary-light hover:underline">
-            <ArrowLeft size={17} aria-hidden="true" />
-            Portfolio
-          </Link>
-          {slug && (
-            <Link to="/newsletter" className="inline-flex min-h-11 items-center rounded-md text-sm text-secondary-foreground hover:text-foreground hover:underline">
-              All editions
-            </Link>
-          )}
-        </nav>
-
-        {slug ? (
-          edition ? (
-            <article className="publication-content">
-              <header className="masthead">
-                <p className="eyebrow">Signal Daily</p>
-                <h1 className="page-title">{edition.title}</h1>
-                <p className="mt-4 text-sm text-secondary-foreground">
-                  {edition.topic} · <time dateTime={edition.publishedAt}>{edition.publishedAt.slice(0, 10)}</time>
-                </p>
-                <p className="mt-6 max-w-[68ch] whitespace-pre-line text-lg leading-relaxed">{edition.intro}</p>
-              </header>
-              {edition.items.map((item, index) => (
-                <section key={`${index}-${item.url}`} className="border-b border-line py-6 golden-surface">
-                  <h2 className="mb-3 text-2xl text-foreground">{item.headline}</h2>
-                  <p className="mb-4 max-w-[70ch] whitespace-pre-line leading-relaxed">{item.summary}</p>
-                  <p className="mb-4 rounded-lg border-l-2 border-primary/50 bg-primary/5 p-4 leading-relaxed"><strong>Why it matters:</strong> {item.why}</p>
-                  {/^https?:\/\//.test(item.url) && (
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-primary-light underline underline-offset-4">Source: {item.source}</a>
-                  )}
-                  {item.published_at && (
-                    <time className="mt-2 block text-sm text-secondary-foreground" dateTime={item.published_at}>Source date: {item.published_at.slice(0, 10)}</time>
-                  )}
-                </section>
-              ))}
-              <p className="max-w-[70ch] whitespace-pre-line pt-8 leading-relaxed">{edition.closing}</p>
-            </article>
-          ) : (
-            <section className="publication-content">
-              <h1 className="mb-4 text-4xl text-foreground">Edition not found</h1>
-              <p className="text-secondary-foreground">This edition has not been published here.</p>
-            </section>
-          )
-        ) : (
-          <>
-            <header className="masthead">
-              <p className="eyebrow flex items-center gap-2"><Newspaper size={16} />Newsletter archive</p>
-              <h1 className="page-title">Signal Daily</h1>
-              <p className="max-w-[52ch] text-lg leading-relaxed text-secondary-foreground">
-                A briefing on AI, reviewed by a human and linked to original sources.
-              </p>
+    <div className={slug ? "wrap signal-daily signal-reading" : "wrap signal-daily"}>
+      <nav aria-label="Newsletter navigation" className="signal-navigation">
+        <Link to="/" className="text-link"><ArrowLeft size={17} aria-hidden="true" />Back to Portfolio</Link>
+        {slug && <Link to="/newsletter" className="text-link">All editions <ArrowRight size={15} aria-hidden="true" /></Link>}
+      </nav>
+      {slug ? (
+        edition ? <EditionArticle edition={edition} /> : (
+          <section className="reading-width signal-missing">
+            <p className="eyebrow">Signal Daily</p>
+            <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>Edition not found</h1>
+            <p className="copy">This edition has not been published here.</p>
+          </section>
+        )
+      ) : (
+        <>
+          <div className="signal-masthead">
+            <header>
+              <p className="eyebrow"><Radio size={19} aria-hidden="true" />AI Newsletter</p>
+              <h1 className="professional-heading" tabIndex={-1} data-route-heading>Signal Daily</h1>
+              <p className="copy">A briefing on AI, reviewed by a human and linked to original sources.</p>
             </header>
-
+            <Subscribe />
+          </div>
+          <section className="signal-archive" aria-labelledby="signal-archive-title">
+            <h2 className="professional-heading professional-subheading" id="signal-archive-title">Edition archive</h2>
             {editions.length > 0 && (
-              <div className="mb-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.4fr)]">
-                <label className="grid min-w-0 gap-2 text-sm text-secondary-foreground">
-                  Search editions
-                  <input className="min-w-0 rounded-lg border border-muted-foreground/55 bg-white p-3 text-body-foreground" type="search" value={query} onChange={event => setQuery(event.target.value)} />
-                </label>
-                <label className="grid min-w-0 gap-2 text-sm text-secondary-foreground">
-                  Topic
-                  <select className="min-w-0 rounded-lg border border-muted-foreground/55 bg-background p-3 text-body-foreground" value={topic} onChange={event => setTopic(event.target.value)}>
-                    <option value="">All topics</option>
-                    {[...new Set(editions.map(record => record.topic))].map(value => <option key={value}>{value}</option>)}
-                  </select>
-                </label>
+              <div className="signal-filters">
+                <label>Search editions<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+                <label>Topic<select value={topic} onChange={event => setTopic(event.target.value)}>
+                  <option value="">All topics</option>
+                  {topics.map(value => <option key={value}>{value}</option>)}
+                </select></label>
               </div>
             )}
-
             {filtered.length > 0 ? (
               <div className="edition-list">
-                {filtered.map(record => (
-                  <article key={record.id} className="min-w-0 golden-surface">
-                    <p className="text-sm text-secondary-foreground">{!query && !topic && record.id === editions[0]?.id && <strong className="mr-3 text-primary-light">Latest edition</strong>}{record.topic} · <time dateTime={record.publishedAt}>{record.publishedAt.slice(0, 10)}</time></p>
-                    <h2 className="my-3 text-2xl text-foreground"><Link className="underline decoration-primary/50 underline-offset-4 hover:text-primary-light" to={`/newsletter/${record.slug}`}>{record.title}</Link></h2>
-                    <p className="leading-relaxed text-secondary-foreground">{record.intro}</p>
-                  </article>
-                ))}
+                {filtered.map(record => <EditionCard key={record.id} edition={record} latest={!search && !topic && record === editions[0]} />)}
               </div>
             ) : (
-              <div role="status" className="publication-empty golden-surface">
-                <h2 className="mb-2 text-2xl text-foreground">{editions.length ? "No matching editions" : "No published editions yet"}</h2>
-                <p className="text-secondary-foreground">{editions.length ? "Try a different search or topic." : "Published briefings will appear here once they have been approved."}</p>
+              <div role="status" className="signal-empty">
+                <Newspaper size={24} aria-hidden="true" />
+                <div>
+                  <h3 className="professional-heading">{editions.length ? "No matching editions" : "No published editions yet"}</h3>
+                  <p className="copy">{editions.length ? "Try a different search or topic." : "Published briefings will appear here once they have been approved."}</p>
+                </div>
               </div>
             )}
-            <div className="mt-8 border-t border-line pt-6"><Subscribe /></div>
-          </>
-        )}
-      </div>
+          </section>
+        </>
+      )}
+      {edition && <footer className="reading-width signal-footer">
+        <Link to="/newsletter" className="text-link"><ArrowLeft size={17} aria-hidden="true" />Signal Daily archive</Link>
+      </footer>}
     </div>
   );
 }

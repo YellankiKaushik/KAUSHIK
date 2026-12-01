@@ -26,7 +26,7 @@ export default function HeroSection() {
           {profiles.map(({ Icon, label, url, event, destination }) => (
             <a className="social-link golden-surface" href={url} key={label} target={url.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer"
               onClick={() => trackEvent(event, { location: "hero", destination })}>
-              <Icon size={15} aria-hidden="true" />{label}
+              <Icon aria-hidden="true" />{label}
             </a>
           ))}
         </nav>
