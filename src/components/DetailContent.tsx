@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export function DetailLayout({ back, label, children }: { back: string; label: string; children: ReactNode }) {
+export function DetailLayout({ back, label, onBack, children }: { back: string; label: string; onBack?: MouseEventHandler<HTMLAnchorElement>; children: ReactNode }) {
   return <article className="wrap reading-width reading-page">
-    <Link className="text-link" to={back}><ArrowLeft size={16} />{label}</Link>{children}
+    <Link className="text-link" to={back} onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{label}</Link>{children}
   </article>;
 }
 
