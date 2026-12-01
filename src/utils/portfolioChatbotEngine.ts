@@ -1,4 +1,6 @@
 import { portfolioKnowledge } from "@/data/portfolioKnowledge";
+import { getAvailableProjectDemo } from "@/data/projects";
+import { getChallengeProofLink } from "@/data/challenges";
 
 export type ChatbotAnswer = {
   content: string;
@@ -113,13 +115,16 @@ const findNamedChallenge = (question: string) => {
 const formatProjectLinks = (
   project: NonNullable<ReturnType<typeof getProjectBySlug>>
 ) => {
+  const demo = getAvailableProjectDemo(project);
   const links = [
     project.github
       ? `GitHub: ${project.github}`
       : "GitHub link: That link is not currently listed in the portfolio.",
-    project.live
-      ? `Live link: ${project.live}`
-      : "Live link: That link is not currently listed in the portfolio.",
+    demo
+      ? `Live link: ${demo}`
+      : project.demoUnavailable
+        ? "Live link: The hosted demo is currently unavailable."
+        : "Live link: That link is not currently listed in the portfolio.",
     project.medium
       ? `Medium write-up: ${project.medium}`
       : "Medium link: That link is not currently listed in the portfolio.",
@@ -187,9 +192,10 @@ const answerProjects = (question: string): ChatbotAnswer => {
 const formatChallengeProofLinks = (
   challenge: NonNullable<ReturnType<typeof getChallengeBySlug>>
 ) => {
+  const demo = getChallengeProofLink(challenge, "liveUrl");
   const links = [
     challenge.githubUrl ? `GitHub: ${challenge.githubUrl}` : "",
-    challenge.liveUrl ? `Live demo: ${challenge.liveUrl}` : "",
+    demo ? `Live demo: ${demo}` : "",
     challenge.mediumUrl ? `Medium: ${challenge.mediumUrl}` : "",
     challenge.devtoUrl ? `Dev.to: ${challenge.devtoUrl}` : "",
     challenge.certificateUrl ? `Certificate: ${challenge.certificateUrl}` : "",
