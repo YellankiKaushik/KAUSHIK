@@ -17,7 +17,7 @@ export default function ProjectDetail() {
   const study = project.caseStudy;
   const images = [...new Set([project.image, ...(project.screenshots || [])])].filter(isProjectImageAvailable);
   return <DetailLayout back="/#projects" label="Selected work">
-    <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title">{project.title}</h1>
+    <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title professional-heading">{project.title}</h1>
       <p className="prose-lead">{project.description}</p>
       <div className="project-links mt-3">{[[project.github,"GitHub repository","github"],[project.live,"Live demo","live_demo"],[project.medium,"Medium write-up","medium"]].map(([url,label,destination]) =>
         url && <a key={label} className="text-link" href={url} target="_blank" rel="noopener noreferrer"
