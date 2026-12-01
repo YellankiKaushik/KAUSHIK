@@ -29,11 +29,11 @@ export default function ChallengeOverview() {
   return <DetailLayout back="/#experience" label="Experience">
     <header className="detail-heading">
       <p className="eyebrow">Experience</p>
-      <h1 className="page-title">Challenges &amp; participation</h1>
+      <h1 className="page-title professional-heading">Challenges &amp; participation</h1>
       <p className="prose-lead">I’ve used challenges to explore farm advisory workflows, simulated crowd routing and voice-first planning. These are the builds I can describe, with source or demos where available.</p>
     </header>
     <section aria-labelledby="challenge-builds">
-      <h2 className="section-title" id="challenge-builds">Documented builds</h2>
+      <h2 className="professional-heading professional-subheading" id="challenge-builds">Documented builds</h2>
       {verifiedChallenges.map(challenge => <article className="challenge-record golden-surface" key={challenge.slug}>
         <ChallengeMetadata challenge={challenge} />
         <h3 className="record-title">{challenge.title}</h3>
@@ -44,7 +44,7 @@ export default function ChallengeOverview() {
       </article>)}
     </section>
     <section className="challenge-pending" aria-labelledby="challenge-pending">
-      <h2 className="section-title" id="challenge-pending">Details being documented</h2>
+      <h2 className="professional-heading professional-subheading" id="challenge-pending">Details being documented</h2>
       <p className="copy">These entries have limited public information. Each page shows the context currently available.</p>
       {pending.map(challenge => <article className="challenge-record compact golden-surface" key={challenge.slug}>
         <div><h3 className="record-title">{challenge.title}</h3><ChallengeMetadata challenge={challenge} /></div>
