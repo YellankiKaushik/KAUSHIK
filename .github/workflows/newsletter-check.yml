@@ -4,17 +4,46 @@ permissions:
   contents: read
 jobs:
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
-      - run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Build for GitHub Pages
+        run: npm run build
+      - name: Build for Vercel
+        env:
+          VERCEL: '1'
+        run: npm run build -- --outDir dist-vercel.local
+      - run: npx --no-install tsc --noEmit -p tsconfig.app.json
+      - run: npx --no-install tsc --noEmit -p tsconfig.node.json
+      - run: npx --no-install eslint .
+      - run: node --test tests/*.test.mjs
       - name: Reject high or critical production dependency advisories
         run: npm audit --omit=dev --audit-level=high
+      - name: Audit the full dependency tree
+        run: npm audit --audit-level=high
+      - name: Verify browser layouts and interactions
+        env:
+          PORTFOLIO_QA_TOOLCHAIN: ${{ runner.temp }}/portfolio-qa
+        run: |
+          npm install --prefix "$PORTFOLIO_QA_TOOLCHAIN" --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.56.1 @axe-core/playwright@4.10.2
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort &
+          pages_pid=$!
+          VERCEL=1 node node_modules/vite/bin/vite.js preview --outDir dist-vercel.local --host 127.0.0.1 --port 4174 --strictPort &
+          vercel_pid=$!
+          trap 'kill "$pages_pid" "$vercel_pid" 2>/dev/null || true' EXIT
+          for endpoint in http://127.0.0.1:4173/KAUSHIK/ http://127.0.0.1:4174/; do
+            for attempt in {1..40}; do
+              if curl --fail --silent "$endpoint" --output /dev/null; then break; fi
+              sleep 0.25
+            done
+            curl --fail --silent --show-error "$endpoint" --output /dev/null
+          done
+          node tests/browser/run.mjs
