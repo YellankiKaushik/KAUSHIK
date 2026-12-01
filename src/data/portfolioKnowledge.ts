@@ -1,5 +1,5 @@
 import { experiences } from "./experiences";
-import { projects } from "./projects";
+import { getAvailableProjectDemo, projects } from "./projects";
 import { challenges, sortedChallenges, verifiedChallenges } from "./challenges";
 
 const contactLinks = {
@@ -199,7 +199,7 @@ export const portfolioKnowledge = {
       .filter((project) => Boolean(project.github))
       .map((project) => project.slug),
     projectsWithLiveLinks: projects
-      .filter((project) => Boolean(project.live))
+      .filter((project) => Boolean(getAvailableProjectDemo(project)))
       .map((project) => project.slug),
     projectsWithMediumLinks: projects
       .filter((project) => Boolean(project.medium))
@@ -208,7 +208,7 @@ export const portfolioKnowledge = {
       .filter((project) => !project.github)
       .map((project) => project.slug),
     projectsMissingLiveLinks: projects
-      .filter((project) => !project.live)
+      .filter((project) => !getAvailableProjectDemo(project))
       .map((project) => project.slug),
     projectsMissingMediumLinks: projects
       .filter((project) => !project.medium)
