@@ -15,7 +15,7 @@ export default function ExperienceDetail() {
   if (!role) return <NotFound title="Experience not found" to="/#experience" label="Experience" />;
   return <DetailLayout back="/#experience" label="Experience">
     <header className="detail-heading"><p className="eyebrow">{role.company}</p>
-      <h1 className="page-title">{role.title}</h1><p className="meta mb-4">{role.period}</p><p className="prose-lead">{role.description}</p>
+      <h1 className="page-title professional-heading">{role.title}</h1><p className="meta mb-4">{role.period}</p><p className="prose-lead">{role.description}</p>
       {role.projectLink && <a className="text-link mt-3" href={role.projectLink} target="_blank" rel="noopener noreferrer"
         onClick={() => trackEvent("experience_outbound_click", { location:"experience_detail", experience_slug:role.slug, experience_title:role.title, company:role.company, destination:role.linktype || "external" })}>View work ↗</a>}
     </header>
