@@ -5,13 +5,13 @@ This portfolio is prepared for Vercel deployment with a server-side OpenRouter c
 The chatbot architecture is knowledge-first:
 
 - The frontend deterministic engine creates the verified local answer first.
-- The frontend sends the visitor message, verified local answer, category, and recent conversation to the API route.
-- The API route shares the category policy with the browser and does not import frontend data, Vite-only modules, or assets.
+- The frontend sends the visitor message and up to six recent visitor turns. The API derives the answer and category from the same deterministic engine and checked-in portfolio records.
+- Older clients can still send `localAnswer`, `category`, and assistant turns. The API validates their shape and ignores that context when constructing the trusted answer and provider request.
 - OpenRouter is the second answer-generation layer and may only rewrite or refine the verified local answer.
 - If OpenRouter is unavailable or not configured, the chatbot uses the verified local answer.
 - The chatbot uses a cost-aware AI gate. Simple, refusal, contact, education, and certification questions are answered locally. OpenRouter is used only for meaningful portfolio explanation, project, skills, experience, achievement, writing, and role-fit questions.
 - The API enforces the same category gate, input and output limits, and a 12-second provider timeout. It allows up to 20 provider calls per minute and two concurrent calls per warm function instance. The visitor receives the local answer if the instance reaches either limit.
-- Set a credit limit on the dedicated portfolio key in OpenRouter before relying on paid enhancement. The in-process counters reset across instances and cold starts. Use an edge or shared limiter if a deployment-wide request limit is required.
+- Set and verify a credit limit on the dedicated portfolio key in OpenRouter. If both Production and Preview use paid enhancement, separate keys and limits make spend easier to isolate. The in-process counters reset across instances and cold starts. If a deployment-wide request budget is needed, use a shared or edge limiter before the provider call and return the deterministic answer when the limit is reached.
 
 ## Vercel Project Settings
 
@@ -48,8 +48,6 @@ Example request:
 ```json
 {
   "message": "Tell me about AGROGUIA.AI.",
-  "localAnswer": "AGROGUIA.AI is a full-stack AI farm advisory dashboard/MVP...",
-  "category": "project_detail",
   "conversation": [
     {
       "role": "user",
@@ -77,7 +75,7 @@ Example response:
 
 The frontend keeps the deterministic local chatbot engine. GitHub Pages uses it directly. If the Vercel API route fails, times out, or OpenRouter is not configured, the chatbot answers from the same local portfolio knowledge base.
 
-The serverless route intentionally avoids importing `src/data/portfolioKnowledge.ts`, project data, experience data, or frontend assets because those files can depend on Vite-only behavior such as `import.meta.env`.
+The serverless route loads the shared knowledge engine without browser asset imports. Relative JavaScript specifiers resolve to the emitted modules in the Vercel package. CI imports the packaged handler and exercises the same validation and fallback tests.
 
 ## GitHub Pages Backup
 
