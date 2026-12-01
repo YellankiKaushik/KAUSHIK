@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { challengeProofLinkKeys, type ChallengeParticipation, type ChallengeProofLinkKey } from "@/data/challenges";
+import { challengeProofLinkKeys, getChallengeProofLink, type ChallengeParticipation, type ChallengeProofLinkKey } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
 
 const proofLabels: Record<ChallengeProofLinkKey, [string, string]> = {
@@ -27,7 +27,7 @@ export function ChallengeEvidence({ challenge, location }: {
   location: "challenge_overview" | "challenge_detail";
 }) {
   const links = challengeProofLinkKeys.flatMap(key => {
-    const href = challenge[key];
+    const href = getChallengeProofLink(challenge, key);
     return href ? [{ key, href, meta: proofLabels[key] }] : [];
   });
 
