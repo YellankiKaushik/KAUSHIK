@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { projects } from "@/data/projects";
+import { getAvailableProjectDemo, projects } from "@/data/projects";
 import { DetailLayout, DetailSection } from "@/components/DetailContent";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
@@ -27,9 +27,10 @@ export default function ProjectDetail() {
     } : undefined}>
     <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{project.title}</h1>
       <p className="prose-lead">{project.description}</p>
-      <div className="project-links mt-3">{[[project.github,"GitHub repository","github"],[project.live,"Live demo","live_demo"],[project.medium,"Medium write-up","medium"]].map(([url,label,destination]) =>
+      <div className="project-links mt-3">{[[project.github,"GitHub repository","github"],[getAvailableProjectDemo(project),"Live demo","live_demo"],[project.medium,"Medium write-up","medium"]].map(([url,label,destination]) =>
         url && <a key={label} className="text-link" href={url} target="_blank" rel="noopener noreferrer"
           onClick={() => trackEvent("project_outbound_click", { location:"project_detail", project_slug:project.slug, project_title:project.title, destination })}>{label} ↗</a>)}</div>
+      {project.demoUnavailable && <p className="muted mt-2">The hosted demo is currently unavailable.</p>}
     </header>
     {images.map((url,i) => <img src={url} key={url} alt={project.title + " screenshot " + (i+1)} loading="lazy" decoding="async" className="mb-6 rounded-lg" />)}
     <DetailSection title="Overview" content={project.overview} /><DetailSection title="The problem" content={project.problem} />
