@@ -96,4 +96,16 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://kaaush.vercel.app/experience/challenge-participation</loc>
+  </url>
+  <url>
+    <loc>https://kaaush.vercel.app/challenges/farmer-os-lyzr-agentathon-2026</loc>
+  </url>
+  <url>
+    <loc>https://kaaush.vercel.app/challenges/ai-crowd-intelligence-assistant</loc>
+  </url>
+  <url>
+    <loc>https://kaaush.vercel.app/challenges/vaaniplan-unleash-llm-innovation-challenge</loc>
+  </url>
 </urlset>
