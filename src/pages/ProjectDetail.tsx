@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { projects } from "@/data/projects";
 import { DetailLayout, DetailSection } from "@/components/DetailContent";
 import { trackEvent } from "@/utils/analytics";
@@ -9,6 +9,9 @@ import NotFound from "./NotFound";
 
 export default function ProjectDetail() {
   const { slug } = useParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const fromArchive = state?.fromProjectArchive === true;
   const project = projects.find(entry => entry.slug === slug);
   useEffect(() => {
     if (project) setPageSeo(project.title + " | Kaushik Yellanki", project.description, "/project/" + project.slug);
@@ -16,8 +19,13 @@ export default function ProjectDetail() {
   if (!project) return <NotFound title="Project not found" to="/#projects" label="Selected work" />;
   const study = project.caseStudy;
   const images = [...new Set([project.image, ...(project.screenshots || [])])].filter(isProjectImageAvailable);
-  return <DetailLayout back="/#projects" label="Selected work">
-    <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title professional-heading">{project.title}</h1>
+  return <DetailLayout back={fromArchive ? "/projects" : "/#projects"} label={fromArchive ? "Back to All Projects" : "Selected work"}
+    onBack={fromArchive ? event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate(-1);
+    } : undefined}>
+    <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{project.title}</h1>
       <p className="prose-lead">{project.description}</p>
       <div className="project-links mt-3">{[[project.github,"GitHub repository","github"],[project.live,"Live demo","live_demo"],[project.medium,"Medium write-up","medium"]].map(([url,label,destination]) =>
         url && <a key={label} className="text-link" href={url} target="_blank" rel="noopener noreferrer"
