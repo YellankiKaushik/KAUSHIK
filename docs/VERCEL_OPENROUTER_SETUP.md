@@ -6,10 +6,12 @@ The chatbot architecture is knowledge-first:
 
 - The frontend deterministic engine creates the verified local answer first.
 - The frontend sends the visitor message, verified local answer, category, and recent conversation to the API route.
-- The API route does not import frontend data files, Vite-only modules, or assets.
+- The API route shares the category policy with the browser and does not import frontend data, Vite-only modules, or assets.
 - OpenRouter is the second answer-generation layer and may only rewrite or refine the verified local answer.
 - If OpenRouter is unavailable or not configured, the chatbot uses the verified local answer.
 - The chatbot uses a cost-aware AI gate. Simple, refusal, contact, education, and certification questions are answered locally. OpenRouter is used only for meaningful portfolio explanation, project, skills, experience, achievement, writing, and role-fit questions.
+- The API enforces the same category gate, input and output limits, and a 12-second provider timeout. It allows up to 20 provider calls per minute and two concurrent calls per warm function instance. The visitor receives the local answer if the instance reaches either limit.
+- Set a credit limit on the dedicated portfolio key in OpenRouter before relying on paid enhancement. The in-process counters reset across instances and cold starts. Use an edge or shared limiter if a deployment-wide request limit is required.
 
 ## Vercel Project Settings
 
@@ -73,7 +75,7 @@ Example response:
 
 ## Local Fallback
 
-The frontend keeps the deterministic local chatbot engine. If the Vercel API route fails, times out, or OpenRouter is not configured, the chatbot answers from the verified local portfolio knowledge base.
+The frontend keeps the deterministic local chatbot engine. GitHub Pages uses it directly. If the Vercel API route fails, times out, or OpenRouter is not configured, the chatbot answers from the same local portfolio knowledge base.
 
 The serverless route intentionally avoids importing `src/data/portfolioKnowledge.ts`, project data, experience data, or frontend assets because those files can depend on Vite-only behavior such as `import.meta.env`.
 
