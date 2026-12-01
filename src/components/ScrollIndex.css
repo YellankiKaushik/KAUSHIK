@@ -25,8 +25,8 @@
   .scroll-index ~ main > section > .wrap,
   .scroll-index ~ #contact > .wrap {
     width: auto;
-    margin-inline-start: max(var(--gutter), calc((100% - 1160px) / 2));
-    margin-inline-end: max(var(--gutter), calc((100% - 1160px) / 2), var(--rail-gutter));
+    margin-inline-start: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+    margin-inline-end: max(var(--gutter), calc((100% - var(--content-width)) / 2), var(--rail-gutter));
   }
 
   /* Menus and the open assistant temporarily own this side of the viewport. */
@@ -65,6 +65,7 @@
   .scroll-index-link:focus-visible .scroll-index-marker {
     width: 1.4rem;
     background: var(--gold);
+    box-shadow: var(--gold-control-halo);
   }
 
   .scroll-index-link[aria-current] .scroll-index-marker {
