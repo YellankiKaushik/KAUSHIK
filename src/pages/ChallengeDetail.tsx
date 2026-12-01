@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { ChallengeEvidence, ChallengeMetadata } from "@/components/ChallengeEvidence";
 import { DetailLayout, DetailSection } from "@/components/DetailContent";
-import { challengeProofLinkKeys, sortedChallenges } from "@/data/challenges";
+import { challengeProofLinkKeys, getChallengeProofLink, sortedChallenges } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
@@ -25,7 +25,7 @@ export default function ChallengeDetail() {
   if (!challenge) return <NotFound title="Challenge not found" to={overview} label="Challenges & participation" />;
 
   const documented = challenge.dataStatus === "verified";
-  const hasLinks = challengeProofLinkKeys.some(key => challenge[key]);
+  const hasLinks = challengeProofLinkKeys.some(key => getChallengeProofLink(challenge, key));
 
   return <DetailLayout back={overview} label="Challenges & participation">
     <header className="detail-heading">
