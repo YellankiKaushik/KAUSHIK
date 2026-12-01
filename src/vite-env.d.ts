@@ -10,7 +10,7 @@ interface ImportMeta {
 
 interface Window {
   __gaInitialized?: boolean;
-  dataLayer?: unknown[][];
+  dataLayer?: (IArguments | unknown[])[];
   gtag?: (
     command: "event" | "config" | "js" | string,
     eventNameOrId: string | Date,
