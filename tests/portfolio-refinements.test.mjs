@@ -48,6 +48,7 @@ const makeServer = (plugins = [], subscribeUsername = "") => createServer({
     },
   }, ...plugins],
   appType: "custom",
+  optimizeDeps: { noDiscovery: true, include: [] },
   define: { "import.meta.env.VITE_BUTTONDOWN_USERNAME": JSON.stringify(subscribeUsername) },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
 });
@@ -218,6 +219,10 @@ test("the sitemap lists the archive and each public case study", async () => {
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const paths = [...sitemap.matchAll(/<loc>https:\/\/kaaush\.vercel\.app([^<]*)<\/loc>/g)].map(match => match[1]);
   assert.ok(paths.includes("/projects"));
+  assert.ok(paths.includes("/experience/challenge-participation"));
+  for (const challenge of challenges) {
+    assert.equal(paths.includes("/challenges/" + challenge.slug), challenge.dataStatus === "verified", challenge.slug);
+  }
   for (const project of archiveProjects) assert.ok(paths.includes(`/project/${project.slug}`), project.slug);
 });
 
