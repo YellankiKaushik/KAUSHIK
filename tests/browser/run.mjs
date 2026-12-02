@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { checkAmberContrast, checkThemeBehavior, checkThemeGeometry } from "./theme.mjs";
+import { checkSignalFixture } from "./signal-fixture.mjs";
 
 const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
   ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
@@ -199,8 +201,11 @@ async function checkDirectRoutes(page, base) {
 async function checkAssistant(page, base) {
   await goto(page, "", base);
   let requests = 0;
+  let releaseResponse;
+  const pending = new Promise(resolve => { releaseResponse = resolve; });
   await page.route("**/api/portfolio-chat", async route => {
     requests += 1;
+    await pending;
     await route.fulfill({ status: 503, json: { error: "QA fixture" } });
   });
   const launcher = page.locator(".chat-trigger");
@@ -214,11 +219,36 @@ async function checkAssistant(page, base) {
   await dialog.getByRole("log").getByText(/kaushikyellanki@gmail\.com/).waitFor();
   assert.equal(requests, 0);
   await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
+  try {
+    if (base.pathname === "/") {
+      await dialog.getByText("Thinking...", { exact: true }).waitFor();
+      assert.equal(await input.isDisabled(), true);
+    }
+  } finally {
+    releaseResponse();
+  }
   await page.waitForFunction(() => {
     const messages = document.querySelectorAll(".chat-message");
     return messages.length >= 5 && messages[messages.length - 1].textContent.includes("Kaushik");
   });
   assert.equal(requests, base.pathname === "/" ? 1 : 0);
+  assert.equal(await input.isEnabled(), true);
+  if (base.pathname !== "/") {
+    await input.focus();
+    const keyboardLayout = await dialog.evaluate(panel => {
+      const viewport = window.visualViewport;
+      Object.defineProperty(viewport, "height", { configurable: true, value: 280 });
+      viewport.dispatchEvent(new Event("resize"));
+      const bounds = panel.getBoundingClientRect();
+      const inputBounds = panel.querySelector("textarea").getBoundingClientRect();
+      const short = panel.closest(".chat-widget").hasAttribute("data-short-keyboard");
+      Reflect.deleteProperty(viewport, "height");
+      viewport.dispatchEvent(new Event("resize"));
+      return { short, bottom: bounds.bottom, inputBottom: inputBounds.bottom };
+    });
+    assert.equal(keyboardLayout.short, true);
+    assert.ok(keyboardLayout.bottom <= 280 && keyboardLayout.inputBottom <= 280);
+  }
   await checkA11y(page, `assistant ${base.pathname}`);
   await input.press("Escape");
   await dialog.waitFor({ state: "hidden" });
@@ -251,6 +281,14 @@ async function checkMotionAndCredentials(page) {
   assert.equal(await video.evaluate(el => el.paused), true);
   await page.getByRole("button", { name: "Play video", exact: true }).click();
   await page.waitForFunction(() => !document.querySelector(".hero-media video").paused);
+  await video.evaluate(media => { media.dataset.qaPlaying = "true"; });
+  await page.locator(".theme-trigger").click();
+  await page.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
+  await page.locator('html[data-theme="dark"]').waitFor();
+  assert.equal(await video.evaluate(media => !media.paused && media.dataset.qaPlaying === "true"), true);
+  await page.locator(".theme-trigger").click();
+  await page.getByRole("menuitemradio", { name: "Light", exact: true }).click();
+  await page.locator('html[data-theme="light"]').waitFor();
 
   const carousel = page.locator(".credential-carousel");
   const grid = carousel.locator(".credential-grid");
@@ -361,18 +399,27 @@ async function checkPortraitFallback(page) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  for (const [width, height] of sizes) {
+  await checkThemeBehavior(browser, root, pages);
+  await checkSignalFixture(browser, root, checkA11y);
+  const layouts = ["light", "dark"].flatMap(theme => sizes.map(size => [theme, size]));
+  for (const [theme, [width, height]] of layouts) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", hasTouch: width <= 768 });
     try {
+      await context.addInitScript(preference => localStorage.setItem("kaushik:appearance", preference), theme);
       const page = await context.newPage();
       const pageErrors = [];
       page.on("pageerror", error => pageErrors.push(error.message));
       await checkLayout(page, width, height);
+      await checkThemeGeometry(page, width, height, theme);
       if (width === 1440) {
+        await checkAmberContrast(page);
         await checkHomepageRecords(page);
         assert.equal(await page.locator(".hero-rotation-track").evaluate(el => getComputedStyle(el).animationName), "none");
         assert.equal(await page.getByRole("button", { name: "Play certificate slideshow" }).count(), 1);
-        await checkA11y(page, "desktop homepage");
+        await checkA11y(page, `${theme} desktop homepage`);
+        await page.locator(".theme-trigger").click();
+        await checkA11y(page, `${theme} appearance menu`);
+        await page.keyboard.press("Escape");
         await checkNavigationAndRoutes(page);
         await checkDirectRoutes(page, root);
         await checkAssistant(page, root);
@@ -383,7 +430,7 @@ try {
         assert.equal(await menu.evaluate(el => el.parentElement.open), true);
         await menu.press("Escape");
         assert.equal(await menu.evaluate(el => !el.parentElement.open && document.activeElement === el), true);
-        await checkA11y(page, "mobile homepage");
+        await checkA11y(page, `${theme} mobile homepage`);
         await checkTouchSwipe(page);
         await checkAssistant(page, pages);
         await menu.press("Enter");
@@ -399,6 +446,7 @@ try {
   }
   const motionContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   try {
+    await motionContext.addInitScript(() => localStorage.setItem("kaushik:appearance", "light"));
     await checkMotionAndCredentials(await motionContext.newPage());
   } finally {
     await motionContext.close();
