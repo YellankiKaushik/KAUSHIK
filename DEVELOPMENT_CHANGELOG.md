@@ -1,5 +1,12 @@
 # Development Changelog
 
+## 2026-12-02 | Portfolio engineering upgrade
+
+- Defer the reel until portrait rendering or manual play. Preserve the reel duration and appearance controls with a smaller encode.
+- Defer secondary routes, the assistant answer engine and the analytics network request. Restore focus, history and route identity after route content mounts.
+- Add cancellable same-page scroll, shared paid-call admission, bounded assistant input and output, Report-Only CSP and immutable action references.
+- See [the engineering report](docs/PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md) for local verification and owner release gates.
+
 ## 2026-11-30 | Homepage sequence and section headings
 
 - Removed the standalone About Me section and its menu entry. Legacy About links resolve to Home.
