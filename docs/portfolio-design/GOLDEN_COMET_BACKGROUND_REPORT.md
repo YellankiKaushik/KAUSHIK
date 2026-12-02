@@ -76,7 +76,7 @@ Both themes were visually reviewed at desktop and mobile sizes. Paired route scr
 | `npm run build` and `VERCEL=1 npm run build -- --outDir dist-vercel.local` | Both passed. |
 | Maintained Playwright/axe via the existing real-HTTP Vite harness | Passed on both bases. 18 axe scans returned zero violations. The suite exercised all nine maintained sizes in both themes, including minimum 320px width, plus landscape rotation. Chrome 158, Playwright 1.63.0 and axe Playwright 4.13.0. |
 | Active motion, text selection and Appearance menu | Passed in Light at 1440 px and Dark at 320 px. Both extra axe scans returned zero violations. |
-| Git diff and scope | No runtime dependencies or changes to API, Redis, analytics, deployment or security configuration. Previous audit and packaged API evidence remains applicable. |
+| Git diff and scope | The comet changes added no runtime dependencies and left API, analytics, deployment and security configuration intact. The separate assistant release change is recorded in the [engineering report](../PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md). |
 
 Browser coverage includes all eight homepage anchors, archive, 10 project details, 4 experience details, challenge overview and 8 challenge details, Signal Daily and its edition fixture, and missing routes. The maintained checks cover history, scroll restoration, responsive menus, Scroll Index scrubbing, reel controls, credential carousel and the assistant. A compositor buffer equality check held the same frame across a real Light-to-Dark selection. A canvas reference and context counter verified persistence through navigation and Auto selection. The hidden-tab test uses a deterministic simulated visibility change. It does not establish OS background suspension behavior.
 
@@ -124,7 +124,7 @@ The original ignored visual evidence is under `comet-qa.local/screenshots/`. It 
 
 Open the Pages review preview at `http://127.0.0.1:4173/KAUSHIK/`. Pick Light or Dark, scroll or open a detail page, and use the Pause/Resume action in Appearance. If the preview has stopped, start the current build with `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`.
 
-The feature is ready for local review. Publication remains unauthorized. The prior engineering release still requires owner-approved Redis configuration and live validation to preserve paid OpenRouter answers. That release dependency is separate from ambient motion. Lighthouse and field Core Web Vitals were outside this verification. Published headers, genuine background tab suspension and physical devices remain unverified.
+Local verification is complete. The owner approved publication with the assistant configuration recorded separately in the [engineering report](../PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md). Lighthouse and field Core Web Vitals were outside this verification. Published headers, genuine background tab suspension and physical devices remain unverified.
 
 For a visitor, pause from Appearance. For project rollback after the commits exist, revert the feature commits below in reverse dependency order on the feature branch. Keep the first 33 engineering commits. A local code-only removal can remove the canvas mount, motion preference and Appearance action, then remove the scoped styles and comet tests.
 
