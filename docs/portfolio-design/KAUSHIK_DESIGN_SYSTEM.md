@@ -38,6 +38,14 @@ Use semantic foreground, fill, and border tokens for new components. Use `--on-a
 
 Run `node --test tests/portfolio-theme.test.mjs` for the clock, startup, and lifecycle assertions. Run `node tests/browser/run.mjs` with both production builds served locally and the Playwright and axe toolchain configured as in the repository's verification workflow.
 
+## Ambient motion
+
+The Golden Comet Rain layer sits between the white or black page canvas and foreground content. Keep it viewport-fixed, decorative, and outside hit testing. The same palette and simulation apply to Auto, Light, and Dark. Keep cards, menus, media, the assistant, and the Signal Daily reading column opaque.
+
+The Appearance menu has a separate Pause or Resume comet animation action. The browser stores a pause under `kaushik:comet-motion`. Reduced motion takes priority. When the tab becomes hidden, the simulation stops until visibility returns. Route changes and theme changes preserve the existing canvas and simulation.
+
+Tune density, speed, and color in `src/utils/goldenCometSimulation.ts`. The engine caches a warm tapered trail and a luminous amber-rimmed head in one sprite atlas. Keep case-study reading sections backed by the page color so movement stays in the open areas. Keep one engine instance and defer its chunk until after the window load event. Check actual composited visibility in both themes at the same viewport, verify keyboard and touch controls, and compare active and paused performance on the rendered portfolio.
+
 Skills uses stacked category cards with Playfair Display Bold headings, compact Lucide icons, and wrapping Geist pills for all nine categories. The credentials carousel advances every two seconds while visible and idle, with staggered page entrances and a stable grid for the centered final card. The Play/Pause button is first in the carousel's keyboard order. The four page selectors and horizontal gestures offer manual navigation. Reduced motion starts with autoplay off, and automatic page changes are silent to screen readers.
 
 The homepage reserves a right-hand gutter for the eight-section rail and labels from 680 CSS pixels, with a narrower rail from 480 CSS pixels for fine pointers. Both use a minimum viewport height of 344 CSS pixels. The rail shares the header's active section and follows the browser window, including the contact footer. Section positions and drag scrubbing are adapted from Kokonut UI's [Scroll Index](https://kokonutui.com/docs/navigation/scroll-index), with the MIT notice at `public/licenses/kokonut-ui-MIT.txt`.
