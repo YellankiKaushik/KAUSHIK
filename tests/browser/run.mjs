@@ -158,12 +158,26 @@ async function checkNavigationAndRoutes(page) {
 }
 
 async function checkDirectRoutes(page, base) {
+  await page.addInitScript(() => {
+    window.qaRoutePolicyViolations = [];
+    document.addEventListener("securitypolicyviolation", event => {
+      window.qaRoutePolicyViolations.push([event.disposition, event.effectiveDirective]);
+    });
+  });
+  const assertPolicy = async (response, path) => {
+    if (base === root) assert.ok(response?.headers()["content-security-policy-report-only"], path);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    assert.deepEqual(await page.evaluate(() => window.qaRoutePolicyViolations), [], path);
+  };
   const loadAndRefresh = async (path, title) => {
-    await goto(page, path, base);
+    const response = await page.goto(new URL(path, base).href);
+    assert.ok(response?.ok(), `Preview request failed: ${path} (${response?.status()})`);
     await heading(page, title).waitFor();
-    const response = await page.reload();
-    assert.ok(response?.ok(), `Preview refresh failed: ${path} (${response?.status()})`);
+    await assertPolicy(response, path);
+    const refreshed = await page.reload();
+    assert.ok(refreshed?.ok(), `Preview refresh failed: ${path} (${refreshed?.status()})`);
     await heading(page, title).waitFor();
+    await assertPolicy(refreshed, path);
   };
   const details = (links, label) => links.evaluateAll((items, prefix) => items.map(link => [
     link.href, link.getAttribute("aria-label").slice(prefix.length),
@@ -195,7 +209,7 @@ async function checkDirectRoutes(page, base) {
   await page.getByRole("link", { name: /Return to portfolio/ }).click();
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href === "https://kaaush.vercel.app/" &&
     !document.querySelector('meta[name="robots"]'));
-  console.log(`Direct load and refresh at ${base.pathname}: ${projects.length} case studies, ${roles.length} experience details, ${challenges.length} challenge details`);
+  console.log(`Direct load, refresh and CSP checks at ${base.pathname}: ${projects.length} case studies, ${roles.length} experience details, ${challenges.length} challenge details`);
 }
 
 async function checkAssistant(page, base) {
@@ -387,18 +401,97 @@ async function checkTouchSwipe(page) {
 }
 
 async function checkPortraitFallback(page) {
-  await page.route("**/media/personal-reel.mp4", route => route.abort());
+  let attempts = 0;
+  await page.route("**/media/personal-reel.mp4", route => {
+    attempts++;
+    return route.abort();
+  });
   await goto(page, "");
   await heading(page, "Kaushik Yellanki").waitFor();
+  await page.waitForFunction(() => document.querySelector(".hero-media img")?.naturalWidth > 0);
+  assert.equal(await page.locator(".hero-media video").getAttribute("src"), null);
+  assert.equal(attempts, 0, "Reduced motion must not request the reel on its own");
+  await page.getByRole("button", { name: "Play video", exact: true }).click();
   await page.locator(".hero-media video").waitFor({ state: "detached" });
+  assert.ok(attempts > 0);
   const portrait = page.getByRole("img", { name: "Kaushik Yellanki", exact: true });
   await portrait.waitFor();
   await page.waitForFunction(() => document.querySelector(".hero-media img")?.naturalWidth > 0);
   await page.unroute("**/media/personal-reel.mp4");
 }
 
+async function checkNavigationAndLoading(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  try {
+    const page = await context.newPage();
+    await context.addInitScript(() => {
+      localStorage.setItem("kaushik:appearance", "dark");
+      Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } });
+      window.qaPolicyViolations = [];
+      window.qaScrollBehaviors = [];
+      document.addEventListener("securitypolicyviolation", event => window.qaPolicyViolations.push(event.violatedDirective));
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (options) {
+        if (this.id) window.qaScrollBehaviors.push([this.id, options?.behavior]);
+        return original.call(this, options);
+      };
+    });
+    const response = await page.goto(root.href);
+    assert.ok(response?.ok());
+    assert.ok(response.headers()["content-security-policy-report-only"]?.includes("frame-ancestors 'none'"));
+    await heading(page, "Kaushik Yellanki").waitFor();
+    assert.equal(await page.locator(".hero-media video").getAttribute("src"), null);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("portfolioChatbotEngine-"))), false);
+
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await page.keyboard.press("Tab");
+    assert.equal(await skip.evaluate(link => document.activeElement === link && link.matches(":focus-visible")), true);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "main-content");
+
+    const rail = page.getByRole("navigation", { name: "Homepage scroll index" });
+    const education = rail.getByRole("link", { name: "Education", exact: true });
+    await education.focus();
+    await education.press("Enter");
+    await page.waitForFunction(() => window.qaScrollBehaviors.some(([id, behavior]) => id === "education" && behavior === "smooth"));
+    await page.mouse.wheel(0, -600);
+    await page.waitForFunction(() => scrollY < document.querySelector("#education").offsetTop - 150);
+    await education.press("Enter");
+    await page.waitForFunction(() => document.querySelector(".nav-links [aria-current]")?.textContent === "Projects" &&
+      document.querySelector(".scroll-index-link[aria-current]")?.getAttribute("aria-label") === "Education");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "education");
+
+    const first = rail.getByRole("link", { name: "Home", exact: true });
+    await first.focus();
+    await first.press("End");
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Get in Touch");
+    await page.goto(new URL("#about", root).href);
+    await page.waitForURL(new URL("#home", root).href);
+    await page.waitForFunction(() => window.qaScrollBehaviors.some(([id, behavior]) => id === "home" && behavior === "instant"));
+    assert.deepEqual(await page.evaluate(() => window.qaPolicyViolations), []);
+    console.log("Navigation intent, repeated anchors, Education mapping, keyboard rail, save-data and Report-Only CSP passed.");
+  } finally {
+    await context.close();
+  }
+
+  const failure = await browser.newContext({ reducedMotion: "reduce" });
+  try {
+    const page = await failure.newPage();
+    await page.route("**/assets/ProjectsArchive-*.js", route => route.abort());
+    await goto(page, "projects");
+    await heading(page, "Page unavailable").waitFor();
+    await page.getByRole("button", { name: "Reload page" }).waitFor();
+    await page.unroute("**/assets/ProjectsArchive-*.js");
+    await page.reload();
+    await heading(page, "All Projects").waitFor();
+  } finally {
+    await failure.close();
+  }
+}
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
+  await checkNavigationAndLoading(browser);
   await checkThemeBehavior(browser, root, pages);
   await checkSignalFixture(browser, root, checkA11y);
   const layouts = ["light", "dark"].flatMap(theme => sizes.map(size => [theme, size]));
@@ -430,6 +523,14 @@ try {
         assert.equal(await menu.evaluate(el => el.parentElement.open), true);
         await menu.press("Escape");
         assert.equal(await menu.evaluate(el => !el.parentElement.open && document.activeElement === el), true);
+        await menu.click();
+        await page.touchscreen.tap(4, 100);
+        assert.equal(await menu.evaluate(el => !el.parentElement.open), true);
+        await menu.press("Enter");
+        await page.setViewportSize({ width: 1440, height });
+        await page.waitForFunction(() => !document.querySelector(".nav-menu").open);
+        await page.setViewportSize({ width, height });
+        assert.equal(await page.locator(".menu-list a:visible").count(), 0);
         await checkA11y(page, `${theme} mobile homepage`);
         await checkTouchSwipe(page);
         await checkAssistant(page, pages);
