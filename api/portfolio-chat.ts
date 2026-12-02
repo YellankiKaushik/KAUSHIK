@@ -1,6 +1,6 @@
 import { isAIEnhancedCategory } from "../src/utils/portfolioChatPolicy.mjs";
 import { getPortfolioAnswer } from "../src/utils/portfolioChatbotEngine.js";
-import { allowIngress, clientAddress, reserveLocalProvider, reserveSharedProvider } from "../src/server/portfolioChatLimits.js";
+import { allowIngress, clientAddress, reserveLocalProvider } from "../src/server/portfolioChatLimits.js";
 
 type ChatRole = "user" | "assistant";
 
@@ -292,25 +292,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const message = body.message.trim();
   const { content: localAnswer, category } = getPortfolioAnswer(message);
   const fallback = { answer: localAnswer, source: "local_fallback", category } as const;
-  if (!process.env.OPENROUTER_API_KEY || process.env.PORTFOLIO_PAID_AI === "off" || !isAIEnhancedCategory(category)) {
+  if (!address || !process.env.OPENROUTER_API_KEY || process.env.PORTFOLIO_PAID_AI === "off" ||
+      !isAIEnhancedCategory(category)) {
     return sendJson(res, 200, fallback);
   }
 
-  const releaseLocal = reserveLocalProvider();
-  if (!releaseLocal) return sendJson(res, 200, fallback);
+  const release = reserveLocalProvider();
+  if (!release) return sendJson(res, 200, fallback);
   try {
-    const releaseShared = await reserveSharedProvider(address);
-    if (!releaseShared) return sendJson(res, 200, fallback);
-    let answer: string;
-    try {
-      answer = await callOpenRouter(message, localAnswer, conversation);
-    } finally {
-      await releaseShared();
-    }
+    const answer = await callOpenRouter(message, localAnswer, conversation);
     return sendJson(res, 200, { answer, source: "openrouter", category });
   } catch {
     return sendJson(res, 200, fallback);
   } finally {
-    releaseLocal();
+    release();
   }
 }

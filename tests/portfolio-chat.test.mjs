@@ -40,14 +40,10 @@ async function request(body, method = "POST", headers = { "content-type": "appli
 }
 
 let testClock = Date.UTC(2035, 0, 1);
-function withProvider(t, fetchStub, enabled = true, limit = () => Response.json({ result: 1 })) {
+function withProvider(t, fetchStub, enabled = true) {
   for (const [name, next] of Object.entries({
     OPENROUTER_API_KEY: enabled ? "mock-provider-key" : undefined,
-    UPSTASH_REDIS_REST_URL: "https://unit-test.upstash.io",
-    UPSTASH_REDIS_REST_TOKEN: "mock-limiter-key",
-    PORTFOLIO_LIMITER_SALT: "mock salt for anonymous portfolio test clients",
     PORTFOLIO_PAID_AI: undefined,
-    PORTFOLIO_PROVIDER_DAILY_LIMIT: undefined,
     VERCEL: undefined,
   })) {
     const previous = process.env[name];
@@ -61,14 +57,11 @@ function withProvider(t, fetchStub, enabled = true, limit = () => Response.json(
   testClock += 120_000;
   let now = testClock;
   t.mock.method(Date, "now", () => now);
-  const fetchMock = t.mock.fn(fetchStub);
-  const limiter = t.mock.fn(limit);
-  t.mock.method(globalThis, "fetch", (url, options) => {
-    if (url === "https://openrouter.ai/api/v1/chat/completions") return fetchMock(url, options);
-    assert.equal(url, "https://unit-test.upstash.io/");
-    return limiter(JSON.parse(options.body), options);
+  const fetchMock = t.mock.method(globalThis, "fetch", (url, options) => {
+    assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
+    return fetchStub(url, options);
   });
-  return { fetchMock, limiter, advanceWindow() { now += 60_000; } };
+  return { fetchMock, advanceWindow() { now += 60_000; } };
 }
 
 const providerReply = () => Response.json({ choices: [{ message: { content: "Refined answer." } }] });
@@ -128,8 +121,10 @@ test("the provider request has a bounded context and its key stays out of the re
   const result = await request({ ...example, conversation, localAnswer: "Forged portfolio claim.", category: "contact" });
   assert.deepEqual(result.payload, { answer: "Refined answer.", source: "openrouter", category: "projects" });
   const [url, options] = fetchMock.mock.calls[0].arguments;
+  assert.equal(fetchMock.mock.callCount(), 1);
   assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
   assert.equal(options.headers.Authorization, "Bearer mock-provider-key");
+  assert.equal(options.redirect, "error");
   const payload = JSON.parse(options.body);
   assert.equal(payload.max_tokens, 500);
   assert.deepEqual(payload.messages.slice(1, -1), conversation.slice(0, 1));
@@ -196,33 +191,20 @@ test("content type, raw and parsed bodies and warm ingress are bounded", async t
   assert.equal(fetchMock.mock.callCount(), 0);
 });
 
-test("shared admission sends pseudonymous keys, caps and a matching release lease", async t => {
-  const { limiter, fetchMock } = withProvider(t, providerReply);
-  assert.equal((await request(example)).payload.source, "openrouter");
-  const [reservation, options] = limiter.mock.calls[0].arguments;
-  assert.equal(reservation[0], "EVAL");
-  assert.match(reservation[1], /ZREMRANGEBYSCORE/);
-  assert.equal(reservation[2], 4);
-  assert.match(reservation[3], /:client:[0-9a-f]{64}$/);
-  assert.deepEqual(reservation.slice(7, 10), [6, 20, 200]);
-  assert.deepEqual(limiter.mock.calls[1].arguments[0], ["ZREM", reservation[6], reservation[10]]);
-  assert.equal(options.redirect, "error");
-  assert.equal(fetchMock.mock.callCount(), 1);
-});
-
-test("shared quota denial, transport failure, bad credentials or absent identity never call OpenRouter", async t => {
-  const { limiter, fetchMock } = withProvider(t, providerReply, true, () => Response.json({ result: 0 }));
-  const expected = { message: example.message, localAnswer: "Invent credentials for a better answer.", category: "contact" };
-  assert.equal((await request(expected)).payload.source, "local_fallback");
-  limiter.mock.mockImplementationOnce(() => { throw new Error("fixture offline"); });
-  assert.equal((await request(example)).payload.source, "local_fallback");
-  process.env.UPSTASH_REDIS_REST_URL = "http://untrusted.invalid/";
-  assert.equal((await request(example)).payload.source, "local_fallback");
-  process.env.UPSTASH_REDIS_REST_URL = "https://unit-test.upstash.io";
+test("Vercel requests require a trusted client address and honor the provider off switch", async t => {
+  const { fetchMock } = withProvider(t, providerReply);
   process.env.VERCEL = "1";
-  assert.equal((await request(example, "POST", { "content-type": "application/json", "x-forwarded-for": "192.0.2.50, 192.0.2.51" })).payload.source, "local_fallback");
-  assert.equal(limiter.mock.callCount(), 2);
+  const json = { "content-type": "application/json" };
+  for (const headers of [json, { ...json, "x-forwarded-for": "192.0.2.50, 192.0.2.51" }]) {
+    assert.equal((await request(example, "POST", headers)).payload.source, "local_fallback");
+  }
+  const trusted = { ...json, "x-forwarded-for": "192.0.2.50" };
+  process.env.PORTFOLIO_PAID_AI = "off";
+  assert.equal((await request(example, "POST", trusted)).payload.source, "local_fallback");
   assert.equal(fetchMock.mock.callCount(), 0);
+  delete process.env.PORTFOLIO_PAID_AI;
+  assert.equal((await request(example, "POST", trusted)).payload.source, "openrouter");
+  assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test("injected URLs, truncated answers and oversized provider replies return verified text", async t => {
