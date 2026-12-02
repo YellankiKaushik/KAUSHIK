@@ -749,12 +749,17 @@
   .nav-menu .menu-trigger { gap: .25rem; padding-inline: .2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .nav-menu[open] .menu-list { animation: navigation-enter .16s ease-out both; }
+  .reading-page, .project-archive, .signal-daily { animation: navigation-enter .18s ease-out both; }
+  :is(.reading-page, .project-archive, .signal-daily):focus-within { animation-name: none; }
+  @keyframes navigation-enter {
+    from { opacity: .82; translate: 0 4px; }
+    to { opacity: 1; translate: 0 0; }
+  }
   .hero-motion-toggle:not(.hero-motion-opt-in) { display: inline-block; }
   .nav-links::before { transition: transform .29s cubic-bezier(.22,.78,.24,1), width .24s ease-out, opacity .12s; }
   a,button,summary { transition: color .15s, background-color .15s, border-color .15s; }
   .hero-media-frame video { transition: opacity .34s ease-out; }
-  .hero-editorial { animation: section-reveal .65s cubic-bezier(.18,.75,.25,1) both; }
-  .hero-media { animation: section-reveal .78s .08s cubic-bezier(.18,.75,.25,1) both; }
   [data-revealed] { animation: section-reveal .64s var(--reveal-delay, 0ms) cubic-bezier(.18,.75,.25,1) both; }
   [data-revealed]:focus-within { animation-duration: 0s; animation-delay: 0s; }
   .project-feature:nth-child(3n+2) { --reveal-delay: 55ms; }
