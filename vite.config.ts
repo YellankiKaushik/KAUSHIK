@@ -1,8 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { readFileSync } from "node:fs";
 
 const base = process.env.VERCEL ? "/" : "/KAUSHIK/";
+const vercelConfig = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8"));
+const policy = "Content-Security-Policy-Report-Only";
 
 export default defineConfig({
   plugins: [react()],
@@ -12,4 +15,7 @@ export default defineConfig({
     },
   },
   base,
+  preview: {
+    headers: base === "/" ? { [policy]: vercelConfig.routes[0].headers[policy] } : undefined,
+  },
 });
