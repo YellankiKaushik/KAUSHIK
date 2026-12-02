@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { checkAmberContrast, checkThemeBehavior, checkThemeGeometry } from "./theme.mjs";
 import { checkSignalFixture } from "./signal-fixture.mjs";
+import { checkCometBehavior } from "./comets.mjs";
 
 const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
   ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
@@ -183,9 +184,11 @@ async function checkDirectRoutes(page, base) {
     link.href, link.getAttribute("aria-label").slice(prefix.length),
   ]), label);
   await goto(page, "", base);
+  await heading(page, "Kaushik Yellanki").waitFor();
   const roles = await details(page.locator("#experience").getByRole("link", { name: /^View details for / }), "View details for ");
   assert.equal(roles.length, 4);
   await goto(page, "projects", base);
+  await heading(page, "All Projects").waitFor();
   const projects = await details(page.locator(".archive-grid").getByRole("link", { name: /^Read case study for / }), "Read case study for ");
   assert.equal(projects.length, 10);
   await goto(page, "experience/challenge-participation", base);
@@ -492,6 +495,7 @@ async function checkNavigationAndLoading(browser) {
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   await checkNavigationAndLoading(browser);
+  await checkCometBehavior(browser, root, pages);
   await checkThemeBehavior(browser, root, pages);
   await checkSignalFixture(browser, root, checkA11y);
   const layouts = ["light", "dark"].flatMap(theme => sizes.map(size => [theme, size]));
