@@ -14,6 +14,30 @@ const logAnalyticsDebug = (eventName: string, params?: AnalyticsParams) => {
 const hasGtag = () =>
   Boolean(gaMeasurementId) && typeof window !== "undefined" && typeof window.gtag === "function";
 
+function pageContext(path = window.location.pathname) {
+  const location = new URL(window.location.origin);
+  location.pathname = new URL(path, location).pathname;
+  const referrer = document.referrer ? new URL(document.referrer) : undefined;
+  return {
+    page_path: location.pathname,
+    page_location: location.href,
+    page_referrer: referrer && /^https?:$/.test(referrer.protocol) ? referrer.origin + referrer.pathname : "",
+  };
+}
+
+function loadTag() {
+  try {
+    if (document.getElementById(gtagScriptId)) return;
+    const script = document.createElement("script");
+    script.id = gtagScriptId;
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaMeasurementId);
+    document.head.appendChild(script);
+  } catch {
+    // Analytics must never interrupt rendering.
+  }
+}
+
 export const initializeAnalytics = () => {
   if (!gaMeasurementId || typeof window === "undefined" || window.__gaInitialized) return;
 
@@ -25,15 +49,10 @@ export const initializeAnalytics = () => {
       window.dataLayer?.push(arguments);
     });
     window.gtag("js", new Date());
-    window.gtag("config", gaMeasurementId, { send_page_view: false });
+    window.gtag("config", gaMeasurementId, { send_page_view: false, ...pageContext() });
 
-    if (!document.getElementById(gtagScriptId)) {
-      const script = document.createElement("script");
-      script.id = gtagScriptId;
-      script.async = true;
-      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gaMeasurementId);
-      document.head.appendChild(script);
-    }
+    if (document.readyState === "complete") loadTag();
+    else window.addEventListener("load", loadTag, { once: true });
   } catch {
     // Analytics must never interrupt application startup.
   }
@@ -44,7 +63,7 @@ export const trackEvent = (eventName: string, params?: AnalyticsParams) => {
   if (!hasGtag()) return;
 
   try {
-    window.gtag("event", eventName, params);
+    window.gtag("event", eventName, { ...params, ...pageContext() });
   } catch {
     // Analytics must never interrupt portfolio interactions.
   }
@@ -55,9 +74,8 @@ export const trackPageView = (pagePath: string, pageTitle?: string) => {
 
   try {
     const params = {
-      page_path: pagePath,
+      ...pageContext(pagePath),
       page_title: pageTitle || document.title,
-      page_location: new URL(pagePath, window.location.origin).href,
     };
     logAnalyticsDebug("page_view", params);
     window.gtag("event", "page_view", params);
