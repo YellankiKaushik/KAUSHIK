@@ -1,5 +1,9 @@
 # Dependency release review
 
+## 2 December 2026 engineering upgrade
+
+A clean `npm ci --no-audit --no-fund` installed 398 packages from the unchanged npm lockfile in an isolated directory using Node 24.16.0. Both `npm audit --omit=dev --audit-level=high --fetch-retries=0` and `npm audit --audit-level=high --fetch-retries=0` ran against that install, exited successfully and reported zero vulnerabilities. Both lockfiles and the package manifest are unchanged. React Query and the unused tooltip provider left the application entry tree. Their package declarations were retained to avoid changing the secondary lockfile without validating its consumers.
+
 ## Stage 2 dependency remediation - 1 December 2026
 
 The Windows audit blocked Stage 2 before publication. The installed `cross-spawn` 7.0.6 is shared by ESLint and `tailwindcss → sucrase → glob → foreground-child`. The current [critical Windows advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) lists 7.1.0 as the fix for the 7.x line. Both callers declare compatible 7.x ranges.
