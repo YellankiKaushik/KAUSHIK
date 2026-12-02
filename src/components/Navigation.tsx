@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, Newspaper } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import ScrollIndex from "@/components/ScrollIndex";
+import ThemeSelector from "@/components/ThemeSelector";
 import { trackEvent } from "@/utils/analytics";
 
 const sections = [
@@ -121,6 +122,7 @@ export default function Navigation() {
         <ul className="menu-list">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
       </details>
       <div className="nav-utilities">
+        <ThemeSelector />
         <Link className="pub-link golden-surface" to="/newsletter" onClick={close}
           aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
           <Newspaper size={16} aria-hidden="true" /> Signal Daily
