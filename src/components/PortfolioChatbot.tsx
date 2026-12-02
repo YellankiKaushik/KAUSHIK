@@ -1,7 +1,6 @@
-import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
-import { suggestedChatbotQuestions } from "@/data/portfolioKnowledge";
-import { getPortfolioAnswer } from "@/utils/portfolioChatbotEngine";
+import { assistantStarters } from "@/data/assistantStarters";
 import { isAIEnhancedCategory } from "@/utils/portfolioChatPolicy.mjs";
 import { trackEvent } from "@/utils/analytics";
 
@@ -17,6 +16,7 @@ type AnswerSource = "openrouter" | "local_fallback" | "local_only";
 const initialAssistantMessage =
   "Hi, I'm Kaushik's portfolio assistant. I help recruiters review verified portfolio information about his AI systems, projects, skills, experience, challenge participation, writing, and contact links.";
 const assistantRequestTimeoutMs = 15_000;
+const loadAnswers = () => import("@/utils/portfolioChatbotEngine");
 
 const createMessage = (
   role: ChatMessage["role"],
@@ -53,6 +53,7 @@ const PortfolioChatbot = () => {
     createMessage("assistant", initialAssistantMessage),
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const pendingRequest = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const widgetRef = useRef<HTMLDivElement>(null);
@@ -101,20 +102,28 @@ const PortfolioChatbot = () => {
     };
   }, [isOpen]);
 
-  const starterQuestions = useMemo(
-    () => suggestedChatbotQuestions.slice(0, 6),
-    []
-  );
+  useEffect(() => () => pendingRequest.current?.abort(), []);
 
   const addUserPrompt = async (
     prompt: string,
-    questionSource: QuestionSource = "manual"
+    questionSource: QuestionSource = "manual",
+    starterIndex = 0
   ) => {
     const trimmedPrompt = prompt.trim();
-    if (!trimmedPrompt || isLoading) return;
+    if (!trimmedPrompt || pendingRequest.current) return;
 
     const userMessage = createMessage("user", trimmedPrompt);
-    const localResult = getPortfolioAnswer(trimmedPrompt);
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const engine = await loadAnswers().catch(() => null);
+    if (controller.signal.aborted) return;
+    if (!engine) {
+      setMessages(current => [...current, createMessage("assistant", "The assistant could not load. Reload this page to try again.")]);
+      pendingRequest.current = null;
+      setIsLoading(false);
+      return;
+    }
+    const localResult = engine.getPortfolioAnswer(trimmedPrompt);
     const localAnswer = localResult.content;
     const shouldUseAI = import.meta.env.BASE_URL === "/" && isAIEnhancedCategory(localResult.category);
     const assistantMessage = createMessage(
@@ -129,6 +138,12 @@ const PortfolioChatbot = () => {
     ]);
     setInputValue("");
 
+    if (questionSource === "starter") {
+      trackEvent(getStarterEventName(localResult.category, starterIndex), {
+        starter_index: starterIndex,
+        question_category: localResult.category,
+      });
+    }
     trackEvent("chatbot_question_submitted", {
       question_source: questionSource,
       question_category: localResult.category,
@@ -142,11 +157,12 @@ const PortfolioChatbot = () => {
         question_category: localResult.category,
         uses_ai: false,
       });
+      pendingRequest.current = null;
+      setIsLoading(false);
       return;
     }
 
     setIsLoading(true);
-    const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), assistantRequestTimeoutMs);
 
     try {
@@ -211,11 +227,13 @@ const PortfolioChatbot = () => {
       );
     } finally {
       window.clearTimeout(timeout);
+      pendingRequest.current = null;
       setIsLoading(false);
     }
   };
 
   const openChatbot = () => {
+    void loadAnswers().catch(() => {});
     setIsOpen(true);
     trackEvent("chatbot_opened");
   };
@@ -223,17 +241,6 @@ const PortfolioChatbot = () => {
   const closeChatbot = () => {
     setIsOpen(false);
     trackEvent("chatbot_closed");
-  };
-
-  const handleStarterQuestionClick = (question: string, starterIndex: number) => {
-    const localResult = getPortfolioAnswer(question);
-
-    trackEvent(getStarterEventName(localResult.category, starterIndex), {
-      starter_index: starterIndex,
-      question_category: localResult.category,
-    });
-
-    addUserPrompt(question, "starter");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -284,8 +291,8 @@ const PortfolioChatbot = () => {
               <div className="chat-starters">
                 <p className="meta">Starter questions</p>
                 <div className="chat-starter-grid">
-                  {starterQuestions.map((question, index) => (
-                    <button key={question} type="button" onClick={() => handleStarterQuestionClick(question, index)}
+                  {assistantStarters.map((question, index) => (
+                    <button key={question} type="button" onClick={() => void addUserPrompt(question, "starter", index)}
                       disabled={isLoading}>
                       {question}
                     </button>
@@ -307,7 +314,7 @@ const PortfolioChatbot = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t border-line p-3">
-              <textarea ref={inputRef} aria-label="Ask Kaushik portfolio assistant a question" value={inputValue}
+              <textarea ref={inputRef} maxLength={1000} aria-label="Ask Kaushik portfolio assistant a question" value={inputValue}
                 onChange={event => setInputValue(event.target.value)} onKeyDown={handleInputKeyDown} rows={1}
                 placeholder="Ask about projects, skills, proof..." disabled={isLoading}
                 className="chat-input min-w-0 min-h-11 flex-1 resize-none rounded-xl border border-muted-foreground/55 px-3 py-2 text-sm text-body-foreground placeholder:text-muted-foreground"
