@@ -3,7 +3,7 @@
 ## 2026-12-02 | Golden Comet Rain background
 
 - Add one persistent, theme-independent Canvas 2D background with luminous gold heads and long tapered amber trails. Pause and resume it from Appearance. System reduced motion and hidden tabs stop playback.
-- Keep the effect behind content and load its animation module after the page load event. See the [implementation report](docs/GOLDEN_COMET_BACKGROUND_IMPLEMENTATION_REPORT.md) for verification and rollback.
+- Keep the effect behind content and load its animation module after the page load event. See the [implementation report](docs/portfolio-design/GOLDEN_COMET_BACKGROUND_REPORT.md) for verification and rollback.
 
 ## 2026-12-02 | Portfolio engineering upgrade
 

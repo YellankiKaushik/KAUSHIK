@@ -2,7 +2,7 @@
 
 Implemented against `8591679339203fdd22aab44f0206ea6a8a499b1a` on `feat/portfolio-engineering-upgrade`. The starting working tree and index were clean. All 33 prior engineering commits remain in the branch history. Local `main` and `origin/main` were at `54453689d5543b100c25af41d477b10ee20204a6`. No push, merge, deployment or production configuration change occurred.
 
-**Status: visibility correction implemented and ready for local visual review.** The 16 reviewed paths remain in the existing feature working tree. Local finalization is pending the owner's review.
+**Status: implemented, locally verified and committed.** The comet feature's 12 commits end at `e735964354c03352187205b27cd0b395074c1ccc` on `feat/portfolio-engineering-upgrade`. They follow the 33 engineering commits and cover 16 reviewed paths. This report now lives with the portfolio design documentation.
 
 ## Appearance and accessibility
 
@@ -34,9 +34,16 @@ The correction enlarges the shared heads and glow, strengthens and lengthens the
 | Mobile Light, 390 × 844 | 376 | 1,052 |
 | Mobile Dark, 390 × 844 | 397 | 1,144 |
 
-Each count compares an actual composited Chrome screenshot to the same frozen scene with only the canvas hidden. It counts pixels where any RGB channel changed by at least 45 out of 255. The browser used a seeded initial scene for this capture. The counts are specific to these frames. [Before data](../comet-qa.local/visibility-before/diagnosis.json) · [After data](../comet-qa.local/visibility-after/diagnosis.json)
+Each count compares an actual composited Chrome screenshot to the same frozen scene with only the canvas hidden. It counts pixels where any RGB channel changed by at least 45 out of 255. The browser used a seeded initial scene for this capture. The counts are specific to these frames. [Before data](../../comet-qa.local/visibility-before/diagnosis.json) · [After data](../../comet-qa.local/visibility-after/diagnosis.json)
 
-The refreshed [local Pages preview](http://127.0.0.1:4173/KAUSHIK/) returned HTTP 200 for the page and the new `goldenCometAnimation-Daj3Wqy5.js` chunk. The browser confirmed a changing canvas buffer at that exact URL. If Appearance says **Resume comet animation**, choose it. If it says **Comet animation off (reduced motion)** and you want to allow motion, turn on **Animation effects** in Windows 11 under **Settings → Accessibility → Visual effects**. The site responds to the setting live and still honors any saved manual pause. [Preview verification](../comet-qa.local/visibility-after/preview.json) · [Windows settings](https://support.microsoft.com/en-us/accessibility/windows/make-it-easier-to-focus-on-tasks)
+The refreshed [local Pages preview](http://127.0.0.1:4173/KAUSHIK/) returned HTTP 200 for the page and the new `goldenCometAnimation-Daj3Wqy5.js` chunk. The browser confirmed a changing canvas buffer at that exact URL. If Appearance says **Resume comet animation**, choose it. If it says **Comet animation off (reduced motion)** and you want to allow motion, turn on **Animation effects** in Windows 11 under **Settings → Accessibility → Visual effects**. The site responds to the setting live and still honors any saved manual pause. [Preview verification](../../comet-qa.local/visibility-after/preview.json) · [Windows settings](https://support.microsoft.com/en-us/accessibility/windows/make-it-easier-to-focus-on-tasks)
+
+### Final handoff checks
+
+- Both TypeScript configurations and repository-wide ESLint passed. The complete Node suite passed all 45 tests. The existing Vercel package passed all nine assistant tests with synthetic provider responses.
+- The GitHub Pages and Vercel production builds passed again. Both emitted the same verified comet engine chunk. The refreshed Pages preview served the tuned build at the URL above.
+- The maintained Playwright suite passed against real local HTTP for `/` and `/KAUSHIK/`. It exercised nine viewport sizes in both themes and covered mobile rotation, focus and input, the appearance menu, the chatbot, direct routes and browser history. All 18 axe scans reported zero violations. Both bases served HTTP 200 for the homepage and HTTP 206 for the tested reel range. [Browser log](../../comet-qa.local/final-handoff/browser.log)
+- The comet commits leave the lockfiles, package manifest, server and hosting configuration unchanged. The prior engineering dependency audits reported zero vulnerabilities. [Engineering verification](../PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md#executed-verification)
 
 ### Focused correction verification
 
@@ -49,16 +56,16 @@ The refreshed [local Pages preview](http://127.0.0.1:4173/KAUSHIK/) returned HTT
 | Focused axe scans | Zero reported violations across four scans with the Appearance menu open and motion active. Both themes were exercised at 1440 × 900 and 390 × 844 after the theme transition settled. |
 | Live recording | 132 captured Chromium frames over 11.07 seconds at 1120 × 720. The browser drew 664 comet frames, approximately 60 per second, and kept one canvas and context while the reel played, the theme changed, the page scrolled, and Signal Daily opened. No long tasks were recorded in that short capture. |
 
-Both themes were visually reviewed at desktop and mobile sizes. Paired route screenshots retain the same simulated frame through a real Appearance menu change. Gaps and margins show motion while the panels stay readable. The stills hold the hero on the portrait so the compositor comparisons remain stable. The recording uses normal video behavior. [Motion recording](../comet-qa.local/visibility-after/comet-rain-motion.mp4) · [Frame sequence](../comet-qa.local/visibility-after/motion-frames/timing.ffconcat) · [Focused browser data](../comet-qa.local/visibility-after/review.json)
+Both themes were visually reviewed at desktop and mobile sizes. Paired route screenshots retain the same simulated frame through a real Appearance menu change. Gaps and margins show motion while the panels stay readable. The stills hold the hero on the portrait so the compositor comparisons remain stable. The recording uses normal video behavior. [Motion recording](../../comet-qa.local/visibility-after/comet-rain-motion.mp4) · [Frame sequence](../../comet-qa.local/visibility-after/motion-frames/timing.ffconcat) · [Focused browser data](../../comet-qa.local/visibility-after/review.json)
 
 | Surface | Desktop Light / Dark | Mobile Light / Dark |
 | --- | --- | --- |
-| Homepage | [Light](../comet-qa.local/visibility-after/1440-home-light.png) / [Dark](../comet-qa.local/visibility-after/1440-home-dark.png) | [Light](../comet-qa.local/visibility-after/390-home-light.png) / [Dark](../comet-qa.local/visibility-after/390-home-dark.png) |
-| Skills | [Light](../comet-qa.local/visibility-after/1440-skills-light.png) / [Dark](../comet-qa.local/visibility-after/1440-skills-dark.png) | [Light](../comet-qa.local/visibility-after/390-skills-light.png) / [Dark](../comet-qa.local/visibility-after/390-skills-dark.png) |
-| Contact | [Light](../comet-qa.local/visibility-after/1440-contact-light.png) / [Dark](../comet-qa.local/visibility-after/1440-contact-dark.png) | [Light](../comet-qa.local/visibility-after/390-contact-light.png) / [Dark](../comet-qa.local/visibility-after/390-contact-dark.png) |
-| Project archive | [Light](../comet-qa.local/visibility-after/1440-archive-light.png) / [Dark](../comet-qa.local/visibility-after/1440-archive-dark.png) | [Light](../comet-qa.local/visibility-after/390-archive-light.png) / [Dark](../comet-qa.local/visibility-after/390-archive-dark.png) |
-| Hazlo case study | [Light](../comet-qa.local/visibility-after/1440-project-light.png) / [Dark](../comet-qa.local/visibility-after/1440-project-dark.png) | [Light](../comet-qa.local/visibility-after/390-project-light.png) / [Dark](../comet-qa.local/visibility-after/390-project-dark.png) |
-| Signal Daily | [Light](../comet-qa.local/visibility-after/1440-signal-light.png) / [Dark](../comet-qa.local/visibility-after/1440-signal-dark.png) | [Light](../comet-qa.local/visibility-after/390-signal-light.png) / [Dark](../comet-qa.local/visibility-after/390-signal-dark.png) |
+| Homepage | [Light](../../comet-qa.local/visibility-after/1440-home-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-home-dark.png) | [Light](../../comet-qa.local/visibility-after/390-home-light.png) / [Dark](../../comet-qa.local/visibility-after/390-home-dark.png) |
+| Skills | [Light](../../comet-qa.local/visibility-after/1440-skills-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-skills-dark.png) | [Light](../../comet-qa.local/visibility-after/390-skills-light.png) / [Dark](../../comet-qa.local/visibility-after/390-skills-dark.png) |
+| Contact | [Light](../../comet-qa.local/visibility-after/1440-contact-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-contact-dark.png) | [Light](../../comet-qa.local/visibility-after/390-contact-light.png) / [Dark](../../comet-qa.local/visibility-after/390-contact-dark.png) |
+| Project archive | [Light](../../comet-qa.local/visibility-after/1440-archive-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-archive-dark.png) | [Light](../../comet-qa.local/visibility-after/390-archive-light.png) / [Dark](../../comet-qa.local/visibility-after/390-archive-dark.png) |
+| Hazlo case study | [Light](../../comet-qa.local/visibility-after/1440-project-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-project-dark.png) | [Light](../../comet-qa.local/visibility-after/390-project-light.png) / [Dark](../../comet-qa.local/visibility-after/390-project-dark.png) |
+| Signal Daily | [Light](../../comet-qa.local/visibility-after/1440-signal-light.png) / [Dark](../../comet-qa.local/visibility-after/1440-signal-dark.png) | [Light](../../comet-qa.local/visibility-after/390-signal-light.png) / [Dark](../../comet-qa.local/visibility-after/390-signal-dark.png) |
 
 ## Earlier implementation verification
 
@@ -85,30 +92,31 @@ An active-motion contrast scan also exposed an existing Skills card fade. The ca
 - The installed Edge process closed during launch. In the managed desktop Chrome session, automation could not obtain a genuine hidden-state transition by selecting another tab or minimizing the window. Deterministic visibility tests passed. Native hidden-tab behavior and physical-device observations remain unverified.
 - The refreshed Pages review server returned HTTP 200 and served the updated visibility stylesheet.
 
-## Earlier performance and evidence
+## Performance and evidence
 
 | Vercel asset | Baseline gzip | Candidate gzip |
 | --- | ---: | ---: |
 | Initial JavaScript | 165.81 kB | 166.50 kB |
-| Optional engine chunk | — | 2.01 kB |
+| Optional engine chunk | — | 2.05 kB |
 | Initial CSS | 12.38 kB | 12.56 kB |
 
-The first comet implementation added about 2.70 kB of compressed JavaScript with motion enabled. The visibility correction's Vercel build measures 166.50 kB gzip for the entry script and 2.05 kB for the deferred engine, about 2.74 kB combined above the engineering baseline using the rounded build output. Paused and reduced-motion startup skip the engine request. The effect makes no third-party request. Both deployment bases and the earlier reel optimization remain intact.
+The final Vercel build adds about 2.74 kB of compressed JavaScript with motion enabled, using the rounded Vite build output. Paused and reduced-motion startup skip the engine request. The effect makes no third-party request. Both deployment bases and the earlier reel optimization remain intact.
 
-A headless Chromium session stayed genuinely visible for 62 seconds with the reel running and 3,719 comet frames drawn, about 60 fps. It continued to 125 seconds with four cycles of navigation, theme changes, scrolling and assistant interaction, then pause and resume. The displayed canvas reference stayed identical with one rendering context. It drew 7,500 total frames and logged one initial long task with no additional long tasks. JavaScript heap after forced GC was 4.61 MB before lazy routes and chat, 6.61 MB after the first interaction cycle and 7.65 MB at the end with additional conversation history. Global JS listeners were 288 after the first cycle and at the end. The canvas backing buffers and particle pool remained bounded. These snapshots do not establish long-run memory behavior on other devices. [Session data](../comet-qa.local/session.json)
-
-The real-HTTP runs used three fresh contexts per mode followed by a warm reload. Desktop ran at 1440 × 900 without throttling. Mobile ran at 390 × 844 with 4× CPU slowdown, 80 ms added latency and 1.6 Mbps download. The interaction flow combines scrolling to Projects, opening the archive and a case study, going back, opening Signal Daily, asking the local assistant a question, switching theme, and returning home. On mobile it also opens and closes the mobile menu. These timings include browser automation and route loading.
+The final-build recheck served the original engineering baseline and the tuned candidate over local Vite HTTP. It used three fresh Chrome contexts per mode followed by warm reloads. Analytics endpoints were blocked during the lab runs. Desktop ran at 1440 × 900 without throttling. Mobile ran at 390 × 844 with 4× CPU slowdown, 80 ms added latency and 1.6 Mbps download. The interaction flow covers Projects, browser history, Signal Daily, a local assistant question, theme switching and the return home. Mobile also opens and closes the mobile menu. The duration includes browser automation and route loading.
 
 | Viewport and mode | Median LCP cold / warm | Median interaction flow | Median frame gap, p90 | Median long tasks |
 | --- | ---: | ---: | ---: | ---: |
-| Desktop baseline | 516 / 68 ms | 367 ms | 7.1 ms | 0 |
-| Desktop active | 168 / 64 ms | 336 ms | 7.0 ms | 0 |
-| Desktop paused | 192 / 68 ms | 350 ms | 7.0 ms | 0 |
-| Throttled mobile baseline | 2,380 / 432 ms | 1,403 ms | 7.1 ms | 3 |
-| Throttled mobile active | 2,404 / 428 ms | 1,609 ms | 7.1 ms | 3 |
-| Throttled mobile paused | 2,516 / 432 ms | 1,592 ms | 7.3 ms | 4 |
+| Desktop baseline | 164 / 64 ms | 345 ms | 7.4 ms | 0 |
+| Desktop active | 156 / 68 ms | 330 ms | 7.2 ms | 0 |
+| Desktop paused | 160 / 64 ms | 323 ms | 7.3 ms | 0 |
+| Throttled mobile baseline | 2,368 / 492 ms | 1,437 ms | 7.1 ms | 3 |
+| Throttled mobile active | 2,376 / 424 ms | 1,392 ms | 7.1 ms | 3 |
+| Throttled mobile paused | 2,408 / 460 ms | 1,373 ms | 7.1 ms | 3 |
 
-CLS was 0 in all 18 samples. A first mobile pass with per-frame gradients showed 5 median long tasks and a 13.8 ms p90 frame gap when active. The cached sprites reduced these to 3 tasks and 7.1 ms in the final pass, with the active and paused interaction flows 17 ms apart. The mobile active and paused builds both took longer than the baseline in this flow. Desktop cold starts varied widely between samples. These are small lab samples rather than field timings or a Lighthouse score. [Raw lab results](../comet-qa.local/performance.json)
+CLS was 0 in all 18 samples. The frame gap measures display callbacks while the animation draws at its own roughly 60 fps cap. The active and paused median interaction flows differed by 7 ms on desktop and 19 ms on throttled mobile. Cold LCP differed by 8 ms between the baseline and active candidate at each size. Sample variation and browser automation limit the interpretation of these differences. These are lab timings. [Final lab data](../../comet-qa.local/final-handoff/performance.json) · [Earlier sprite-profile data](../../comet-qa.local/performance.json)
+
+The tuned build drew 3,720 frames over 62 seconds in a visible Chromium tab at 1280 × 720, starting with the hero reel loaded. The session continued to 125 seconds through four rounds of navigation, theme toggles, scrolling and local assistant interactions, then pause and resume. One canvas and one rendering context persisted, with 7,488 frames drawn during the timed session. One startup long task and no subsequent long tasks were observed. After the first interaction cycle and at the end, both samples showed 288 JavaScript listeners. Forced-GC heap snapshots measured 4.61 MB at startup, 6.61 MB after the first cycle and 7.65 MB at the end while the app retained additional conversation history. These snapshots describe one browser session. [Session data](../../comet-qa.local/final-handoff/session.json) · [Frame after 62 seconds](../../comet-qa.local/final-handoff/frame-sequence/10-after-62-seconds.png)
+
 
 The original ignored visual evidence is under `comet-qa.local/screenshots/`. It includes baseline and original candidate 1440px desktop, 768px tablet and 390px mobile renders. Candidate pairs hold the same comet frame while changing themes. Captures cover the homepage, skills, contact, archive, Hazlo, experience and challenge details, Signal Daily, missing page and expanded assistant. The original frame sequence is in `comet-qa.local/frame-sequence/`.
 
@@ -120,15 +128,9 @@ The feature is ready for local review. Publication remains unauthorized. The pri
 
 For a visitor, pause from Appearance. For project rollback after the commits exist, revert the feature commits below in reverse dependency order on the feature branch. Keep the first 33 engineering commits. A local code-only removal can remove the canvas mount, motion preference and Appearance action, then remove the scoped styles and comet tests.
 
-<!-- LOCAL-COMET-START -->
-**Local Git status** - The comet commits follow the 33 engineering commits on feat/portfolio-engineering-upgrade. All 11 preceding comet commits were verified through 89c29906d1b77100938a7b51435be0cdb232b446. This report is in the final local commit, bringing the comet total to 12. The commit subjects are listed below.
+The original finalizer completed all 12 feature commits on `feat/portfolio-engineering-upgrade`. The archive ref remains at `e7efb2eed554375ba8b36093d8fcc867bb376de0`. The sandbox denied creation of `.git/index.lock` when staging this follow-up. The report relocation, changelog link and final measurement update are one local documentation commit for `local-preserved.local/recovery/Finalize-GoldenComet-Report-Windows.ps1`.
 
-Run git rev-parse HEAD for the final SHA and git status --short --branch for the current working-tree status. The local finalizer prints both after committing this report.
-<!-- LOCAL-COMET-END -->
-
-The finalizer previously passed Windows PowerShell 5.1 testing in a disposable Git fixture. It resumed from an existing commit and a partially staged group, wrote the report commit, and reran without duplicates. The visibility correction refreshes the reviewed file pins and retains the 12 dependency-ordered commit groups below. The updated preflight verified 16 reviewed files and zero existing comet commits. The script preserves the engineering history and archive ref and creates only the remaining local commits.
-
-## Reviewed files and commit plan
+## Reviewed files and feature commits
 
 | Commit | Paths |
 | --- | --- |
@@ -143,4 +145,4 @@ The finalizer previously passed Windows PowerShell 5.1 testing in a disposable G
 | `test(browser): verify comet behavior across appearance and routes` | `tests/browser/comets.mjs`, `tests/browser/run.mjs` |
 | `docs(design): specify the portfolio ambient motion layer` | `docs/portfolio-design/KAUSHIK_DESIGN_SYSTEM.md` |
 | `docs(changelog): record golden comet rain` | `DEVELOPMENT_CHANGELOG.md` |
-| `docs(verification): record golden comet implementation evidence` | `docs/GOLDEN_COMET_BACKGROUND_IMPLEMENTATION_REPORT.md` |
+| `docs(verification): record golden comet implementation evidence` | This report, originally committed at `docs/GOLDEN_COMET_BACKGROUND_IMPLEMENTATION_REPORT.md` |
