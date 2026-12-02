@@ -22,6 +22,8 @@ export default function HeroMedia() {
   const [failed, setFailed] = useState(false);
   const [hasAudio, setHasAudio] = useState(false);
   const [muted, setMuted] = useState(true);
+  const portraitImage = useRef<HTMLImageElement>(null);
+  const [painted, setPainted] = useState(false);
   const hasReel = reelAvailable && !failed;
 
   const detectAudio = (media: VideoWithAudioInfo) => {
@@ -31,23 +33,43 @@ export default function HeroMedia() {
   };
 
   useEffect(() => {
+    let frame = 0;
+    let canceled = false;
+    void portraitImage.current?.decode().catch(() => {}).then(() => {
+      if (!canceled) frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setPainted(true));
+      });
+    });
+    return () => {
+      canceled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  function play(media: HTMLVideoElement) {
+    if (!media.hasAttribute("src")) media.src = reelUrl;
+    return media.play();
+  }
+
+  useEffect(() => {
     const media = video.current;
     if (!hasReel || !media) return;
 
-    if (active && (preference === "play" || (preference === "auto" && !reducedMotion))) {
-      void media.play().catch(() => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (active && (preference === "play" || (painted && preference === "auto" && !reducedMotion && !saveData))) {
+      void play(media).catch(() => {
         // The portrait and manual play control remain available when autoplay is blocked.
       });
     } else {
       media.pause();
     }
-  }, [active, hasReel, preference, reducedMotion]);
+  }, [active, hasReel, painted, preference, reducedMotion]);
 
   return <figure className="hero-media" ref={ref}>
     <div className="hero-media-frame" data-playing={started && hasReel ? "true" : undefined}>
-      <img src={portrait} alt={started && hasReel ? "" : "Kaushik Yellanki"} width="412" height="530" {...{ fetchpriority: "high" }} />
+      <img ref={portraitImage} src={portrait} alt={started && hasReel ? "" : "Kaushik Yellanki"} width="412" height="530" {...{ fetchpriority: "high" }} />
       {hasReel && <>
-        <video ref={video} src={reelUrl} poster={portrait} muted={muted} loop playsInline preload="metadata"
+        <video ref={video} muted={muted} loop playsInline preload="none"
           aria-label="Kaushik Yellanki at technology meetups and hackathons"
           aria-hidden={!started}
           onLoadedMetadata={event => detectAudio(event.currentTarget)}
@@ -62,7 +84,7 @@ export default function HeroMedia() {
               if (!media) return;
               if (media.paused) {
                 setPreference("play");
-                void media.play().catch(() => {});
+                void play(media).catch(() => {});
               } else {
                 setPreference("pause");
                 media.pause();
