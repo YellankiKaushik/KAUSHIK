@@ -41,14 +41,15 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  border: 1px solid #9d968b;
+  border: 1px solid var(--control-line);
   border-radius: .45rem;
-  background: var(--paper);
+  background: var(--control);
   color: var(--ink);
   padding: .45rem .65rem;
   font-size: 1rem;
 }
 .signal-archive { margin-block-start: clamp(1.75rem, 5vw, 3.5rem); }
+:root[data-theme="dark"] .signal-daily input::placeholder { color: var(--muted); }
 .signal-archive > h2 { margin-block-end: 1rem; }
 .signal-filters {
   display: grid;
