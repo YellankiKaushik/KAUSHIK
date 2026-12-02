@@ -11,7 +11,7 @@
   padding: clamp(.85rem, 1.7vw, 1.2rem) clamp(.85rem, 2.5vw, 1.65rem);
   border: 1px solid var(--gold-border);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--highlight) 2%, var(--paper));
+  background: color-mix(in srgb, var(--highlight) 2%, var(--card));
   box-shadow: 0 2px 5px #20212407;
 }
 
@@ -23,7 +23,7 @@
   border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--paper));
   border-radius: .5rem;
   color: var(--gold);
-  background: color-mix(in srgb, var(--highlight) 34%, var(--warm));
+  background: var(--skill-icon-fill);
 }
 
 .skills-category-content h3 {
@@ -57,6 +57,6 @@
 @media (hover: hover) and (pointer: fine) {
   .skills-pills li:hover {
     border-color: var(--amber);
-    background: color-mix(in srgb, var(--highlight) 35%, var(--paper));
+    background: var(--skill-hover);
   }
 }
