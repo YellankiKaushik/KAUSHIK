@@ -3,6 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <title>Redirecting...</title>
+    <meta name="theme-color" content="#FFFFFF" />
+    <style>
+      html { background: #fff; color-scheme: light; }
+      html[data-theme="dark"] { background: #000; color-scheme: dark; }
+    </style>
+    <script>
+      // Apply the same startup preference while GitHub Pages redirects this document.
+      (function () {
+        var preference;
+        try { preference = localStorage.getItem("kaushik:appearance"); } catch { /* Use Auto. */ }
+        var hour = new Date().getHours();
+        var theme = preference === "light" || preference === "dark"
+          ? preference : (hour >= 6 && hour < 18 ? "light" : "dark");
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#000000" : "#FFFFFF";
+      })();
+    </script>
     <script>
       var pathSegmentsToKeep = 1;
 
