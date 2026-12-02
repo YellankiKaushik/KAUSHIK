@@ -231,14 +231,15 @@ test("the existing Pages fallback reconstructs the archive path on direct load",
     readFile(new URL("../public/404.html", import.meta.url), "utf8"),
     readFile(new URL("../index.html", import.meta.url), "utf8"),
   ]);
-  const script = html => html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+  const script = (html, marker) => [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(match => match[1]).find(code => code.includes(marker));
   const initial = new URL("https://example.com/KAUSHIK/projects");
   let redirected;
   initial.replace = location => { redirected = new URL(location); };
-  runInNewContext(script(fallback), { window: { location: initial } });
+  runInNewContext(script(fallback, "pathSegmentsToKeep"), { window: { location: initial } });
   assert.equal(redirected.href, "https://example.com/KAUSHIK/?/projects");
   let restored;
-  runInNewContext(script(index), { window: { location: redirected, history: { replaceState: (_, __, path) => { restored = path; } } } });
+  runInNewContext(script(index, "window.history.replaceState"), { window: { location: redirected, history: { replaceState: (_, __, path) => { restored = path; } } } });
   assert.equal(restored, "/KAUSHIK/projects");
   assert.match(renderRoute("/projects", PortfolioPages, "/"), /All Projects/);
 });
