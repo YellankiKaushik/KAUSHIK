@@ -456,9 +456,21 @@ async function checkNavigationAndLoading(browser) {
     const education = rail.getByRole("link", { name: "Education", exact: true });
     await education.focus();
     await education.press("Enter");
-    await page.waitForFunction(() => window.qaScrollBehaviors.some(([id, behavior]) => id === "education" && behavior === "smooth"));
+    await page.waitForFunction(() => scrollY >= 600 &&
+      window.qaScrollBehaviors.some(([id, behavior]) => id === "education" && behavior === "smooth"));
+    // Wheel injection can return before scrolling settles. Arm the completion check
+    // on the wheel event so an earlier scrollend cannot release the second jump.
+    await page.evaluate(() => {
+      window.qaEducationWheelFinished = false;
+      document.addEventListener("wheel", () => {
+        document.addEventListener("scrollend", () => {
+          window.qaEducationWheelFinished = true;
+        }, { once: true });
+      }, { capture: true, once: true, passive: true });
+    });
     await page.mouse.wheel(0, -600);
-    await page.waitForFunction(() => scrollY < document.querySelector("#education").offsetTop - 150);
+    await page.waitForFunction(() => window.qaEducationWheelFinished &&
+      scrollY < document.querySelector("#education").offsetTop - 150);
     await education.press("Enter");
     await page.waitForFunction(() => document.querySelector(".nav-links [aria-current]")?.textContent === "Projects" &&
       document.querySelector(".scroll-index-link[aria-current]")?.getAttribute("aria-label") === "Education");
