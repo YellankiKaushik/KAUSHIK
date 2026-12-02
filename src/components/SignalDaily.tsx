@@ -49,6 +49,15 @@ function EditionCard({ edition, latest }: { edition: Edition; latest: boolean })
   );
 }
 
+function isPublicSource(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 function EditionArticle({ edition }: { edition: Edition }) {
   return (
     <article className="reading-width signal-article">
@@ -64,7 +73,7 @@ function EditionArticle({ edition }: { edition: Edition }) {
           <p className="signal-story-copy">{item.summary}</p>
           <p className="signal-context"><strong>Why it matters</strong> {item.why}</p>
           <div className="signal-source">
-            {/^https?:\/\//.test(item.url) && (
+            {isPublicSource(item.url) && (
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-link">
                 Source: {item.source} <ArrowUpRight size={15} aria-hidden="true" />
               </a>
