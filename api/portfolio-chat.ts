@@ -1,5 +1,6 @@
 import { isAIEnhancedCategory } from "../src/utils/portfolioChatPolicy.mjs";
 import { getPortfolioAnswer } from "../src/utils/portfolioChatbotEngine.js";
+import { allowIngress, clientAddress, reserveLocalProvider, reserveSharedProvider } from "../src/server/portfolioChatLimits.js";
 
 type ChatRole = "user" | "assistant";
 
@@ -27,6 +28,8 @@ type ChatResponseBody = {
 type ApiRequest = {
   method?: string;
   body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+  socket?: { remoteAddress?: string };
 };
 
 type ApiResponse = {
@@ -41,26 +44,9 @@ const maxLocalAnswerLength = 4000;
 const maxConversationTurns = 6;
 const rawBodyLimitBytes = 96 * 1024;
 const openRouterTimeoutMs = 12000;
-const providerWindowMs = 60_000;
-const maxProviderRequestsPerWindow = 20;
-const maxProviderRequestsInFlight = 2;
 const requestFields = new Set(["message", "conversation", "category", "localAnswer"]);
-
-// This budget is shared by requests to one warm serverless instance.
-const providerBudget = { windowEnds: 0, requests: 0, inFlight: 0 };
-
-function reserveProviderRequest() {
-  const now = Date.now();
-  if (now >= providerBudget.windowEnds) {
-    providerBudget.windowEnds = now + providerWindowMs;
-    providerBudget.requests = 0;
-  }
-  if (providerBudget.requests >= maxProviderRequestsPerWindow ||
-      providerBudget.inFlight >= maxProviderRequestsInFlight) return false;
-  providerBudget.requests += 1;
-  providerBudget.inFlight += 1;
-  return true;
-}
+const providerResponseLimit = 64 * 1024;
+const webLinks = /https?:\/\/[^\s<>"'\])}]+/gi;
 
 const sendJson = (
   res: ApiResponse,
@@ -129,6 +115,30 @@ Verified local knowledge answer:
 ${localAnswer}
 `;
 
+async function readProviderResponse(response: Response) {
+  if (!response.body || Number(response.headers.get("content-length")) > providerResponseLimit) {
+    throw new Error("Invalid provider response.");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let json = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(json + decoder.decode());
+      size += value.byteLength;
+      if (size > providerResponseLimit) {
+        void reader.cancel().catch(() => {});
+        throw new Error("Provider response is too large.");
+      }
+      json += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 const callOpenRouter = async (
   message: string,
   localAnswer: string,
@@ -149,6 +159,7 @@ const callOpenRouter = async (
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
+      redirect: "error",
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
@@ -178,11 +189,15 @@ const callOpenRouter = async (
       throw new Error("OpenRouter request failed.");
     }
 
-    const data = await response.json();
-    const answer = data?.choices?.[0]?.message?.content;
+    const data = await readProviderResponse(response);
+    const choice = data?.choices?.[0];
+    const answer = choice?.message?.content;
 
-    if (typeof answer !== "string" || !answer.trim()) {
-      throw new Error("OpenRouter returned an empty answer.");
+    const approvedLinks = new Set(localAnswer.match(webLinks) ?? []);
+    if (typeof answer !== "string" || !answer.trim() || answer.length > maxLocalAnswerLength ||
+        (choice.finish_reason != null && choice.finish_reason !== "stop") ||
+        (answer.match(webLinks) ?? []).some(link => !approvedLinks.has(link))) {
+      throw new Error("OpenRouter returned an unverified answer.");
     }
 
     return answer.trim();
@@ -198,13 +213,33 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return sendJson(res, 405, { error: "Method not allowed." });
   }
 
-  if (typeof req.body === "string" && Buffer.byteLength(req.body, "utf8") > rawBodyLimitBytes) {
+  const headers = req.headers ?? {};
+  const address = clientAddress(headers, req.socket?.remoteAddress);
+  if (!allowIngress(address)) {
+    res.setHeader("Retry-After", "60");
+    return sendJson(res, 429, { error: "Too many requests. Try again shortly." });
+  }
+  const type = headers["content-type"];
+  if (typeof type !== "string" || type.split(";", 1)[0].trim().toLowerCase() !== "application/json" ||
+      (headers["content-encoding"] !== undefined && headers["content-encoding"] !== "identity")) {
+    return sendJson(res, 415, { error: "Expected uncompressed application/json." });
+  }
+  const length = headers["content-length"];
+  if (length !== undefined && (typeof length !== "string" || !/^\d+$/.test(length))) {
+    return sendJson(res, 400, { error: "Invalid content length." });
+  }
+  if (Number(length) > rawBodyLimitBytes) {
     return sendJson(res, 413, { error: "Request body is too large." });
   }
 
   let input: unknown;
   try {
-    input = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    const wire = req.body;
+    if ((typeof wire === "string" && Buffer.byteLength(wire) > rawBodyLimitBytes) ||
+        (Buffer.isBuffer(wire) && wire.byteLength > rawBodyLimitBytes)) {
+      return sendJson(res, 413, { error: "Request body is too large." });
+    }
+    input = typeof wire === "string" || Buffer.isBuffer(wire) ? JSON.parse(wire.toString()) : wire;
   } catch {
     return sendJson(res, 400, { error: "Invalid JSON body." });
   }
@@ -214,8 +249,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   const body = input as ChatRequestBody;
-  if (Object.keys(body).some(key => !requestFields.has(key))) {
-    return sendJson(res, 400, { error: "Unexpected request field." });
+  for (const key in body) {
+    if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
+    if (!requestFields.has(key)) return sendJson(res, 400, { error: "Unexpected request field." });
+    const value: unknown = body[key as keyof ChatRequestBody];
+    if (typeof value === "string" && Buffer.byteLength(value) > rawBodyLimitBytes) {
+      return sendJson(res, 413, { error: "Request body is too large." });
+    }
   }
   if (typeof body.message !== "string" || !body.message.trim()) {
     return sendJson(res, 400, { error: "Message is required." });
@@ -244,25 +284,33 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (conversationError) {
     return sendJson(res, 400, { error: conversationError });
   }
+  // Schema checks above keep this serialization bounded, even for platform-parsed bodies.
+  if (Buffer.byteLength(JSON.stringify(body)) > rawBodyLimitBytes) {
+    return sendJson(res, 413, { error: "Request body is too large." });
+  }
 
   const message = body.message.trim();
   const { content: localAnswer, category } = getPortfolioAnswer(message);
   const fallback = { answer: localAnswer, source: "local_fallback", category } as const;
-  if (!process.env.OPENROUTER_API_KEY || !isAIEnhancedCategory(category) || !reserveProviderRequest()) {
+  if (!process.env.OPENROUTER_API_KEY || process.env.PORTFOLIO_PAID_AI === "off" || !isAIEnhancedCategory(category)) {
     return sendJson(res, 200, fallback);
   }
 
+  const releaseLocal = reserveLocalProvider();
+  if (!releaseLocal) return sendJson(res, 200, fallback);
   try {
-    const answer = await callOpenRouter(message, localAnswer, conversation);
-
-    return sendJson(res, 200, {
-      answer,
-      source: "openrouter",
-      category,
-    });
+    const releaseShared = await reserveSharedProvider(address);
+    if (!releaseShared) return sendJson(res, 200, fallback);
+    let answer: string;
+    try {
+      answer = await callOpenRouter(message, localAnswer, conversation);
+    } finally {
+      await releaseShared();
+    }
+    return sendJson(res, 200, { answer, source: "openrouter", category });
   } catch {
     return sendJson(res, 200, fallback);
   } finally {
-    providerBudget.inFlight -= 1;
+    releaseLocal();
   }
 }
