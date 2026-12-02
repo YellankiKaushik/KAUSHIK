@@ -1,24 +1,57 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useMatch } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Link, Routes, Route, useMatch } from "react-router-dom";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import ProjectDetail from "./pages/ProjectDetail";
-import ProjectsArchive from "./pages/ProjectsArchive";
-import ExperienceDetail from "./pages/ExperienceDetail";
-import ChallengeOverview from "./pages/ChallengeOverview";
-import ChallengeDetail from "./pages/ChallengeDetail";
 import Navigation from "@/components/Navigation";
 import GetInTouchSection from "@/components/GetInTouchSection";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
 import ScrollToTop from "./components/ScrollToTop";
-import { NewsletterPage } from "./components/SignalDaily";
+import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
+import { setPageSeo } from "@/utils/seo";
 
+function RouteUnavailable() {
+  useEffect(() => setPageSeo("Page unavailable | Kaushik Yellanki", "This portfolio page could not be loaded.", null), []);
+  return <section className="wrap reading-page reading-width">
+    <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>Page unavailable</h1>
+    <p className="copy">Try reloading this page, or return to the portfolio.</p>
+    <div className="actions">
+      <button type="button" className="action" onClick={() => window.location.reload()}>Reload page</button>
+      <Link className="text-link" to="/">Return to portfolio</Link>
+    </div>
+  </section>;
+}
 
-const queryClient = new QueryClient();
+const deferred = (name: keyof typeof routeChunks) => lazy(() =>
+  loadRoute(name).catch(() => ({ default: RouteUnavailable })));
+const ProjectsArchive = deferred("archive");
+const ProjectDetail = deferred("project");
+const ExperienceDetail = deferred("experience");
+const ChallengeOverview = deferred("challengeOverview");
+const ChallengeDetail = deferred("challenge");
+const NewsletterPage = deferred("newsletter");
+
+function RoutePrefetch() {
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL;
+    const onIntent = (event: Event) => {
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.origin !== location.origin || !link.pathname.startsWith(base)) return;
+      prefetchRoute("/" + link.pathname.slice(base.length));
+    };
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
+    document.addEventListener("touchstart", onIntent, { passive: true });
+    return () => {
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("focusin", onIntent);
+      document.removeEventListener("touchstart", onIntent);
+    };
+  }, []);
+  return null;
+}
 
 export function PortfolioPages() {
   const home = useMatch("/");
@@ -27,6 +60,7 @@ export function PortfolioPages() {
 
   return <>
     <main id="main-content" tabIndex={-1}>
+      <Suspense fallback={<p className="wrap reading-page meta" role="status">Loading portfolio page…</p>}>
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/newsletter" element={<NewsletterPage />} />
@@ -38,25 +72,25 @@ export function PortfolioPages() {
         <Route path="/challenges/:slug" element={<ChallengeDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <ScrollToTop />
+      </Suspense>
     </main>
     {!newsletter && !archive && <GetInTouchSection expanded={Boolean(home)} />}
   </>;
 }
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
+  <>
       <Toaster />
       <Sonner />
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <ScrollToTop />
+        <RoutePrefetch />
         <Navigation />
         <PortfolioPages />
         <PortfolioChatbot />
       </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  </>
 );
 
 export default App;

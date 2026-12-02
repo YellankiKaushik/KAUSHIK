@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
+import { Writable } from "node:stream";
 import * as Router from "react-router-dom";
 import { createServer } from "vite";
 
@@ -68,22 +69,34 @@ after(async () => {
 
 function renderRoute(path, Pages = PortfolioPages, basename = "/KAUSHIK/", state) {
   const pathname = basename.replace(/\/$/, "") + path;
-  return renderToStaticMarkup(createElement(StaticRouter, { location: { pathname, state }, basename }, createElement(Pages)));
+  const router = createElement(StaticRouter, { location: { pathname, state }, basename }, createElement(Pages));
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const destination = new Writable({
+      write(chunk, _encoding, done) { chunks.push(chunk); done(); },
+    });
+    destination.on("finish", () => resolve(Buffer.concat(chunks).toString("utf8").replaceAll("<!-- -->", "")));
+    destination.on("error", reject);
+    const render = renderToPipeableStream(router, {
+      onAllReady: () => render.pipe(destination),
+      onError: reject,
+    });
+  });
 }
 
 function displayedProjects(html) {
   return [...html.matchAll(/aria-label="Read case study[^"]*" href="(?:\/KAUSHIK)?\/project\/([^"]+)"/g)].map(match => match[1]);
 }
 
-test("Selected Work keeps its six projects in order and links to the archive", () => {
-  const home = renderRoute("/");
+test("Selected Work keeps its six projects in order and links to the archive", async () => {
+  const home = await renderRoute("/");
   assert.deepEqual(displayedProjects(home), ["agroguia-ai", "youtube-review", "hazlo", "ai-crowd-intelligence", "sistemaa-electoral", "gym-membership"]);
   assert.match(home, /href="\/KAUSHIK\/projects"[^>]*>Explore More of My Work/);
   assert.match(home, /id="contact"/);
 });
 
-test("homepage renders the restored records and the six aligned sibling sections", () => {
-  const home = renderRoute("/");
+test("homepage renders the restored records and the six aligned sibling sections", async () => {
+  const home = await renderRoute("/");
   for (const id of ["experience", "skills", "projects", "education", "certifications", "achievements"]) {
     assert.match(home, new RegExp(`<section id="${id}"[^>]*><div class="wrap band">`));
   }
@@ -98,8 +111,8 @@ test("homepage renders the restored records and the six aligned sibling sections
   assert.match(home, /class="wrap contact-content"/);
 });
 
-test("the archive includes the reviewed additions and all ten detail routes still render", () => {
-  const archive = renderRoute("/projects");
+test("the archive includes the reviewed additions and all ten detail routes still render", async () => {
+  const archive = await renderRoute("/projects");
   assert.match(archive, /<h1[^>]*>All Projects<\/h1>/);
   assert.match(archive, /href="\/KAUSHIK\/#projects"[^>]*>.*Back to Portfolio/);
   assert.deepEqual(displayedProjects(archive), ["agroguia-ai", "youtube-review", "hazlo", "ai-crowd-intelligence", "sistemaa-electoral", "gym-membership", "krishi-seva", "psymatch", "vaaniplan", "google-product-analysis"]);
@@ -109,56 +122,56 @@ test("the archive includes the reviewed additions and all ten detail routes stil
   assert.doesNotMatch(archive, /id="contact"/);
   assert.equal(projects.length, 10);
   for (const project of projects) {
-    const detail = renderRoute(`/project/${project.slug}`);
+    const detail = await renderRoute(`/project/${project.slug}`);
     assert.match(detail, /The problem/, project.slug);
     assert.match(detail, /id="contact"/, project.slug);
   }
 });
 
-test("project details show the return link for the visitor's collection", () => {
-  const direct = renderRoute("/project/hazlo");
+test("project details show the return link for the visitor's collection", async () => {
+  const direct = await renderRoute("/project/hazlo");
   assert.match(direct, /href="\/KAUSHIK\/#projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Selected work<\/a>/);
-  const fromArchive = renderRoute("/project/hazlo", PortfolioPages, "/KAUSHIK/", { fromProjectArchive: true });
+  const fromArchive = await renderRoute("/project/hazlo", PortfolioPages, "/KAUSHIK/", { fromProjectArchive: true });
   assert.match(fromArchive, /href="\/KAUSHIK\/projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
 });
 
-test("both deployment bases retain all eight homepage anchors and the missing-page return link", () => {
+test("both deployment bases retain all eight homepage anchors and the missing-page return link", async () => {
   for (const base of ["/KAUSHIK/", "/"]) {
-    const home = renderRoute("/", PortfolioPages, base);
+    const home = await renderRoute("/", PortfolioPages, base);
     for (const id of ["home", "experience", "skills", "projects", "education", "certifications", "achievements", "contact"]) {
       assert.ok(new RegExp(`<(?:section|footer) id="${id}"[^>]*tabindex="-1"`).test(home), `Focusable anchor ${base}#${id}`);
     }
-    const missing = renderRoute("/missing/page", PortfolioPages, base);
+    const missing = await renderRoute("/missing/page", PortfolioPages, base);
     assert.match(missing, /<h1[^>]*>Page not found<\/h1>/);
     assert.match(missing, new RegExp(`href="${base}"[^>]*>[^<]*Return to portfolio`));
   }
 });
 
-test("unavailable project demos leave the original source and case study available", () => {
-  const home = renderRoute("/");
-  const archive = renderRoute("/projects");
+test("unavailable project demos leave the original source and case study available", async () => {
+  const home = await renderRoute("/");
+  const archive = await renderRoute("/projects");
   const unavailable = projects.filter(project => project.demoUnavailable);
   assert.deepEqual(unavailable.map(project => project.slug), ["ai-crowd-intelligence", "sistemaa-electoral", "gym-membership"]);
   for (const project of unavailable) {
-    const detail = renderRoute(`/project/${project.slug}`);
+    const detail = await renderRoute(`/project/${project.slug}`);
     assert.ok(project.live);
     for (const html of [home, archive, detail]) assert.ok(!html.includes(`href="${project.live}"`));
     assert.ok(detail.includes(`href="${project.github}"`));
     assert.match(detail, /The hosted demo is currently unavailable/);
   }
   const challenge = challenges.find(entry => entry.relatedProjectSlug === "ai-crowd-intelligence");
-  const detail = renderRoute(`/challenges/${challenge.slug}`);
+  const detail = await renderRoute(`/challenges/${challenge.slug}`);
   assert.ok(!detail.includes(`href="${challenge.liveUrl}"`));
   assert.ok(detail.includes(`href="${challenge.githubUrl}"`));
 });
 
-test("experience and challenge records link to their maintained detail routes", () => {
-  const home = renderRoute("/");
+test("experience and challenge records link to their maintained detail routes", async () => {
+  const home = await renderRoute("/");
   assert.equal(experiences.length, 5);
   for (const experience of experiences) {
     const path = experience.detailRoute ?? `/experience/${experience.slug}`;
     assert.ok(home.includes(`href="/KAUSHIK${path}"`), path);
-    const detail = renderRoute(path);
+    const detail = await renderRoute(path);
     assert.equal((detail.match(/<h1\b/g) ?? []).length, 1, path);
     if (experience.linktype === "challenge") {
       assert.match(home, /Hackathons and challenges/);
@@ -168,7 +181,7 @@ test("experience and challenge records link to their maintained detail routes", 
     }
   }
   for (const challenge of challenges) {
-    const detail = renderRoute(`/challenges/${challenge.slug}`);
+    const detail = await renderRoute(`/challenges/${challenge.slug}`);
     const title = renderToStaticMarkup(createElement("h1", null, challenge.title)).slice(4, -5);
     assert.ok(detail.includes(title), challenge.slug);
     assert.doesNotMatch(detail, /Challenge not found/);
@@ -181,14 +194,14 @@ test("the deterministic assistant returns the verified contact address and publi
   assert.match(getPortfolioAnswer("Tell me about the Tableau project").content, /PublicInterestAnalysisofGoogleProducts\/Dashboard2/);
 });
 
-test("the newsletter archive and missing-edition routes omit portfolio contact", () => {
+test("the newsletter archive and missing-edition routes omit portfolio contact", async () => {
   for (const base of ["/KAUSHIK/", "/"]) {
-    const newsletter = renderRoute("/newsletter", PortfolioPages, base);
+    const newsletter = await renderRoute("/newsletter", PortfolioPages, base);
     assert.match(newsletter, /<h1[^>]*>Signal Daily<\/h1>/);
     assert.match(newsletter, /Edition archive/);
     assert.doesNotMatch(newsletter, /id="contact"/);
     assert.doesNotMatch(newsletter, /buttondown\.com\/api\/emails/);
-    const invalid = renderRoute("/newsletter/missing-edition", PortfolioPages, base);
+    const invalid = await renderRoute("/newsletter/missing-edition", PortfolioPages, base);
     assert.match(invalid, /<h1[^>]*>Edition not found<\/h1>/);
     assert.doesNotMatch(invalid, /id="contact"/);
   }
@@ -203,12 +216,12 @@ test("a published edition renders its story, context, dates, source and editoria
     },
   }], "portfolio-test-fixture");
   const { PortfolioPages: FixturePages } = await fixtureVite.ssrLoadModule("/src/App.tsx");
-  const archive = renderRoute("/newsletter", FixturePages);
+  const archive = await renderRoute("/newsletter", FixturePages);
   assert.match(archive, /Latest edition/);
   assert.match(archive, /href="\/KAUSHIK\/newsletter\/test-edition"[^>]*>Test edition/);
   assert.match(archive, /Search editions/);
   assert.match(archive, /action="https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/portfolio-test-fixture" method="post"/);
-  const edition = renderRoute("/newsletter/test-edition", FixturePages);
+  const edition = await renderRoute("/newsletter/test-edition", FixturePages);
   for (const content of ["Test edition", "Test introduction", "Test story", "Test summary", "Test editorial context", "https://example.com/source", "2026-11-30", "Test closing", "Signal Daily archive"]) {
     assert.ok(edition.includes(content), content);
   }
@@ -241,5 +254,5 @@ test("the existing Pages fallback reconstructs the archive path on direct load",
   let restored;
   runInNewContext(script(index, "window.history.replaceState"), { window: { location: redirected, history: { replaceState: (_, __, path) => { restored = path; } } } });
   assert.equal(restored, "/KAUSHIK/projects");
-  assert.match(renderRoute("/projects", PortfolioPages, "/"), /All Projects/);
+  assert.match(await renderRoute("/projects", PortfolioPages, "/"), /All Projects/);
 });
