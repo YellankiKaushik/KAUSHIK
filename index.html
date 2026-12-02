@@ -22,6 +22,23 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <style>
+    html { background: #fff; color-scheme: light; }
+    html[data-theme="dark"] { background: #000; color-scheme: dark; }
+  </style>
+  <script>
+    // Keep this early resolver in sync with src/theme.ts. The theme tests compare both.
+    (function () {
+      var preference;
+      try { preference = localStorage.getItem("kaushik:appearance"); } catch { /* Use Auto. */ }
+      var hour = new Date().getHours();
+      var theme = preference === "light" || preference === "dark"
+        ? preference : (hour >= 6 && hour < 18 ? "light" : "dark");
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#000000" : "#FFFFFF";
+    })();
+  </script>
 
   <title>Kaushik Yellanki | AI Systems Builder & Software Developer</title>
 
