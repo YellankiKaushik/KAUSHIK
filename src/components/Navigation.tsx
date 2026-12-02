@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Menu, Newspaper } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import ScrollIndex from "@/components/ScrollIndex";
 import ThemeSelector from "@/components/ThemeSelector";
 import { trackEvent } from "@/utils/analytics";
+import { focusAnchor } from "@/utils/anchorScroll";
 
 const sections = [
   { id: "home", label: "Home", navLabel: "Home" },
@@ -52,7 +53,12 @@ export default function Navigation() {
       if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) close();
     };
     document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    const desktop = window.matchMedia("(min-width: 68.01rem)");
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      desktop.removeEventListener("change", close);
+    };
   }, []);
 
   useEffect(() => {
@@ -86,18 +92,19 @@ export default function Navigation() {
       observer.disconnect();
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [pathname, hash]);
+  }, [pathname]);
 
-  const jumpAgain = (id: string) => {
+  const jumpAgain = (id: string, event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     close();
     if (pathname === "/" && hash === "#" + id) {
+      event.preventDefault();
       const target = document.getElementById(id);
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView();
+      if (target) focusAnchor(target, true);
     }
   };
   const sectionLink = ({ id, navLabel }: typeof sections[number], selected: string) => (
-    <Link to={"/#" + id} onClick={() => jumpAgain(id)}
+    <Link to={"/#" + id} onClick={event => jumpAgain(id, event)}
       aria-current={pathname === "/" && selected === id ? "location" : undefined}>{navLabel}</Link>
   );
 
@@ -106,7 +113,7 @@ export default function Navigation() {
     <a href="#main-content" className="skip-link">Skip to content</a>
     <nav className="wrap site-nav" aria-label="Portfolio">
       <Link className="brand" to="/#home" aria-label="Kaushik Yellanki home"
-        onClick={() => { jumpAgain("home"); trackEvent("nav_logo_click", { label: "KY" }); }}>
+        onClick={event => { jumpAgain("home", event); trackEvent("nav_logo_click", { label: "KY" }); }}>
         <span className="monogram" aria-hidden="true">KY</span><span className="brand-name">Kaushik Yellanki</span>
       </Link>
       <ul className="nav-links golden-surface" ref={capsule}>{primary.map(item => <li key={item.id}>{sectionLink(item, activePrimary)}</li>)}</ul>
@@ -114,8 +121,9 @@ export default function Navigation() {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }} onKeyDown={e => {
         if (e.key === "Escape" && menu.current?.open) {
+          e.preventDefault();
           close();
-          menu.current.querySelector("summary")?.focus();
+          menu.current.querySelector("summary")?.focus({ preventScroll: true });
         }
       }}>
         <summary className="menu-trigger golden-surface"><Menu size={18} aria-hidden="true" />Menu</summary>
