@@ -1,12 +1,13 @@
 // Adapted from Kokonut UI's Scroll Index by Dorian Baffier (MIT, see public/licenses).
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { stopAnchorScroll } from "@/utils/anchorScroll";
 import "./ScrollIndex.css";
 
 type ScrollIndexProps = {
   sections: readonly { id: string; label: string }[];
   active: string;
-  onJump: (id: string) => void;
+  onJump: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
 type Tick = { position: number; scroll: number };
@@ -99,6 +100,7 @@ export default function ScrollIndex({ sections, active, onJump }: ScrollIndexPro
     if (!start.dragging) {
       if (Math.abs(event.clientY - start.y) < 4) return;
       event.currentTarget.setPointerCapture(event.pointerId);
+      stopAnchorScroll();
       event.currentTarget.dataset.scrubbing = "";
       start.dragging = true;
       suppressClick.current = true;
@@ -109,7 +111,7 @@ export default function ScrollIndex({ sections, active, onJump }: ScrollIndexPro
     const next = right < 0 ? ticks.length - 1 : right;
     const [from, to] = [ticks[next - 1], ticks[next]];
     const fraction = (position - from.position) / (to.position - from.position);
-    window.scrollTo(0, from.scroll + fraction * (to.scroll - from.scroll));
+    window.scrollTo({ top: from.scroll + fraction * (to.scroll - from.scroll), behavior: "instant" });
   }
 
   function endScrub(event: PointerEvent<HTMLElement>) {
@@ -121,7 +123,7 @@ export default function ScrollIndex({ sections, active, onJump }: ScrollIndexPro
       const position = trackPosition(event.clientY);
       const tick = ticks[nearestTick(ticks, position)];
       const height = track.current?.clientHeight ?? 0;
-      if (Math.abs(tick.position - position) * height <= 7) window.scrollTo(0, tick.scroll);
+      if (Math.abs(tick.position - position) * height <= 7) window.scrollTo({ top: tick.scroll, behavior: "instant" });
     }
     if (event.pointerType !== "mouse" || !event.currentTarget.matches(":hover")) setHovered(null);
   }
@@ -160,7 +162,7 @@ export default function ScrollIndex({ sections, active, onJump }: ScrollIndexPro
               className="scroll-index-link"
               to={"/#" + id}
               draggable={false}
-              onClick={() => onJump(id)}
+              onClick={event => onJump(id, event)}
               onFocus={() => setFocused(id)}
               aria-current={active === id ? "location" : undefined}
               aria-label={label}
