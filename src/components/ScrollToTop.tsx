@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { matchPath, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { trackPageView } from "@/utils/analytics";
+import { focusAnchor, stopAnchorScroll } from "@/utils/anchorScroll";
 
 export default function ScrollToTop() {
   const { pathname, search, hash, key, state } = useLocation();
@@ -8,10 +9,12 @@ export default function ScrollToTop() {
   const navigation = useNavigationType();
   const archive = Boolean(matchPath("/projects", pathname));
   const lastPath = useRef(pathname);
+  const legacyRedirect = useRef(false);
   const archivePositions = useRef(new Map<string, { top: number; focusId?: string }>());
 
   useEffect(() => {
     if (pathname === "/" && (hash === "#about" || hash === "#FeaturedInSection")) {
+      legacyRedirect.current = true;
       navigate({ pathname, search, hash: "#home" }, { replace: true, state });
       return;
     }
@@ -19,17 +22,20 @@ export default function ScrollToTop() {
     const target = fragment && document.getElementById(fragment);
     const changedPage = lastPath.current !== pathname;
     lastPath.current = pathname;
+    const intentional = !legacyRedirect.current && !changedPage && navigation !== "POP" && pathname === "/";
+    legacyRedirect.current = false;
     const saved = archive && navigation === "POP" ? archivePositions.current.get(key) : undefined;
     if (target) {
-      target.focus({ preventScroll: true });
-      target.scrollIntoView();
+      focusAnchor(target, intentional);
     } else {
-      window.scrollTo(0, saved?.top ?? 0);
+      stopAnchorScroll();
+      window.scrollTo({ top: saved?.top ?? 0, behavior: "instant" });
       const previousLink = saved?.focusId ? document.getElementById(saved.focusId) : null;
       const heading = changedPage ? document.querySelector<HTMLElement>("[data-route-heading]") : null;
       (previousLink ?? heading)?.focus({ preventScroll: true });
     }
   }, [pathname, search, hash, key, state, navigate, navigation, archive]);
+  useEffect(() => stopAnchorScroll, []);
 
   useEffect(() => {
     if (!archive) return;
@@ -51,7 +57,8 @@ export default function ScrollToTop() {
     let current = true;
     // Route effects update the title in the same commit.
     queueMicrotask(() => {
-      if (current) trackPageView(window.location.pathname + search, document.title);
+      // Routes have no query-driven content. Keep visitor-provided URL values out of analytics.
+      if (current) trackPageView(window.location.pathname, document.title);
     });
     return () => { current = false; };
   }, [pathname, search]);
