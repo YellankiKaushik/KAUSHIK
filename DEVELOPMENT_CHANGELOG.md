@@ -1,5 +1,9 @@
 # Development Changelog
 
+## 2026-12-02 | Portfolio assistant release
+
+- OpenRouter uses the existing server-side key and instance-local request and concurrency limits. Local answers remain available when enhancement is disabled, throttled or unavailable. The limits do not apply across instances.
+
 ## 2026-12-02 | Golden Comet Rain background
 
 - Add one persistent, theme-independent Canvas 2D background with luminous gold heads and long tapered amber trails. Pause and resume it from Appearance. System reduced motion and hidden tabs stop playback.
@@ -9,7 +13,7 @@
 
 - Defer the reel until portrait rendering or manual play. Preserve the reel duration and appearance controls with a smaller encode.
 - Defer secondary routes, the assistant answer engine and the analytics network request. Restore focus, history and route identity after route content mounts.
-- Add cancellable same-page scroll, shared paid-call admission, bounded assistant input and output, Report-Only CSP and immutable action references.
+- Add cancellable same-page scroll, bounded assistant input and output, Report-Only CSP and immutable action references.
 - See [the engineering report](docs/PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md) for local verification and owner release gates.
 
 ## 2026-11-30 | Homepage sequence and section headings
