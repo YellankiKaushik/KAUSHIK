@@ -1,7 +1,8 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, Clock3, Moon, Sun } from "lucide-react";
+import { Check, Clock3, Moon, Pause, Play, Sun } from "lucide-react";
 import { useRef } from "react";
 import { parsePreference, useTheme } from "@/theme";
+import type { CometMotion } from "@/hooks/useCometMotion";
 
 const options = [
   { value: "auto", label: "Auto", icon: Clock3 },
@@ -9,13 +10,17 @@ const options = [
   { value: "dark", label: "Dark", icon: Moon },
 ] as const;
 
-export default function ThemeSelector() {
+export default function ThemeSelector({ cometMotion }: { cometMotion: CometMotion }) {
   const { preference, appearance, choosePreference } = useTheme();
   const trigger = useRef<HTMLButtonElement>(null);
   const interactedOutside = useRef(false);
   const active = options.find(option => option.value === preference)!;
   const resolved = appearance === "light" ? "Light" : "Dark";
   const description = preference === "auto" ? `Auto (${resolved} now)` : active.label;
+  const motionLabel = cometMotion.unavailable ? "Comet animation unavailable" :
+    cometMotion.reduced ? "Comet animation off (reduced motion)" :
+    cometMotion.enabled ? "Pause comet animation" : "Resume comet animation";
+  const MotionIcon = cometMotion.enabled ? Pause : Play;
 
   return (
     <Menu.Root modal={false} onOpenChange={open => { if (open) interactedOutside.current = false; }}>
@@ -39,6 +44,12 @@ export default function ThemeSelector() {
             </Menu.RadioItem>
           ))}
         </Menu.RadioGroup>
+        <Menu.Separator className="theme-menu-divider" />
+        <Menu.Item className="theme-option theme-motion-option" disabled={cometMotion.reduced || cometMotion.unavailable}
+          onSelect={cometMotion.toggle}>
+          <MotionIcon size={16} aria-hidden="true" />
+          <span>{motionLabel}</span>
+        </Menu.Item>
       </Menu.Content>
     </Menu.Root>
   );

@@ -5,6 +5,7 @@ import ScrollIndex from "@/components/ScrollIndex";
 import ThemeSelector from "@/components/ThemeSelector";
 import { trackEvent } from "@/utils/analytics";
 import { focusAnchor } from "@/utils/anchorScroll";
+import type { CometMotion } from "@/hooks/useCometMotion";
 
 const sections = [
   { id: "home", label: "Home", navLabel: "Home" },
@@ -18,7 +19,7 @@ const sections = [
 ];
 const primary = sections.filter(({ id }) => id !== "education");
 
-export default function Navigation() {
+export default function Navigation({ cometMotion }: { cometMotion: CometMotion }) {
   const { pathname, hash } = useLocation();
   const menu = useRef<HTMLDetailsElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -130,7 +131,7 @@ export default function Navigation() {
         <ul className="menu-list">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
       </details>
       <div className="nav-utilities">
-        <ThemeSelector />
+        <ThemeSelector cometMotion={cometMotion} />
         <Link className="pub-link golden-surface" to="/newsletter" onClick={close}
           aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
           <Newspaper size={16} aria-hidden="true" /> Signal Daily

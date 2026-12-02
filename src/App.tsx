@@ -8,6 +8,8 @@ import NotFound from "./pages/NotFound";
 import Navigation from "@/components/Navigation";
 import GetInTouchSection from "@/components/GetInTouchSection";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
+import GoldenCometBackground from "@/components/GoldenCometBackground";
+import { useCometMotion } from "@/hooks/useCometMotion";
 import ScrollToTop from "./components/ScrollToTop";
 import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
 import { setPageSeo } from "@/utils/seo";
@@ -79,18 +81,20 @@ export function PortfolioPages() {
   </>;
 }
 
-const App = () => (
-  <>
+const App = () => {
+  const cometMotion = useCometMotion();
+  return <>
+      <GoldenCometBackground enabled={cometMotion.enabled} setUnavailable={cometMotion.setUnavailable} />
       <Toaster />
       <Sonner />
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <RoutePrefetch />
-        <Navigation />
+        <Navigation cometMotion={cometMotion} />
         <PortfolioPages />
         <PortfolioChatbot />
       </BrowserRouter>
-  </>
-);
+  </>;
+};
 
 export default App;
