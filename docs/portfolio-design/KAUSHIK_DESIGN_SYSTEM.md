@@ -1,24 +1,40 @@
 # KAUSHIK design system
 
-The light-first tokens are defined in `src/index.css` and mirrored by role in `tailwind.config.ts`.
+The theme tokens are defined in `src/index.css` and mapped by role in `tailwind.config.ts`. The document root supplies the palette to the application and to portaled UI.
 
-| CSS token | Value | Role |
-| --- | --- | --- |
-| `--paper` | #FFFFFF | Primary canvas, case studies |
-| `--surface` | #F7F7F4 | Work and secondary surfaces |
-| `--soft` | #F3F2EE | Media and contact |
-| `--ink` | #202124 | Headings and text on filled amber |
-| `--muted` | #5F6368 | Body and metadata |
-| `--line` | #E5E5E5 | Hairlines |
-| `--amber` | #FFB000 | Filled calls to action, underlines, and selected controls |
-| `--hover` | #FFC13A | Filled control hover |
-| `--highlight` | #FFDA75 | Portrait rim and selection |
-| `--warm` | #FFF8E7 | Small warm surfaces, skill pills, and control hover |
-| `--deep-gold` | #A16400 | Indicator edges and hero statement text |
-| `--gold` | #8A5A00 | Small link text and eyebrows |
-| `--focus` | #704900 | Keyboard focus outline |
+| CSS token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--paper` | #FFFFFF | #000000 | Primary canvas and case studies |
+| `--surface` | #F7F7F4 | #101010 | Secondary surfaces |
+| `--soft` | #F3F2EE | #171717 | Media and raised surfaces |
+| `--ink` | #202124 | #FFFFFF | Headings and primary foreground |
+| `--muted` | #5F6368 | #B8B8B8 | Supporting copy and metadata |
+| `--line` | #E5E5E5 | #303030 | Decorative borders and dividers |
+| `--amber` | #FFB000 | #FFB000 | Primary actions, underlines and selected controls |
+| `--hover` | #FFC13A | #FFC13A | Filled control hover |
+| `--highlight` | #FFDA75 | #FFDA75 | Portrait rim and selection |
+| `--on-accent` | #202124 | #202124 | Text and icons on amber or highlight fills |
+| `--warm` | #FFF8E7 | #221A0D | Tinted panels, skill pills and control hover |
+| `--deep-gold` | #A16400 | #FFC13A | Indicator edges and hero statement text |
+| `--gold` | #8A5A00 | #FFCA58 | Small links and eyebrows |
+| `--focus` | #704900 | #FFDA75 | Keyboard focus outline |
+| `--inverted` / `--on-inverted` | #202124 / #FFFFFF | #FFFFFF / #202124 | Monogram surface and lettering |
+| `--card` / `--elevated` | #FFFFFF / #FFFFFF | #101010 / #171717 | Card and overlay surfaces |
+| `--control` / `--control-line` | #FFFFFF / #9D968B | #101010 / #686868 | Form surfaces and control outlines |
 
-Major homepage sections share the white canvas and use the existing band spacing between sections. Heading underlines and internal borders mark headings, cards, and controls. Keyboard focus on a section anchor is shown around its heading.
+Major homepage sections share the primary canvas and use the existing band spacing between sections. Heading underlines and internal borders mark headings, cards, and controls. Keyboard focus on a section anchor is shown around its heading.
+
+## Appearance preference
+
+Auto is the default. It uses the visitor's local wall clock and switches to Light at 06:00 and Dark at 18:00. The browser schedules the next boundary and reconciles at least once per minute while active. Focus, page restore, and visibility events reconcile suspended tabs. Light and Dark override the schedule until Auto is selected again.
+
+The header's 44px Appearance button sits before Signal Daily. Its clock, sun, or moon reflects the current preference. Auto announces the current appearance. The radio menu exposes one checked option, supports arrow keys, Enter, Space, and Escape, and returns focus to the trigger when a choice is made or the menu is dismissed with Escape.
+
+`ThemeProvider` keeps preference and appearance above the router. It stores only the preference under `kaushik:appearance`, synchronizes storage changes across tabs, and keeps the current tab usable when storage is unavailable. The early scripts in `index.html` and the GitHub Pages fallback `public/404.html` set `data-theme`, native `color-scheme`, the canvas, and `theme-color` before React mounts or Pages redirects. `tests/portfolio-theme.test.mjs` compares both startup scripts and the runtime against the same boundary cases.
+
+Use semantic foreground, fill, and border tokens for new components. Use `--on-accent` or Tailwind's `text-primary-foreground` with a filled golden control and check its focus contrast against the adjacent surface. Use `--elevated` for floating UI, and keep authentic media colors and localized logo backing. Reuse `useTheme()` when a component needs the resolved scheme as data, as Sonner does.
+
+Run `node --test tests/portfolio-theme.test.mjs` for the clock, startup, and lifecycle assertions. Run `node tests/browser/run.mjs` with both production builds served locally and the Playwright and axe toolchain configured as in the repository's verification workflow.
 
 Skills uses stacked category cards with Playfair Display Bold headings, compact Lucide icons, and wrapping Geist pills for all nine categories. The credentials carousel advances every two seconds while visible and idle, with staggered page entrances and a stable grid for the centered final card. The Play/Pause button is first in the carousel's keyboard order. The four page selectors and horizontal gestures offer manual navigation. Reduced motion starts with autoplay off, and automatic page changes are silent to screen readers.
 
