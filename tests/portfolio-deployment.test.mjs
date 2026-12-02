@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -10,9 +11,10 @@ test("Vercel applies security headers, retires the resume and preserves API and 
   for (const key of ["rewrites", "redirects", "headers", "cleanUrls", "trailingSlash"]) {
     assert.equal(config[key], undefined, key);
   }
-  const [headers, retired, filesystem, fallback] = config.routes;
+  const [headers, retired, immutable, filesystem, fallback] = config.routes;
   assert.equal(headers.continue, true);
-  assert.deepEqual(headers.headers, {
+  const { "Content-Security-Policy-Report-Only": policy, ...existingHeaders } = headers.headers;
+  assert.deepEqual(existingHeaders, {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
@@ -20,13 +22,26 @@ test("Vercel applies security headers, retires the resume and preserves API and 
   });
   assert.equal(retired.status, 410);
   assert.match("/resume/Kaushik-Resume.pdf", new RegExp(retired.src));
+  assert.equal(immutable.headers["Cache-Control"], "public, max-age=31536000, immutable");
+  assert.match("/assets/index-abcdefgh.js", new RegExp(immutable.src));
+  assert.doesNotMatch("/media/personal-reel.mp4", new RegExp(immutable.src));
+  assert.doesNotMatch("/index.html", new RegExp(immutable.src));
+  assert.match(policy, /base-uri 'none'; frame-ancestors 'none'/);
+  assert.doesNotMatch(policy.split(";").find(directive => directive.trim().startsWith("script-src")), /unsafe-inline|unsafe-eval/);
+  for (const file of ["index.html", "public/404.html"]) {
+    const html = (await read(file)).replace(/\r\n?/g, "\n");
+    for (const [, script] of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
+      const hash = createHash("sha256").update(script).digest("base64");
+      assert.ok(policy.includes(`'sha256-${hash}'`), file);
+    }
+  }
   assert.equal(filesystem.handle, "filesystem");
   assert.equal(fallback.dest, "/index.html");
   assert.deepEqual(fallback.methods, ["GET", "HEAD"]);
   for (const path of ["/", "/projects", "/project/hazlo", "/newsletter", "/newsletter/missing-edition"]) {
     assert.match(path, new RegExp(fallback.src));
   }
-  for (const path of ["/api", "/api/portfolio-chat", "/api/missing"]) {
+  for (const path of ["/api", "/api/portfolio-chat", "/api/missing", "/assets/index-stale.js"]) {
     assert.doesNotMatch(path, new RegExp(fallback.src));
   }
 });
@@ -36,6 +51,10 @@ test("GitHub Pages stays manual-only and uses a supported Node runtime", async (
   assert.match(workflow, /^on:\r?\n\s+workflow_dispatch:\s*\r?\npermissions:/m);
   assert.match(workflow, /node-version: '24'/);
   assert.match(workflow, /npm ci --no-audit --no-fund/);
+  for (const filename of [".github/workflows/deploy.yml", ".github/workflows/newsletter-check.yml"]) {
+    const source = await read(filename);
+    for (const action of source.matchAll(/uses: [^@\s]+@([^\s]+)/g)) assert.match(action[1], /^[a-f0-9]{40}$/);
+  }
 });
 
 test("manifest navigation and images stay under each deployment base path", async () => {
