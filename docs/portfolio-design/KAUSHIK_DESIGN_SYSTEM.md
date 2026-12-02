@@ -26,6 +26,8 @@ Major homepage sections share the primary canvas and use the existing band spaci
 
 ## Appearance preference
 
+Intentional same-page anchor clicks scroll smoothly with motion enabled. Direct links, browser history and pointer scrubbing reposition immediately. The site cancels an in-progress anchor scroll on visitor input. Lazy routes restore focus and publish metadata after their content mounts.
+
 Auto is the default. It uses the visitor's local wall clock and switches to Light at 06:00 and Dark at 18:00. The browser schedules the next boundary and reconciles at least once per minute while active. Focus, page restore, and visibility events reconcile suspended tabs. Light and Dark override the schedule until Auto is selected again.
 
 The header's 44px Appearance button sits before Signal Daily. Its clock, sun, or moon reflects the current preference. Auto announces the current appearance. The radio menu exposes one checked option, supports arrow keys, Enter, Space, and Escape, and returns focus to the trigger when a choice is made or the menu is dismissed with Escape.
