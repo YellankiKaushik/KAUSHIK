@@ -310,7 +310,7 @@ const PortfolioChatbot = () => {
               <textarea ref={inputRef} aria-label="Ask Kaushik portfolio assistant a question" value={inputValue}
                 onChange={event => setInputValue(event.target.value)} onKeyDown={handleInputKeyDown} rows={1}
                 placeholder="Ask about projects, skills, proof..." disabled={isLoading}
-                className="chat-input min-w-0 min-h-11 flex-1 resize-none rounded-xl border border-muted-foreground/55 bg-white px-3 py-2 text-sm text-body-foreground placeholder:text-muted-foreground"
+                className="chat-input min-w-0 min-h-11 flex-1 resize-none rounded-xl border border-muted-foreground/55 px-3 py-2 text-sm text-body-foreground placeholder:text-muted-foreground"
               />
               <button type="submit" aria-label="Send message to Kaushik portfolio assistant"
                 className="action chat-send"
