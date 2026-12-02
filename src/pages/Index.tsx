@@ -37,7 +37,7 @@ const Index = () => {
   }, []);
 
   return <>
-    <section id="home" tabIndex={-1} aria-label="Introduction"><HeroSection /></section>
+    <section id="home" data-route-heading tabIndex={-1} aria-label="Introduction"><HeroSection /></section>
     <section id="experience" tabIndex={-1} aria-label="Experience"><ExperienceSection /></section>
     <section id="skills" tabIndex={-1} aria-labelledby="skills-title"><SkillsSection /></section>
     <section id="projects" tabIndex={-1} aria-label="Selected work"><ProjectsSection /></section>
