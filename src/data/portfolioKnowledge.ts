@@ -1,6 +1,7 @@
 import { experiences } from "./experiences.js";
 import { getAvailableProjectDemo, projects } from "./projects.js";
 import { challenges, sortedChallenges, verifiedChallenges } from "./challenges.js";
+import { assistantStarters } from "./assistantStarters.js";
 
 const contactLinks = {
   email: "mailto:kaushikyellanki@gmail.com",
@@ -11,12 +12,7 @@ const contactLinks = {
 } as const;
 
 export const suggestedChatbotQuestions = [
-  "Recruiter summary of Kaushik",
-  "Show his strongest projects",
-  "Explain his AI work",
-  "Explain his challenge participation",
-  "Can he build under deadlines?",
-  "Show proof links",
+  ...assistantStarters,
   "Where can I contact him?",
   "Where can I read his writing?",
   "Which project should I review first?",
