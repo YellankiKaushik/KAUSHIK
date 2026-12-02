@@ -132,8 +132,8 @@ export default function SkillsSection() {
             <m.article
               className="skills-category golden-surface"
               key={category}
-              initial={reducedMotion ? false : { opacity: 0.72, y: 10 }}
-              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              initial={reducedMotion ? false : { y: 10 }}
+              whileInView={reducedMotion ? undefined : { y: 0 }}
               viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.36, ease: "easeOut" }}
             >
