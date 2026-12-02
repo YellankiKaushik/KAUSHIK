@@ -59,7 +59,7 @@
   padding: .85rem clamp(.7rem, 2vw, 1.35rem);
   border: 1px solid var(--gold-border);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--warm) 40%, var(--paper));
+  background: color-mix(in srgb, var(--warm) 40%, var(--card));
   text-align: center;
 }
 
@@ -130,7 +130,7 @@
   width: .45rem;
   height: .4rem;
   border-radius: 999px;
-  background: #85837c;
+  background: var(--page-marker);
   transition: width .22s ease, background-color .22s ease;
 }
 
