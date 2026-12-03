@@ -86,10 +86,15 @@ export async function checkCometBehavior(browser, root, pages) {
     assert.equal(await page.evaluate(() => window.qaComets.contexts), 1);
 
     await trigger(page).press("Enter");
+    const appearanceMenu = page.getByRole("menu", { name: "Appearance" });
+    await appearanceMenu.waitFor();
+    await appearanceMenu.getByRole("menuitemradio").and(page.locator(":focus")).waitFor();
     await page.keyboard.press("End");
     const pause = motion(page, "Pause comet animation");
+    await pause.and(page.locator(":focus")).waitFor();
     assert.equal(await pause.evaluate(el => el === document.activeElement), true);
     await page.keyboard.press("Enter");
+    await trigger(page).and(page.locator(":focus")).waitFor();
     assert.equal(await trigger(page).evaluate(el => el === document.activeElement), true);
     await expectStopped(page);
     assert.equal(await canvas.evaluate(el => getComputedStyle(el).visibility), "hidden");
