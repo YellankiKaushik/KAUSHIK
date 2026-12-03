@@ -204,7 +204,7 @@
 .skip-link { position: fixed; top: .5rem; left: 1rem; transform: translateY(-180%); z-index: 100; background: var(--paper); padding: .65rem 1rem; }
 .skip-link:focus { transform: none; }
 .site-header { position: sticky; top: 0; z-index: 40; background: var(--paper); border-bottom: 1px solid var(--line); }
-.site-header:has(.theme-trigger[data-state="open"]) { z-index: 65; }
+.site-header:has(.theme-trigger[data-state="open"], .nav-menu[open]) { z-index: 65; }
 .site-nav {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
