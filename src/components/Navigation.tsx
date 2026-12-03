@@ -50,14 +50,17 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
 
   useEffect(() => close(), [pathname, hash]);
   useEffect(() => {
-    const dismiss = (event: PointerEvent) => {
+    // A tap can blur the summary before the link receives its click.
+    const dismiss = (event: Event) => {
       if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) close();
     };
     document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
     const desktop = window.matchMedia("(min-width: 68.01rem)");
     desktop.addEventListener("change", close);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
       desktop.removeEventListener("change", close);
     };
   }, []);
@@ -118,9 +121,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
         <span className="monogram" aria-hidden="true">KY</span><span className="brand-name">Kaushik Yellanki</span>
       </Link>
       <ul className="nav-links golden-surface" ref={capsule}>{primary.map(item => <li key={item.id}>{sectionLink(item, activePrimary)}</li>)}</ul>
-      <details className="nav-menu" ref={menu} onBlur={e => {
-        if (!e.currentTarget.contains(e.relatedTarget)) close();
-      }} onKeyDown={e => {
+      <details className="nav-menu" ref={menu} onKeyDown={e => {
         if (e.key === "Escape" && menu.current?.open) {
           e.preventDefault();
           close();
