@@ -2,7 +2,24 @@
 
 Implemented against `8591679339203fdd22aab44f0206ea6a8a499b1a` on `feat/portfolio-engineering-upgrade`. The starting working tree and index were clean. All 33 prior engineering commits remain in the branch history. Local `main` and `origin/main` were at `54453689d5543b100c25af41d477b10ee20204a6`. No push, merge, deployment or production configuration change occurred.
 
-**Status: implemented, locally verified and committed.** The comet feature's 12 commits end at `e735964354c03352187205b27cd0b395074c1ccc` on `feat/portfolio-engineering-upgrade`. They follow the 33 engineering commits and cover 16 reviewed paths. This report now lives with the portfolio design documentation.
+**Status: published.** The original comet implementation's 12 commits end at `e735964354c03352187205b27cd0b395074c1ccc`. They follow the 33 engineering commits and cover 16 reviewed paths. The production review below records the live asset checks and browser replay separately.
+
+## Production visibility follow-up, 3 December 2026 IST
+
+The live domain served the tuned CSS and comet engine, byte-identical to a fresh Vercel-target build of `651cd543bc9263b71412e6526473e3ef8d99a0da`. A fresh Chrome context with caching disabled could not connect directly to the domain (`ERR_NETWORK_ACCESS_DENIED`). The screenshots below were rendered in fresh Chrome contexts from the downloaded public production build served over loopback. They do not establish what a visitor's browser received or how it was configured.
+
+| Viewport | Light | Dark |
+| --- | ---: | ---: |
+| 1440 × 900 | 3,002 pixels | 3,221 pixels |
+| 390 × 844 | 996 pixels | 1,057 pixels |
+
+Counts compare the same paused scene with the canvas visible and hidden, using a difference of at least 45 in any RGB channel. The viewport-sized canvas was visible and fixed at layer 0 beneath the page content at 1 and sticky header at 40, with pointer interaction disabled. The deferred engine loaded successfully. The same canvas and pixel buffer persisted across a real Light-to-Dark change with the frame held for comparison. After resuming, pixels changed while scrolling and after opening Signal Daily. At mobile width, the Appearance actions set and clear the persisted pause preference, and reduced motion hid the canvas.
+
+The rendered replays show warm, tapered trails with readable foregrounds in both themes. Some frames show fewer comets in open space because the density is responsive and cards, media and reading surfaces cover the canvas. The replay reproduced no missing effect with motion enabled. No tuning or application code changes were made. The owner's device settings and direct production browser experience remain unverified.
+
+If **Appearance** shows **Resume comet animation**, choose it. If it shows **Comet animation off (reduced motion)**, the browser is reporting a system preference. That setting takes priority by design.
+
+[Desktop Light](../../comet-qa.local/production-651cd54/1440-light.png) · [Desktop Dark](../../comet-qa.local/production-651cd54/1440-dark.png) · [Mobile Light](../../comet-qa.local/production-651cd54/390-light.png) · [Mobile Dark](../../comet-qa.local/production-651cd54/390-dark.png) · [Replay data](../../comet-qa.local/production-651cd54/results.json)
 
 ## Appearance and accessibility
 
