@@ -1,0 +1,22 @@
+.minime-sprite {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Content is at 1. The sticky header and assistant are at 40 and 60. */
+  z-index: 2;
+  contain: strict;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.minime-sprite > img {
+  width: 1000%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minime-sprite { display: none; }
+}
