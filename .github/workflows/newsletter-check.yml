@@ -46,6 +46,8 @@ jobs:
       - name: Verify browser layouts and interactions
         env:
           PORTFOLIO_QA_TOOLCHAIN: ${{ runner.temp }}/portfolio-qa
+          MINIME_NON_LOOPBACK_PREVIEW: http://portfolio.test:4174/
+          __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: portfolio.test
         run: |
           npm install --prefix "$PORTFOLIO_QA_TOOLCHAIN" --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.56.1 @axe-core/playwright@4.10.2
           node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort &
@@ -61,3 +63,4 @@ jobs:
             curl --fail --silent --show-error "$endpoint" --output /dev/null
           done
           node tests/browser/run.mjs
+          node tests/browser/minime.mjs
