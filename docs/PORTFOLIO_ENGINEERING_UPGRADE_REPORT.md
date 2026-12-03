@@ -2,7 +2,7 @@
 
 Implemented and rechecked on 2 December 2026 in the permanent Windows checkout. The clean starting commit was `54453689d5543b100c25af41d477b10ee20204a6`, shared by local `main`, `origin/main` and GitHub `main` at intake. No push, merge, deployment or hosting changes occurred.
 
-**Implementation status** - Local application work and integration verification are complete. The owner approved publication and accepted the instance-local assistant limits. Hosted results are pending.
+**Implementation status** — Published. The owner approved the instance-local assistant limits. The production assistant smoke check passed. The latest hosted browser job remains red.
 
 <!-- LOCAL-FINALIZATION-START -->
 **Local Git status** - The four skills are registered. All 32 preceding upgrade commits were verified on feat/portfolio-engineering-upgrade through 32fbd666b84d2f9ba5ad8ffb48ddaf96aa8c7352. This report is included in the final local commit, bringing the total to 33. Commit subjects are listed in order below.
@@ -83,6 +83,15 @@ The finalization pass matched all 37 review paths to Git status, checked the fou
 
 ## Release decision and rollback
 
+### Production follow-up, 3 December 2026 IST
+
+- Local `main`, `origin/main` and GitHub `main` agreed at `651cd543bc9263b71412e6526473e3ef8d99a0da`. GitHub recorded a successful Vercel Production deployment for that SHA. The public domain returned HTTP 200. The immutable deployment URL redirected to deployment protection, so the authenticated alias record could not be independently inspected. [GitHub commit](https://github.com/YellankiKaushik/KAUSHIK/commit/651cd543bc9263b71412e6526473e3ef8d99a0da) · [Deployment](https://kaushik-oozq7j8qz-kaushik-yellanki-project.vercel.app/)
+- The live domain served the current CSS, comet engine and 1,002,536-byte optimized reel, each byte-identical to the fresh local Vercel build. The reel served `206 Partial Content` with `Content-Range: bytes 0-1023/1002536`. The hashed engine reported one-year immutable caching. The homepage and direct Signal Daily route returned the Report-Only CSP and HSTS. The retired `/resume/Kaushik-Resume.pdf` returned HTTP 410.
+- The live entry `index-Cb0hQbrn.js` and local entry `index-DJDwM32u.js` both measured 492,864 bytes. They differ in build output, including lazy chunk references and the compiled analytics configuration. The production entry referenced the byte-matched comet engine. The local replay used the live entry and its referenced files.
+- One eligible request to the live assistant returned HTTP 200, `source: openrouter` and `category: projects`, with a nonempty answer. No credential values were displayed.
+- The [workflow run](https://github.com/YellankiKaushik/KAUSHIK/actions/runs/46940238063) on the exact SHA failed at **Verify browser layouts and interactions**. GitHub returned HTTP 403 for the full run and job logs. The public annotation disclosed only exit code 1, so the underlying failure remains unidentified.
+- A fresh Chrome profile with caching disabled was denied a direct connection to the domain. An isolated browser replay downloaded the public production files and exercised scrolling, Appearance and Signal Daily. [Replay coverage](portfolio-design/GOLDEN_COMET_BACKGROUND_REPORT.md#production-visibility-follow-up-3-december-2026-ist)
+
 The owner approved production release using the existing server-only `OPENROUTER_API_KEY` with instance-local limits. Each warm function instance limits incoming traffic to 30 requests per pseudonymous client per minute, and allows up to 20 provider calls per minute and two in flight. These counters reset on cold start and do not enforce a distributed global limit. The owner accepts that limitation for this release. The candidate CSP remains Report-Only with no remote collector. [Owner checklist and rollback](PORTFOLIO_THREAT_MODEL.md#owner-release-and-rollback-checklist)
 
 ### Assistant configuration
@@ -100,8 +109,7 @@ The final assistant correction passed all eight focused tests against source and
 
 | Remaining item | Why it remains open |
 | --- | --- |
-| Hosted assistant smoke check | Verify the OpenRouter and local answer sources on the deployed candidate. |
-| Hosted rollout checks | Check the production deployment and verify the approved release on its live domain. |
+| Hosted rollout checks | Diagnose the failing hosted browser step from its job log. Direct production browser rendering and live analytics remained unverified. |
 | Verification beyond the local Chrome run | Lighthouse launch was blocked. Field metrics, other browser engines, real background-tab visibility and physical mobile keyboard behavior remain unverified. |
 
 ## Reviewed change inventory and local commit plan
