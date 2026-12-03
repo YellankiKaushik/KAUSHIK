@@ -1,5 +1,20 @@
 # Projects
 
+## Contents
+
+- [Standards and prioritization](#project-standards)
+- [Project inventory](#project-inventory)
+- [Engineering case studies](#engineering-case-studies)
+- [Outstanding gaps](#common-missing-information-across-projects)
+
+<a name="project-standards"></a>
+
+## Project documentation standards
+
+Use the [27-part case-study template](README.md#project-case-study). Preserve existing project slugs and historical observations. Confirm repository relationships, category, project maturity, deployment environment and observable operational status against evidence in each record.
+
+Prioritization follows separately approved discovery and review. Capture personal ownership and limitations separately from team outcomes, and keep media references in [Media Assets](MEDIA_ASSETS.md). Record current placement and approved placement against [Selected Work, Explore All Work and Engineering Case Study](README.md#fixed-project-presentation-architecture).
+
 ## Evidence Status
 
 EXTRACTED from repository project data and related renderers. Missing and inferred information is marked.
@@ -52,40 +67,44 @@ Hidden/preserved:
 - Technical tradeoffs.
 - Verification of metrics such as percentage improvements.
 
-## Project: AGROGUIA.AI
+<a name="engineering-case-studies"></a>
 
-## Evidence Status
+## Individual engineering case studies
+
+### Project: AGROGUIA.AI
+
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/agroguia-ai.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working full-stack AI advisory MVP according to project `results`.
 
-## Summary
+#### Summary
 
 A full-stack AI farm advisory dashboard that turns farmer profiles and local weather context into structured agricultural decision modules.
 
-## Problem
+#### Problem
 
 Farmers often make connected decisions across crop, weather, finance, insurance, schemes, and risk using fragmented information.
 
-## Motivation
+#### Motivation
 
 INFERRED: The project explores bringing agricultural decision inputs into one structured advisory workflow.
 
-## My Role
+#### My Role
 
 MISSING. The repository implies builder ownership but does not explicitly state role.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED from project fields:
 
@@ -96,7 +115,7 @@ INFERRED from project fields:
 - AI advisory generation.
 - Dashboard module rendering.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -108,7 +127,7 @@ EXTRACTED:
 - Structured response handling.
 - Modular dashboard rendering.
 
-## Technology Stack
+#### Technology Stack
 
 - Next.js
 - React
@@ -121,7 +140,7 @@ EXTRACTED:
 - JWT
 - bcrypt
 
-## Key Features
+#### Key Features
 
 - Farmer, crop, soil, finance, insurance, language, and PIN-code context capture.
 - Local weather context enrichment.
@@ -129,17 +148,17 @@ EXTRACTED:
 - Weather, pest, crop strategy, schemes, insurance, loans, fraud awareness, and waste value dashboard modules.
 - Dashboard-safe LLM response handling.
 
-## Integrations
+#### Integrations
 
 - OpenRouter.
 - OpenWeather.
 - MongoDB/Mongoose.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
@@ -147,45 +166,45 @@ INFERRED:
 - Enrich AI advice with weather context.
 - Use authenticated profile-based advisory instead of stateless prompts.
 
-## Results
+#### Results
 
 Built a working full-stack AI advisory MVP with authentication, MongoDB-backed data flows, weather-enriched AI advisory generation, structured response handling, and modular dashboard rendering.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 Live link is empty.
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Agroguia-AI`
 - Live: MISSING
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image: `public/projects/agroguia-ai.png`
 - NEEDS VERIFICATION: `public/projects/` was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered first.
 - Featured.
 - Detail route: `/project/agroguia-ai`
 
-## Missing Information
+#### Missing Information
 
 - Live demo link, if available.
 - Personal contribution.
@@ -197,45 +216,45 @@ MISSING.
 - Screenshots.
 - Lessons learned.
 
-## Verification Notes
+#### Verification Notes
 
 - Verify any agricultural/farmer claims before stronger impact wording.
 - Do not claim real users, production adoption, or official agricultural validation unless evidence is added.
 
-## Project: Integrated Review of YouTube Videos
+### Project: Integrated Review of YouTube Videos
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/youtube-review.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working full-stack review dashboard according to project `results`.
 
-## Summary
+#### Summary
 
 A full-stack AI dashboard that analyzes YouTube comments and transcripts to generate sentiment breakdowns and viewer feedback summaries.
 
-## Problem
+#### Problem
 
 Video feedback is spread across comments, transcripts, and audience signals, making it difficult to review themes and sentiment manually.
 
-## Motivation
+#### Motivation
 
 INFERRED: Help creators or reviewers inspect viewer feedback in one interface.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -246,7 +265,7 @@ INFERRED:
 - Sentiment visualization.
 - Dashboard UI.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -256,7 +275,7 @@ EXTRACTED:
 - OpenAI-powered summaries.
 - Recharts sentiment visualization.
 
-## Technology Stack
+#### Technology Stack
 
 - Next.js
 - React
@@ -269,7 +288,7 @@ EXTRACTED:
 - Recharts
 - Tailwind CSS
 
-## Key Features
+#### Key Features
 
 - Comment analysis.
 - Transcript review.
@@ -277,62 +296,62 @@ EXTRACTED:
 - Sentiment visualization.
 - Dashboard-ready viewer feedback insights.
 
-## Integrations
+#### Integrations
 
 - YouTube Data API.
 - YouTube Transcript API.
 - OpenAI API.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Combine comments and transcript analysis instead of only one feedback source.
 - Use visual sentiment breakdowns for quick review.
 
-## Results
+#### Results
 
 Built a working full-stack review dashboard with YouTube API integration, transcript analysis, AI summaries, and sentiment visualization.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 Live link is empty.
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Integrated-Review-YT-Videos`
 - Live: MISSING
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image/screenshot: `public/projects/youtube-review.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered second.
 - Featured.
 - Detail route: `/project/youtube-review`
 
-## Missing Information
+#### Missing Information
 
 - Live demo link, if available.
 - Exact architecture.
@@ -343,44 +362,44 @@ MISSING.
 - Metrics or examples.
 - Timeline.
 
-## Verification Notes
+#### Verification Notes
 
 - Avoid claiming creator adoption or review time reduction unless verified.
 
-## Project: Hazlo
+### Project: Hazlo
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/hazlo.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working voice-first productivity prototype according to project `results`.
 
-## Summary
+#### Summary
 
 A voice-first productivity app that captures spoken thoughts, extracts likely tasks locally, and syncs structured notes to Notion.
 
-## Problem
+#### Problem
 
 People often lose tasks and ideas because thoughts are messy, fast, and not immediately organized.
 
-## Motivation
+#### Motivation
 
 EXTRACTED: Explore a workflow where voice becomes structured task capture.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -392,7 +411,7 @@ INFERRED:
 - Serverless API with API-secret validation.
 - Unit-tested logic.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -403,7 +422,7 @@ EXTRACTED:
 - Vercel serverless API for Notion sync.
 - Retry flow and unit-tested task/sync behavior.
 
-## Technology Stack
+#### Technology Stack
 
 - React
 - TypeScript
@@ -415,7 +434,7 @@ EXTRACTED:
 - Vercel Serverless Functions
 - Vitest
 
-## Key Features
+#### Key Features
 
 - Voice capture.
 - Transcript preview.
@@ -424,17 +443,17 @@ EXTRACTED:
 - Task lifecycle controls.
 - Retryable Notion sync.
 
-## Integrations
+#### Integrations
 
 - Web Speech API.
 - Notion API.
 - Vercel Serverless Functions.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
@@ -442,47 +461,47 @@ INFERRED:
 - Use Notion as an external structured destination.
 - Use retryable sync states.
 
-## Results
+#### Results
 
 Built a working voice-first productivity prototype with local task extraction, persistent browser state, Notion sync flow, retry states, and unit-tested task/sync behavior.
 
-## Metrics
+#### Metrics
 
 MISSING in current project entry.
 
 NEEDS VERIFICATION: older audit content mentioned planning-effort reduction for VaaniPlan, not Hazlo. Do not transfer that metric to Hazlo unless verified.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 - Live: `https://hazlo-opensource.vercel.app`
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Hazlo-OpenSource`
 - Live: `https://hazlo-opensource.vercel.app`
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image: `public/projects/hazlo.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered third.
 - Featured.
 - Detail route: `/project/hazlo`
 
-## Missing Information
+#### Missing Information
 
 - Personal contribution.
 - Exact sync architecture and auth/security details.
@@ -493,17 +512,17 @@ MISSING.
 - Timeline.
 - Lessons learned.
 
-## Verification Notes
+#### Verification Notes
 
 - Verify Notion sync behavior and current live demo health before promoting.
 
-## Project: AI Crowd Intelligence Assistant
+### Project: AI Crowd Intelligence Assistant
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/data/challenges.ts`
@@ -511,29 +530,29 @@ EXTRACTED.
 - `src/pages/ChallengeDetail.tsx`
 - `public/projects/ai-crowd-intelligence.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working full-stack hackathon prototype with GitHub and live demo links.
 
-## Summary
+#### Summary
 
 A simulated crowd navigation assistant that recommends routes using crowd-aware scoring and Gemini-generated explanations.
 
-## Problem
+#### Problem
 
 In crowded public venues, visitors may struggle to decide which route to take, where to go next, and how to avoid congestion.
 
-## Motivation
+#### Motivation
 
 INFERRED: Support route choice in crowded temple or event environments.
 
-## My Role
+#### My Role
 
 EXTRACTED from challenge data:
 
 Owned the builder workflow from problem framing to route logic, UI behavior, AI explanation layer, deployment, and documentation.
 
-## Responsibilities
+#### Responsibilities
 
 - Route scoring logic.
 - Simulated crowd scenarios.
@@ -543,7 +562,7 @@ Owned the builder workflow from problem framing to route logic, UI behavior, AI 
 - Gemini-generated explanation layer.
 - Deployment/documentation.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -555,7 +574,7 @@ EXTRACTED:
 - Node.js/Express backend.
 - Google Cloud Run deployment.
 
-## Technology Stack
+#### Technology Stack
 
 - HTML
 - CSS
@@ -565,7 +584,7 @@ EXTRACTED:
 - Gemini API
 - Google Cloud Run
 
-## Key Features
+#### Key Features
 
 - Intent selection.
 - Crowd scenario simulation.
@@ -576,57 +595,57 @@ EXTRACTED:
 - Emergency route simulation.
 - AI-generated route explanation.
 
-## Integrations
+#### Integrations
 
 - Gemini API.
 - Google Cloud Run.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Combine deterministic scoring with LLM explanations.
 - Use simulated crowd states for a hackathon prototype.
 
-## Results
+#### Results
 
 Built and deployed a working hackathon prototype with simulated crowd-aware route recommendations, Gemini explanations, multilingual support, dashboard metrics, and a documented Cloud Run demo.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 Time-bound hackathon build.
 
-## Deployment
+#### Deployment
 
 - Live: `https://ai-crowd-intelligence-148352897207.asia-south1.run.app`
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/AI-Crowd-Intelligence-Assistant.git`
 - Live: `https://ai-crowd-intelligence-148352897207.asia-south1.run.app`
 - Related challenge route: `/challenges/ai-crowd-intelligence-assistant`
 
-## Assets
+#### Assets
 
 - Referenced image: `public/projects/ai-crowd-intelligence.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 EXTRACTED from challenge data:
 
 - Practiced turning a time-bound problem statement into a usable prototype.
 - Improved clarity around combining deterministic scoring with AI-generated explanations.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered fourth.
@@ -634,7 +653,7 @@ EXTRACTED from challenge data:
 - Also appears as verified challenge participation.
 - Detail route: `/project/ai-crowd-intelligence`
 
-## Missing Information
+#### Missing Information
 
 - Organizer/date.
 - Exact hackathon name if applicable.
@@ -644,44 +663,44 @@ EXTRACTED from challenge data:
 - Demo screenshots.
 - Results/metrics.
 
-## Verification Notes
+#### Verification Notes
 
 - Do not claim real-time crowd data unless verified. Current repository describes simulated scenarios.
 
-## Project: Sistemaa Electoral
+### Project: Sistemaa Electoral
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/sistemaa-electoral.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working multilingual AI assistant prototype according to project `results`.
 
-## Summary
+#### Summary
 
 A multilingual AI election education assistant that combines a rule-based learning flow with Gemini fallback for open-ended questions.
 
-## Problem
+#### Problem
 
 First-time voters can face confusion around electoral procedures, voting steps, and language accessibility.
 
-## Motivation
+#### Motivation
 
 INFERRED: Make election-process education easier and safer for first-time voters.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -694,7 +713,7 @@ INFERRED:
 - Rate limiting.
 - Docker/Cloud Run deployment.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -705,7 +724,7 @@ EXTRACTED:
 - Docker and Google Cloud Run deployment.
 - Rate limiting and toxicity filtering.
 
-## Technology Stack
+#### Technology Stack
 
 - Node.js
 - Express
@@ -716,7 +735,7 @@ EXTRACTED:
 - Google Cloud Run
 - Rate Limiting
 
-## Key Features
+#### Key Features
 
 - Guided 5-step voter education flow.
 - Multilingual and Hinglish handling.
@@ -725,17 +744,17 @@ EXTRACTED:
 - Rate limiting.
 - Safe open-ended support through Gemini fallback.
 
-## Integrations
+#### Integrations
 
 - Google Gemini.
 - Google Cloud Translation API.
 - Google Cloud Run.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
@@ -743,45 +762,45 @@ INFERRED:
 - Use LLM only as fallback for open-ended support.
 - Add safety controls for civic/election context.
 
-## Results
+#### Results
 
 Built a working multilingual AI assistant prototype with rule-based guidance, LLM fallback, translation pipeline, confusion recovery, Docker/Cloud Run deployment, and safety controls.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 - Live: `https://election-app-116362886136.asia-south1.run.app/`
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Sistemaa-Electoral`
 - Live: `https://election-app-116362886136.asia-south1.run.app/`
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image: `public/projects/sistemaa-electoral.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered fifth.
 - Featured.
 - Detail route: `/project/sistemaa-electoral`
 
-## Missing Information
+#### Missing Information
 
 - Personal contribution.
 - Election-context disclaimers.
@@ -793,44 +812,44 @@ MISSING.
 - Screenshots.
 - Lessons learned.
 
-## Verification Notes
+#### Verification Notes
 
 - Do not claim official election authority endorsement or government approval unless verified.
 
-## Project: FitZone Gym Membership Management System
+### Project: FitZone Gym Membership Management System
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/fitzone-gym-membership.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Working serverless membership management app according to project `results`.
 
-## Summary
+#### Summary
 
 A serverless gym membership management app with public member lookup, admin CRUD workflows, renewal handling, and Google Sheets-backed persistence.
 
-## Problem
+#### Problem
 
 Small gyms need simple ways to manage member records, renewal dates, and lookup workflows without maintaining a traditional backend server.
 
-## Motivation
+#### Motivation
 
 INFERRED: Provide small-business membership management using low-friction serverless tools.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -842,7 +861,7 @@ INFERRED:
 - Google Apps Script and Google Sheets persistence.
 - GitHub Pages deployment.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -851,7 +870,7 @@ EXTRACTED:
 - Google Sheets as data store.
 - GitHub Pages hosting.
 
-## Technology Stack
+#### Technology Stack
 
 - React
 - TypeScript
@@ -861,7 +880,7 @@ EXTRACTED:
 - Google Sheets
 - GitHub Pages
 
-## Key Features
+#### Key Features
 
 - Public member lookup.
 - Admin CRUD workflows.
@@ -871,62 +890,62 @@ EXTRACTED:
 - Pagination.
 - Google Sheets persistence.
 
-## Integrations
+#### Integrations
 
 - Google Apps Script.
 - Google Sheets.
 - GitHub Pages.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Use Google Sheets for persistence instead of a traditional database.
 - Use serverless Google Apps Script for a lightweight admin workflow.
 
-## Results
+#### Results
 
 Built a working serverless membership management app with public lookup, admin workflows, renewal handling, and Google Sheets persistence.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 - Live: `https://yellankikaushik.github.io/Gym-Membership/`
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Gym-Membership.git`
 - Live: `https://yellankikaushik.github.io/Gym-Membership/`
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image/screenshot: `public/projects/fitzone-gym-membership.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Visible homepage project.
 - Ordered sixth.
 - Featured.
 - Detail route: `/project/gym-membership`
 
-## Missing Information
+#### Missing Information
 
 - Personal contribution.
 - Data model/schema.
@@ -937,17 +956,17 @@ MISSING.
 - Screenshots.
 - Lessons learned.
 
-## Verification Notes
+#### Verification Notes
 
 - Verify whether public lookup exposes any real member data before promoting a live demo.
 
-## Project: Krishi Seva AI Agent
+### Project: Krishi Seva AI Agent
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
@@ -955,27 +974,27 @@ EXTRACTED.
 - `src/assets/logos/krishi.png`
 - `public/projects/krishi-seva.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Hidden/preserved project. Working Python rule-based agricultural advisory agent according to project `results`.
 
-## Summary
+#### Summary
 
 A Python agricultural advisory agent that turns live weather data into explainable farming risk alerts and simple action recommendations.
 
-## Problem
+#### Problem
 
 Raw weather data does not directly tell a farmer what risks may matter for crop decisions, especially around rain, heat, and humidity-related conditions.
 
-## Motivation
+#### Motivation
 
 INFERRED: Translate weather data into simple farming advisory messages.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -984,7 +1003,7 @@ INFERRED:
 - Explainable advisory output.
 - CLI project documentation.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -993,7 +1012,7 @@ EXTRACTED:
 - Rule-based farming risk checks.
 - Advisory message output.
 
-## Technology Stack
+#### Technology Stack
 
 - Python
 - OpenWeatherMap API
@@ -1002,65 +1021,65 @@ EXTRACTED:
 - GitAgent-style Documentation
 - GitHub
 
-## Key Features
+#### Key Features
 
 - Live weather lookup.
 - Farming risk detection.
 - Explainable recommendations.
 
-## Integrations
+#### Integrations
 
 - OpenWeatherMap API.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Use rule-based explainability rather than opaque prediction.
 
-## Results
+#### Results
 
 Built a Python rule-based agricultural advisory agent with live weather lookup, farming risk detection, and explainable recommendations.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 Live link is empty.
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Krishi-Seva-AI.git`
 - Live: MISSING
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Bundled logo-like asset exists: `src/assets/logos/krishi.png`
 - Referenced project image: `public/projects/krishi-seva.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Hidden/preserved (`visible: false`).
 - Featured flag is true but not visible on homepage due to `visible: false`.
 - Detail route may exist if visited directly: `/project/krishi-seva`.
 
-## Missing Information
+#### Missing Information
 
 - Why hidden.
 - Live/demo status.
@@ -1072,44 +1091,44 @@ MISSING.
 - Screenshots.
 - Timeline.
 
-## Verification Notes
+#### Verification Notes
 
 - Avoid implying agricultural accuracy or production advisory reliability without evidence.
 
-## Project: PsyMatch
+### Project: PsyMatch
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
 - `src/data/portfolioKnowledge.ts`
 - `public/projects/psymatch.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Hidden/preserved project.
 
-## Summary
+#### Summary
 
 A personality matching prototype that converts questionnaire answers into trait profiles and ranks compatible demo users using cosine similarity.
 
-## Problem
+#### Problem
 
 Many social discovery products rely on surface-level profile fields.
 
-## Motivation
+#### Motivation
 
 EXTRACTED: Explore how questionnaire responses can become structured signals for compatibility-style recommendations.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -1120,7 +1139,7 @@ INFERRED:
 - Dashboard UI.
 - FastAPI auth foundation.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -1132,7 +1151,7 @@ EXTRACTED:
 - Dashboard visualizations and match cards.
 - Separate FastAPI authentication foundation.
 
-## Technology Stack
+#### Technology Stack
 
 - React
 - TypeScript
@@ -1144,7 +1163,7 @@ EXTRACTED:
 - bcrypt
 - Cosine Similarity
 
-## Key Features
+#### Key Features
 
 - 20-question personality questionnaire.
 - Normalized 15-trait profile scoring.
@@ -1153,59 +1172,59 @@ EXTRACTED:
 - Mock chat.
 - FastAPI JWT auth foundation.
 
-## Integrations
+#### Integrations
 
 MISSING.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Represent answers as a vector for similarity ranking.
 - Use seeded profiles for prototype matching.
 
-## Results
+#### Results
 
 Built a working React + TypeScript matching prototype with questionnaire scoring, 15-trait profile modeling, cosine similarity ranking, dashboard UI, mock chat, and FastAPI auth foundation.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 Live link is empty.
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/Dating.git`
 - Live: MISSING
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Referenced image: `public/projects/psymatch.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Hidden/preserved (`visible: false`).
 - Not featured.
 - Detail route may exist if visited directly: `/project/psymatch`.
 
-## Missing Information
+#### Missing Information
 
 - Why hidden.
 - Intended audience.
@@ -1217,17 +1236,17 @@ MISSING.
 - Timeline.
 - Screenshots.
 
-## Verification Notes
+#### Verification Notes
 
 - Avoid making psychological validity claims unless evidence is added.
 
-## Project: VaaniPlan - Voice-First AI Daily Planning Assistant
+### Project: VaaniPlan - Voice-First AI Daily Planning Assistant
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED, with metrics requiring verification.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/data/challenges.ts`
@@ -1237,29 +1256,29 @@ EXTRACTED, with metrics requiring verification.
 - `src/assets/logos/vaaniplan.png`
 - `public/projects/vaaniplan.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Hidden/preserved project. Accepted into Unleash LLM Innovation Challenge according to project/challenge data.
 
-## Summary
+#### Summary
 
 A voice-first AI planning assistant that removes the need for manual typing and automatically structures daily tasks using LLM reasoning.
 
-## Problem
+#### Problem
 
 Most productivity tools require manual typing and task organization, which can slow down planning.
 
-## Motivation
+#### Motivation
 
 EXTRACTED: Reduce friction in daily planning through voice input and AI task structuring.
 
-## My Role
+#### My Role
 
 EXTRACTED from challenge data:
 
 Built the prototype flow and positioned it as a practical AI planning assistant for fast task capture.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -1268,7 +1287,7 @@ INFERRED:
 - Planning workflow.
 - Challenge positioning.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
@@ -1276,7 +1295,7 @@ EXTRACTED:
 - LLM reasoning for task organization.
 - FastAPI/Python stack listed.
 
-## Technology Stack
+#### Technology Stack
 
 - FastAPI
 - LLMs
@@ -1284,32 +1303,32 @@ EXTRACTED:
 - AI Assistants
 - Python
 
-## Key Features
+#### Key Features
 
 - Voice-first task input.
 - AI task generation.
 - Structured daily plan output.
 
-## Integrations
+#### Integrations
 
 MISSING.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 INFERRED:
 
 - Use speech input to reduce planning friction.
 - Use LLM reasoning for task structuring.
 
-## Results
+#### Results
 
 Built a voice-driven productivity prototype accepted into the Unleash LLM Innovation Challenge.
 
-## Metrics
+#### Metrics
 
 NEEDS VERIFICATION:
 
@@ -1318,41 +1337,41 @@ NEEDS VERIFICATION:
 
 These are present in repository data but require proof/context before being treated as approved metrics.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 - Live: `https://yellankikaushik.github.io/VaaniPlan/`
 
-## Links
+#### Links
 
 - GitHub: `https://github.com/YellankiKaushik/VaaniPlan`
 - Live: `https://yellankikaushik.github.io/VaaniPlan/`
 - Related challenge route: `/challenges/vaaniplan-unleash-llm-innovation-challenge`
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Bundled asset exists: `src/assets/logos/vaaniplan.png`
 - Referenced project image: `public/projects/vaaniplan.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 EXTRACTED from challenge data:
 
 - Explored how voice input can reduce friction in productivity workflows.
 - Practiced explaining LLM-powered task structuring through a focused prototype.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Hidden/preserved (`visible: false`).
 - Challenge data marks it featured.
 - Detail route may exist if visited directly: `/project/vaaniplan`.
 
-## Missing Information
+#### Missing Information
 
 - Why hidden.
 - Metric proof and methodology.
@@ -1363,17 +1382,17 @@ EXTRACTED from challenge data:
 - Timeline.
 - Challenge proof link/certificate.
 
-## Verification Notes
+#### Verification Notes
 
 - Verify percentage improvement claims before publishing prominently.
 
-## Project: Public Interest Analysis of Google Products
+### Project: Public Interest Analysis of Google Products
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/projects.ts`
 - `src/pages/ProjectDetail.tsx`
@@ -1381,27 +1400,27 @@ EXTRACTED.
 - `src/assets/logos/tab.png`
 - `public/projects/google-product-analysis.png` referenced but not found during asset scan
 
-## Status
+#### Status
 
 Hidden/preserved project.
 
-## Summary
+#### Summary
 
 An interactive Tableau dashboard that analyzes Google Trends data to reveal product popularity patterns.
 
-## Problem
+#### Problem
 
 Raw search trend data is difficult to interpret without visualization and comparison tools.
 
-## Motivation
+#### Motivation
 
 INFERRED: Enable quick comparison of public search interest across Google products.
 
-## My Role
+#### My Role
 
 MISSING.
 
-## Responsibilities
+#### Responsibilities
 
 INFERRED:
 
@@ -1409,77 +1428,77 @@ INFERRED:
 - Tableau dashboard creation.
 - Product-interest comparison.
 
-## Architecture
+#### Architecture
 
 EXTRACTED:
 
 - Google Trends data.
 - Tableau dashboard.
 
-## Technology Stack
+#### Technology Stack
 
 - Tableau
 - Google Trends
 - Data Visualization
 - Data Analysis
 
-## Key Features
+#### Key Features
 
 - Interactive dashboard.
 - Search interest trend visualization.
 - Comparison across Google products.
 
-## Integrations
+#### Integrations
 
 - Tableau Public.
 - Google Trends data.
 
-## Technical Challenges
+#### Technical Challenges
 
 MISSING.
 
-## Important Decisions
+#### Important Decisions
 
 MISSING.
 
-## Results
+#### Results
 
 Built an interactive analytics dashboard for exploring product search trends.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Timeline
+#### Timeline
 
 MISSING.
 
-## Deployment
+#### Deployment
 
 - Live/Tableau profile: `https://public.tableau.com/app/profile/yellanki.kaushik`
 
-## Links
+#### Links
 
 - GitHub: MISSING
 - Live: `https://public.tableau.com/app/profile/yellanki.kaushik`
 - Medium: MISSING
 
-## Assets
+#### Assets
 
 - Bundled asset likely related to Tableau: `src/assets/logos/tab.png`
 - Referenced project image: `public/projects/google-product-analysis.png`
 - NEEDS VERIFICATION: referenced file was not found.
 
-## Lessons Learned
+#### Lessons Learned
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 - Hidden/preserved (`visible: false`).
 - Detail route may exist if visited directly: `/project/google-product-analysis`.
 
-## Missing Information
+#### Missing Information
 
 - Why hidden.
 - Specific Google products analyzed.
@@ -1490,7 +1509,6 @@ MISSING.
 - Screenshots.
 - Timeline.
 
-## Verification Notes
+#### Verification Notes
 
 - The live link points to a Tableau profile, not necessarily a specific dashboard URL.
-

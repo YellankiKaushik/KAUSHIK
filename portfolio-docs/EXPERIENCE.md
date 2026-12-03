@@ -1,5 +1,18 @@
 # Experience
 
+## Contents
+
+- [Classification and confidentiality](#experience-classification)
+- [Inventory](#experience-inventory)
+- [Contribution case studies](#contribution-case-studies)
+- [Cross-experience gaps](#cross-experience-gaps)
+
+<a name="experience-classification"></a>
+
+## Experience classification and verification
+
+Review employment, internships, academic programs, community roles and competitive participation using their own engagement types. Keep uncertain role types as extracted or inferred. Use the [STAR experience template](README.md#experience-case-study) for problem discovery, research, technical implementation, personal ownership, outcomes and professional growth. Keep confidential proof restricted to permitted use.
+
 ## Evidence Status
 
 EXTRACTED from `src/data/experiences.ts` and related renderers. Some employment-type fields are INFERRED from wording and must be verified.
@@ -23,13 +36,17 @@ EXTRACTED from `src/data/experiences.ts` and related renderers. Some employment-
 4. Marketing Associate - Google Crowdsource VBIT.
 5. Social Media & Promotions Associate - Aashay VBIT.
 
-## Challenge & Participation Experience - Time-Bound AI & Software Building
+<a name="contribution-case-studies"></a>
 
-## Evidence Status
+## Role context and individual contribution case studies
+
+### Challenge & Participation Experience - Time-Bound AI & Software Building
+
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/experiences.ts`
 - `src/data/challenges.ts`
@@ -37,37 +54,37 @@ EXTRACTED.
 - `src/pages/ChallengeOverview.tsx`
 - `src/pages/ChallengeDetail.tsx`
 
-## Organization
+#### Organization
 
 Time-Bound AI & Software Building.
 
-## Role
+#### Role
 
 Challenge & Participation Experience.
 
-## Employment Type
+#### Employment Type
 
 EXTRACTED: Not employment.
 
 The overview explicitly states that this experience track is not employment.
 
-## Start Date
+#### Start Date
 
 MISSING.
 
-## End Date
+#### End Date
 
 Ongoing.
 
-## Current Status
+#### Current Status
 
 Ongoing.
 
-## Context
+#### Context
 
 This record collects challenge, hackathon, and builder-event participation as a proof system for recruiters.
 
-## Responsibilities
+#### Responsibilities
 
 - Translate challenge prompts and problem statements into practical project scopes.
 - Build or attempt AI/software prototypes in time-bound environments.
@@ -75,32 +92,32 @@ This record collects challenge, hackathon, and builder-event participation as a 
 - Document implementation choices for recruiters and technical reviewers.
 - Keep missing proof links empty until verified.
 
-## Major Work
+#### Major Work
 
 - Farmer OS at Lyzr Agentathon 2026.
 - AI Crowd Intelligence Assistant.
 - VaaniPlan challenge work.
 - Other needs-details challenge records.
 
-## Technology Stack
+#### Technology Stack
 
-See `CHALLENGES_AND_EVENTS.md`; stack varies by challenge.
+See [Competitive participation](COMMUNITY_AND_EVENTS.md#competitive-participation); stack varies by challenge.
 
-## Achievements
+#### Achievements
 
 - Dedicated challenge participation architecture with overview and detail pages.
 - Verified challenge entries connected where data exists.
 
-## Metrics
+#### Metrics
 
 - Challenge overview currently renders tracked-entry and verified-entry counts from `src/data/challenges.ts`.
 - NEEDS VERIFICATION: current data has 8 tracked entries and 3 verified entries.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 Displayed in the homepage Professional Experience section with a trophy-style fallback logo and linked to `/experience/challenge-participation`.
 
-## Missing Information
+#### Missing Information
 
 - Start date.
 - Exact dates for most challenge records.
@@ -108,49 +125,49 @@ Displayed in the homepage Professional Experience section with a trophy-style fa
 - Proof links for needs-details records.
 - Clear outcomes for needs-details records.
 
-## Verification Notes
+#### Verification Notes
 
 - Do not convert this section into employment.
 - Do not claim wins, rankings, certificates, or outcomes unless the challenge data explicitly lists them.
 
-## UptoSkills - AI Research Intern
+### UptoSkills - AI Research Intern
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/experiences.ts`
 - `src/components/ExperienceSection.tsx`
 - `src/pages/ExperienceDetail.tsx`
 - `src/assets/logos/uptoskills.png`
 
-## Organization
+#### Organization
 
 UptoSkills.
 
-## Role
+#### Role
 
 AI Research Intern.
 
-## Employment Type
+#### Employment Type
 
 INFERRED: Internship, based on role title.
 
-## Start Date
+#### Start Date
 
 Feb 2026.
 
-## End Date
+#### End Date
 
 May 2026.
 
-## Context
+#### Context
 
 Worked on backend and ML evaluation workflows for an AI-driven interview evaluation platform.
 
-## Responsibilities
+#### Responsibilities
 
 - Worked on backend logic for AI-assisted interview evaluation workflows.
 - Explored ML-based response analysis and scoring model integration.
@@ -158,7 +175,7 @@ Worked on backend and ML evaluation workflows for an AI-driven interview evaluat
 - Contributed to modular system design for deployable assessment components.
 - Documented technical decisions and implementation flow.
 
-## Major Work
+#### Major Work
 
 - Backend components.
 - Evaluation workflows.
@@ -166,7 +183,7 @@ Worked on backend and ML evaluation workflows for an AI-driven interview evaluat
 - Scoring workflows.
 - Deployable assessment components.
 
-## Technology Stack
+#### Technology Stack
 
 - Python
 - Machine Learning
@@ -177,21 +194,21 @@ Worked on backend and ML evaluation workflows for an AI-driven interview evaluat
 - Streamlit
 - Documentation
 
-## Achievements
+#### Achievements
 
 - Built experience with backend-oriented AI evaluation workflows.
 - Strengthened understanding of ML scoring pipelines and structured output design.
 - Practiced designing modular components for AI-assisted assessment systems.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 Displayed as an experience card and dynamic detail page. `projectLink` is empty, so no proof/work link renders on the detail page.
 
-## Missing Information
+#### Missing Information
 
 - Proof/work link.
 - Employment type confirmation.
@@ -201,49 +218,49 @@ Displayed as an experience card and dynamic detail page. `projectLink` is empty,
 - Whether the work was individual or team-based.
 - Any non-confidential screenshots or documentation links.
 
-## Verification Notes
+#### Verification Notes
 
 - Existing `projectLink` is empty.
 - The UptoSkills AI Building Hackathon in challenge data is separate and needs verification beyond this internship.
 
-## Tech Saksham Program (Edunet Foundation) - AI Engineer
+### Tech Saksham Program (Edunet Foundation) - AI Engineer
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/experiences.ts`
 - `src/components/ExperienceSection.tsx`
 - `src/pages/ExperienceDetail.tsx`
 - `src/assets/logos/edunet-logo.png`
 
-## Organization
+#### Organization
 
 Tech Saksham Program (Edunet Foundation).
 
-## Role
+#### Role
 
 AI Engineer.
 
-## Employment Type
+#### Employment Type
 
 INFERRED: Program/project role. The repository does not explicitly classify it as employment, internship, training, or program participation.
 
-## Start Date
+#### Start Date
 
 Feb 2025.
 
-## End Date
+#### End Date
 
 Mar 2025.
 
-## Context
+#### Context
 
 Built an ML-based health prediction prototype with a Streamlit interface.
 
-## Responsibilities
+#### Responsibilities
 
 - Prepared and processed structured health-related datasets for ML experimentation.
 - Trained and tested machine learning models using Python and scikit-learn.
@@ -251,7 +268,7 @@ Built an ML-based health prediction prototype with a Streamlit interface.
 - Connected model logic with a simple frontend workflow.
 - Documented project flow, model usage, and deployment process.
 
-## Major Work
+#### Major Work
 
 - ML-based health prediction prototype.
 - Streamlit web interface.
@@ -259,7 +276,7 @@ Built an ML-based health prediction prototype with a Streamlit interface.
 - Model integration.
 - Prediction output workflow.
 
-## Technology Stack
+#### Technology Stack
 
 - Python
 - Machine Learning
@@ -269,25 +286,25 @@ Built an ML-based health prediction prototype with a Streamlit interface.
 - Model Evaluation
 - Data Analysis
 
-## Achievements
+#### Achievements
 
 - Built a working ML prototype with a deployed Streamlit interface.
 - Practiced end-to-end ML workflow from preprocessing to deployment.
 - Strengthened understanding of model integration, evaluation, and user-facing AI interfaces.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Links
+#### Links
 
 - `https://aidiagnose.streamlit.app/`
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 Displayed as an experience card and detail page with a live proof link.
 
-## Missing Information
+#### Missing Information
 
 - Employment/program type.
 - Dataset description.
@@ -296,48 +313,48 @@ Displayed as an experience card and detail page with a live proof link.
 - Whether this was team or individual work.
 - Any limitations or safety disclaimers for health prediction.
 
-## Verification Notes
+#### Verification Notes
 
 - Avoid claiming medical approval, clinical accuracy, healthcare approval, or production use unless verified.
 
-## Google Crowdsource VBIT - Marketing Associate
+### Google Crowdsource VBIT - Marketing Associate
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/experiences.ts`
 - `src/components/ExperienceSection.tsx`
 - `src/pages/ExperienceDetail.tsx`
 - `src/assets/logos/crowdsourcevbit.jpg`
 
-## Organization
+#### Organization
 
 Google Crowdsource VBIT.
 
-## Role
+#### Role
 
 Marketing Associate.
 
-## Employment Type
+#### Employment Type
 
 INFERRED: Student/community role.
 
-## Start Date
+#### Start Date
 
 2023.
 
-## End Date
+#### End Date
 
 2024.
 
-## Context
+#### Context
 
 Supported community outreach and event promotion for Google Crowdsource VBIT.
 
-## Responsibilities
+#### Responsibilities
 
 - Planned and supported promotional campaigns for community events.
 - Created and coordinated outreach content for student audiences.
@@ -345,7 +362,7 @@ Supported community outreach and event promotion for Google Crowdsource VBIT.
 - Supported engagement activities around Google Crowdsource initiatives.
 - Collaborated with team members on event execution and visibility.
 
-## Major Work
+#### Major Work
 
 - Community-facing activities.
 - Event promotion.
@@ -353,7 +370,7 @@ Supported community outreach and event promotion for Google Crowdsource VBIT.
 - Campaign planning.
 - Content coordination.
 
-## Technology Stack
+#### Technology Stack
 
 Not a technical stack. Listed skills:
 
@@ -365,25 +382,25 @@ Not a technical stack. Listed skills:
 - Leadership
 - Teamwork
 
-## Achievements
+#### Achievements
 
 - Built practical experience in community engagement and event promotion.
 - Improved communication, coordination, and campaign execution skills.
 - Learned how technical communities create participation through clear outreach.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Links
+#### Links
 
 - `https://www.instagram.com/p/CstD5DVRwvl/?hl=en&img_index=1`
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 Displayed as an experience card and detail page with Instagram proof/work link.
 
-## Missing Information
+#### Missing Information
 
 - Exact team structure.
 - Specific events/campaigns.
@@ -391,48 +408,48 @@ Displayed as an experience card and detail page with Instagram proof/work link.
 - Scope of responsibility.
 - Whether "Google Crowdsource VBIT" requires brand wording/disclaimer.
 
-## Verification Notes
+#### Verification Notes
 
 - The role should be positioned as community/leadership/communication support, not software employment.
 
-## Aashay VBIT - Social Media & Promotions Associate
+### Aashay VBIT - Social Media & Promotions Associate
 
-## Evidence Status
+#### Evidence Status
 
 EXTRACTED.
 
-## Repository Sources
+#### Repository Sources
 
 - `src/data/experiences.ts`
 - `src/components/ExperienceSection.tsx`
 - `src/pages/ExperienceDetail.tsx`
 - `src/assets/logos/Aashayvbit.jpg`
 
-## Organization
+#### Organization
 
 Aashay VBIT.
 
-## Role
+#### Role
 
 Social Media & Promotions Associate.
 
-## Employment Type
+#### Employment Type
 
 INFERRED: Student/community role.
 
-## Start Date
+#### Start Date
 
 2023.
 
-## End Date
+#### End Date
 
 2024.
 
-## Context
+#### Context
 
 Worked on social media and promotional activities for student-led activities.
 
-## Responsibilities
+#### Responsibilities
 
 - Supported social media content planning and promotion.
 - Communicated event updates and campaign messages to student audiences.
@@ -440,14 +457,14 @@ Worked on social media and promotional activities for student-led activities.
 - Worked with team members to improve outreach consistency.
 - Supported visibility for activities through clear and timely communication.
 
-## Major Work
+#### Major Work
 
 - Social media planning.
 - Promotional activities.
 - Student community communication.
 - Outreach consistency.
 
-## Technology Stack
+#### Technology Stack
 
 Not a technical stack. Listed skills:
 
@@ -459,32 +476,32 @@ Not a technical stack. Listed skills:
 - Team Collaboration
 - Event Support
 
-## Achievements
+#### Achievements
 
 - Gained hands-on experience in content coordination and outreach.
 - Improved communication, planning, and team collaboration skills.
 - Built confidence in presenting initiatives clearly to a wider audience.
 
-## Metrics
+#### Metrics
 
 MISSING.
 
-## Links
+#### Links
 
 - `https://www.instagram.com/p/CxVLnPTRs0a/?hl=en&img_index=4`
 
-## Current Portfolio Presentation
+#### Current Portfolio Presentation
 
 Displayed as an experience card and detail page with Instagram proof/work link.
 
-## Missing Information
+#### Missing Information
 
 - Exact campaigns/events.
 - Quantitative outcomes.
 - Scope of ownership.
 - Team size.
 
-## Verification Notes
+#### Verification Notes
 
 - Position as community/content experience unless stronger evidence is added.
 
@@ -495,4 +512,3 @@ Displayed as an experience card and detail page with Instagram proof/work link.
 - Proof links are missing for UptoSkills and challenge-track items.
 - No experience metrics are currently present.
 - No screenshots/proof images are used even though the detail component supports them.
-

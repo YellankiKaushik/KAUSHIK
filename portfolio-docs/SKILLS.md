@@ -1,5 +1,24 @@
 # Skills
 
+## Contents
+
+- [Competency standards](#competency-standard)
+- [Core software engineering](#programming-languages)
+- [AI and machine learning](#ai-and-machine-learning)
+- [Frontend and web](#frontend-and-web-development)
+- [Backend and APIs](#backend-and-apis)
+- [Data and visualization](#data-and-visualization)
+- [Tools and workflow](#tools-and-development-workflow)
+- [Cloud and deployment](#deployment-and-platforms)
+- [Evidence mapping](#evidence-notes)
+- [Developing competencies](#developing-competencies)
+
+<a name="competency-standard"></a>
+
+## Technical competency categories and evidence standard
+
+The inventory is extracted from portfolio sources. Use the [skill template](README.md#skill-and-expertise) to connect demonstrated applications to specific evidence and personal contribution. Treat technology usage as evidence at the scope of the implementation, with proficiency and mastery requiring separate support.
+
 ## Programming Languages
 
 - Python
@@ -19,6 +38,10 @@
 - OpenRouter
 - Model Deployment
 - ML Inference Pipelines
+
+### Agentic AI and generative AI
+
+Use project-level evidence to distinguish agent design, application integration and model use. Phase 01 areas of focus describe direction. Review demonstrated Agentic AI and generative AI competencies during project and skills reviews.
 
 ## Frontend And Web Development
 
@@ -72,6 +95,10 @@
 - Streamlit Community Cloud
 - Render
 
+### Databases, testing, reliability and security
+
+MongoDB and Mongoose are documented under backend and APIs. Vitest appears in the workflow inventory and JWT in backend and APIs. Review testing, reliability and security through the relevant implementation and validation evidence.
+
 ## Product / Builder Skills
 
 - Hackathon Execution
@@ -105,7 +132,13 @@
 - Streamlit appears in Tech Saksham/Edunet and skills data.
 - Tableau/Google Trends are supported by Public Interest Analysis of Google Products.
 
-## Missing Information
+<a name="developing-competencies"></a>
+
+## Developing competencies and learning interests
+
+Track skills under development separately with the [skill template](README.md#skill-and-expertise).
+
+### Missing Information
 
 - No proficiency levels.
 - No years of experience.
@@ -113,8 +146,7 @@
 - No explicit "currently learning" list.
 - No certification-to-skill mapping.
 
-## Verification Notes
+### Verification Notes
 
 - Verify whether every listed library should remain public-facing.
 - `src/components/SkillsSection.tsx` has commented-out `context` fields but still renders `category.context`, which may create an implementation issue. Documented only; not fixed in this task.
-
