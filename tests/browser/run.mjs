@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { checkAmberContrast, checkThemeBehavior, checkThemeGeometry } from "./theme.mjs";
 import { checkSignalFixture } from "./signal-fixture.mjs";
-import { checkCometBehavior } from "./comets.mjs";
+import { checkCometBehavior, observeComets } from "./comets.mjs";
 
 const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
   ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
-const { chromium } = requireTool("playwright");
-const { AxeBuilder } = requireTool("@axe-core/playwright");
+const { chromium, devices, webkit } = requireTool("playwright");
 
 const root = new URL(process.env.PORTFOLIO_ROOT_PREVIEW ?? "http://127.0.0.1:4174/");
 const pages = new URL(process.env.PORTFOLIO_PAGES_PREVIEW ?? "http://127.0.0.1:4173/KAUSHIK/");
@@ -23,6 +23,159 @@ const goto = async (page, path, base = root) => {
   assert.ok(response?.ok(), `Preview request failed: ${path} (${response?.status()})`);
 };
 const heading = (page, name) => page.getByRole("heading", { level: 1, name, exact: true });
+
+async function checkMobileNavigation(browser, device, viewport, base, theme, { reduced = false, extended = false } = {}) {
+  const context = await browser.newContext({ ...device, viewport, reducedMotion: reduced ? "reduce" : "no-preference" });
+  try {
+    await observeComets(context);
+    await context.addInitScript(preference => {
+      localStorage.setItem("kaushik:appearance", preference);
+      const scrollIntoView = Element.prototype.scrollIntoView;
+      window.qaAnchorScroll = null;
+      Element.prototype.scrollIntoView = function (options) {
+        if (this.id) window.qaAnchorScroll = [this.id, options?.behavior];
+        return scrollIntoView.call(this, options);
+      };
+    }, theme);
+    const page = await context.newPage();
+    await goto(page, "#experience", base);
+    await page.waitForFunction(() => document.activeElement?.id === "experience");
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.locator(`html[data-theme="${theme}"]`).waitFor();
+    if (!reduced) await page.waitForFunction(() => window.qaComets.frames >= 4);
+
+    const summary = page.locator(".nav-menu summary");
+    const open = page.locator(".nav-menu[open]");
+    const link = id => page.locator(`.menu-list a[href$="#${id}"]`);
+    const checkDestination = async id => {
+      await page.waitForURL(new URL(`#${id}`, base).href);
+      await open.waitFor({ state: "hidden" });
+      await page.waitForFunction(section => {
+        const target = document.getElementById(section);
+        const header = document.querySelector(".site-header");
+        if (!target || document.activeElement !== target) return false;
+        const root = document.documentElement;
+        const padding = parseFloat(getComputedStyle(root).scrollPaddingTop);
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
+        const expected = Math.min(Math.max(0, scrollY + target.getBoundingClientRect().top - padding - margin), root.scrollHeight - innerHeight);
+        const top = target.querySelector("h1, h2")?.getBoundingClientRect().top ?? target.getBoundingClientRect().top;
+        return Math.abs(scrollY - expected) <= 2 && top >= header.getBoundingClientRect().bottom - 1 && top < innerHeight &&
+          document.querySelector(".menu-list a[aria-current]")?.hash === `#${section}` &&
+          document.querySelector(".scroll-index-link[aria-current]")?.hash === `#${section}`;
+      }, id);
+    };
+    const jump = async (id, tap = item => item.tap()) => {
+      await summary.tap();
+      await open.waitFor();
+      await tap(link(id));
+      await checkDestination(id);
+    };
+
+    for (const id of ["projects", "home", "skills", "contact", "education", "experience", "achievements", "certifications"]) {
+      if (id === "contact" && viewport.width > viewport.height && browser.browserType().name() === "chromium") {
+        await jump(id, async item => {
+          const point = await item.evaluate(anchor => {
+            anchor.scrollIntoView({ block: "nearest", behavior: "instant" });
+            const link = anchor.getBoundingClientRect();
+            const assistant = document.querySelector(".chat-trigger").getBoundingClientRect();
+            const left = Math.max(link.left, assistant.left);
+            const right = Math.min(link.right, assistant.right);
+            const top = Math.max(link.top, assistant.top);
+            const bottom = Math.min(link.bottom, assistant.bottom);
+            return right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null;
+          });
+          assert.ok(point, "Landscape Contact link should overlap the assistant launcher's bounds");
+          await page.touchscreen.tap(point.x, point.y);
+        });
+      } else {
+        await jump(id);
+      }
+      if (reduced) assert.deepEqual(await page.evaluate(() => window.qaAnchorScroll), [id, "instant"]);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForFunction(() => scrollY === 0);
+    await jump("certifications");
+    await page.goBack();
+    await checkDestination("achievements");
+    await page.goForward();
+    await checkDestination("certifications");
+
+    if (extended) {
+      for (const [path, id] of [
+        ["project/hazlo", "projects"], ["experience/uptoskills-ai-research", "experience"],
+        ["challenges/prompt-wars", "achievements"], ["projects", "education"], ["newsletter", "contact"],
+      ]) {
+        await goto(page, path, base);
+        await page.locator("main h1").waitFor();
+        await jump(id);
+      }
+
+      await jump("experience");
+      await summary.tap();
+      await open.waitFor();
+      await summary.focus();
+      // Model a touch browser blurring the summary without focusing the link before click.
+      await link("projects").evaluate(anchor => {
+        anchor.addEventListener("mousedown", event => {
+          if (!event.isTrusted) return;
+          event.preventDefault();
+          anchor.closest("details").querySelector("summary").blur();
+          anchor.dataset.qaTouchBlur = "true";
+        }, { once: true });
+      });
+      await link("projects").tap();
+      await checkDestination("projects");
+      assert.equal(await link("projects").getAttribute("data-qa-touch-blur"), "true");
+
+      await jump("home");
+      await summary.tap();
+      await open.waitFor();
+      const trigger = await summary.boundingBox();
+      await link("contact").tap();
+      await page.waitForFunction(() => window.qaAnchorScroll?.join(":") === "contact:smooth" && scrollY > 0);
+      await summary.evaluate(element => {
+        element.addEventListener("pointerdown", () => { window.qaScrollAtMenuOpen = scrollY; }, { once: true });
+      });
+      await page.touchscreen.tap(trigger.x + trigger.width / 2, trigger.y + trigger.height / 2);
+      await open.waitFor();
+      assert.equal(await page.evaluate(() => window.qaScrollAtMenuOpen > 0 &&
+        document.getElementById("contact").getBoundingClientRect().top + scrollY - window.qaScrollAtMenuOpen > innerHeight), true);
+      await link("skills").tap();
+      await checkDestination("skills");
+
+      await summary.tap();
+      await open.waitFor();
+      await page.touchscreen.tap(4, 150);
+      await open.waitFor({ state: "hidden" });
+      await summary.press("Enter");
+      await open.waitFor();
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(() => document.activeElement?.hash === "#home");
+      await page.keyboard.press("Escape");
+      assert.equal(await summary.evaluate(el => !el.parentElement.open && document.activeElement === el), true);
+      await summary.press("Enter");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await page.locator(".brand").evaluate(el => document.activeElement === el), true);
+      await open.waitFor({ state: "hidden" });
+      await summary.click();
+      await link("education").click();
+      await checkDestination("education");
+      await summary.press("Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await checkDestination("home");
+      await summary.tap();
+      await open.waitFor();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open.waitFor({ state: "detached" });
+      await page.setViewportSize(viewport);
+      assert.equal(await summary.evaluate(el => el.parentElement.open), false);
+    }
+    console.log(`Mobile navigation ${browser.browserType().name()} ${viewport.width}x${viewport.height} ${theme} ${base.pathname}: all eight anchors passed${reduced ? " with reduced motion" : ""}.`);
+  } finally {
+    await context.close();
+  }
+}
 
 async function checkHomepageRecords(page) {
   for (const [selector, count] of [
@@ -77,6 +230,7 @@ async function checkLayout(page, width, height) {
 }
 
 async function checkA11y(page, label) {
+  const { AxeBuilder } = requireTool("@axe-core/playwright");
   const { violations } = await new AxeBuilder({ page }).analyze();
   const items = violations.map(({ id, impact }) => ({ id, impact }));
   console.log(`Accessibility ${label}: ${JSON.stringify(items)}`);
@@ -504,8 +658,7 @@ async function checkNavigationAndLoading(browser) {
   }
 }
 
-const browser = await chromium.launch({ channel: "chrome" });
-try {
+async function checkMaintainedSuite(browser) {
   await checkNavigationAndLoading(browser);
   await checkCometBehavior(browser, root, pages);
   await checkThemeBehavior(browser, root, pages);
@@ -569,6 +722,26 @@ try {
     await motionContext.close();
   }
   console.log("Browser verification passed.");
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  await checkMobileNavigation(browser, devices["Pixel 7"], { width: 390, height: 844 }, root, "light", { extended: true });
+  await checkMobileNavigation(browser, devices["Pixel 7 landscape"], { width: 844, height: 390 }, pages, "dark");
+  await checkMobileNavigation(browser, devices["Pixel 7"], { width: 320, height: 720 }, pages, "light", { reduced: true });
+  if (existsSync(webkit.executablePath())) {
+    const safari = await webkit.launch();
+    try {
+      for (const [device, theme] of [["iPhone 13", "light"], ["iPhone 13 landscape", "dark"]]) {
+        await checkMobileNavigation(safari, devices[device], devices[device].viewport, root, theme);
+      }
+    } finally {
+      await safari.close();
+    }
+  } else {
+    console.log("iPhone WebKit navigation unavailable. Install the Playwright WebKit browser to run it.");
+  }
+  if (!process.argv.includes("--mobile-navigation")) await checkMaintainedSuite(browser);
 } finally {
   await browser.close();
 }
