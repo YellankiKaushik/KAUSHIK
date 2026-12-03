@@ -1,5 +1,10 @@
 # Development Changelog
 
+## 2026-12-03 | Mobile section navigation
+
+- Keep the mobile menu open through touch activation when the summary loses focus. Close it on selection, outside tap or focus, Escape, and desktop breakpoint changes. Keep the open menu above the assistant launcher in short viewports.
+- Cover all eight menu links with touchscreen tests for destination scroll and focus, active indicators, route returns, and history.
+
 ## 2026-12-02 | Portfolio assistant release
 
 - OpenRouter uses the existing server-side key and instance-local request and concurrency limits. Local answers remain available when enhancement is disabled, throttled or unavailable. The limits do not apply across instances.
