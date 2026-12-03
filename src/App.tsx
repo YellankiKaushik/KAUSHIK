@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Link, Routes, Route, useMatch } from "react-router-dom";
 
 import Index from "./pages/Index";
@@ -34,6 +34,31 @@ const ExperienceDetail = deferred("experience");
 const ChallengeOverview = deferred("challengeOverview");
 const ChallengeDetail = deferred("challenge");
 const NewsletterPage = deferred("newsletter");
+
+const MiniMe = lazy(() => import("@/components/MiniMeCursorTracker").catch(() => ({ default: () => null })));
+
+function MiniMeAfterLoad() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const enable = () => {
+      if (document.readyState === "complete" && finePointer.matches && !reduced.matches) setReady(true);
+    };
+    window.addEventListener("load", enable, { once: true });
+    finePointer.addEventListener("change", enable);
+    reduced.addEventListener("change", enable);
+    enable();
+    return () => {
+      window.removeEventListener("load", enable);
+      finePointer.removeEventListener("change", enable);
+      reduced.removeEventListener("change", enable);
+    };
+  }, [ready]);
+
+  return ready ? <Suspense fallback={null}><MiniMe /></Suspense> : null;
+}
 
 function RoutePrefetch() {
   useEffect(() => {
@@ -85,6 +110,7 @@ const App = () => {
   const cometMotion = useCometMotion();
   return <>
       <GoldenCometBackground enabled={cometMotion.enabled} setUnavailable={cometMotion.setUnavailable} />
+      <MiniMeAfterLoad />
       <Toaster />
       <Sonner />
 
