@@ -21,6 +21,14 @@ If **Appearance** shows **Resume comet animation**, choose it. If it shows **Com
 
 [Desktop Light](../../comet-qa.local/production-651cd54/1440-light.png) · [Desktop Dark](../../comet-qa.local/production-651cd54/1440-dark.png) · [Mobile Light](../../comet-qa.local/production-651cd54/390-light.png) · [Mobile Dark](../../comet-qa.local/production-651cd54/390-dark.png) · [Replay data](../../comet-qa.local/production-651cd54/results.json)
 
+### Desktop motion follow-up
+
+The owner confirmed that comets run on the production desktop browser and respond to pause and resume. A separate fresh Chrome profile on the local production build, with no reduced-motion override, also showed a visible 1440 × 900 canvas with changing pixels and no saved pause. The available Windows session reported client-area animations enabled. The owner's active browser was not inspected directly, so the reason for the earlier absence remains unknown.
+
+On the affected desktop, **Resume comet animation** clears a saved pause. **Comet animation off (reduced motion)** means the browser is honoring reduced motion. If the owner wants to allow motion system-wide on Windows 11, turn on **Settings → Accessibility → Visual effects → Animation effects** and reopen the site. **Comet animation unavailable** indicates initialization failed. **Pause comet animation** indicates motion is enabled, so a remaining visibility problem warrants checking that browser's canvas and asset loading. The shared visual parameters and default reduced-motion behavior remain unchanged. [Windows animation settings](https://support.microsoft.com/en-us/accessibility/windows/make-it-easier-to-focus-on-tasks)
+
+The keyboard regression now waits for focus to enter the Appearance menu, move to Pause after End and return to the trigger after selection. The focused checks and maintained browser suite passed locally. [Engineering verification](../PORTFOLIO_ENGINEERING_UPGRADE_REPORT.md#hosted-browser-follow-up)
+
 ## Appearance and accessibility
 
 One transparent, fixed Canvas 2D layer sits above the body canvas and below the shell's content and controls. Its palette and simulation have no theme or router input. The same warm amber trail, golden-white head and compact halo are composed with normal alpha in Auto, Light and Dark. The base stays #FFFFFF or #000000 and the brand stays #FFB000. Cards, case-study reading sections, media, the header, the assistant and the newsletter reading column use solid backing.
