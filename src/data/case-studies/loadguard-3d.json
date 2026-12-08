@@ -1,0 +1,74 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The prototype explores a loading workflow where proposed updates should be inspectable before changing an active truck state."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built LoadGuard 3D individually for the WebMCP Challenge to explore how a browser agent and an operator could work together on a physical planning task."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A WebMCP surface exposes inspection, planning, validation, and staging around a deterministic packing workflow. The operator UI holds the final approval control."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The operator sees truck and package placement in the React 3D workspace. Browser tools can inspect the load state and package constraints and propose a plan. TanStack server functions validate requested actions and access Supabase-backed state."
+      ],
+      "steps": [
+        "Read truck state",
+        "Propose a layout",
+        "Validate constraints",
+        "Operator reviews",
+        "Commit approved plan"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The planner and validator evaluate constraints such as package placement and urgency. Proposed state is retained separately and becomes active only after the human approval and commit flow."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The planner uses a deterministic greedy heuristic for axis-aligned boxes. Proposal and commit are separate. A server-side authority check requires human approval and rejects changes to the reviewed proposal or stale state."
+      ]
+    },
+    {
+      "id": "contribution",
+      "title": "Contribution",
+      "paragraphs": [
+        "Kaushik’s documented work covers the WebMCP interface, deterministic planning and constraint checks, the operator approval flow, and Supabase-backed state."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Unit tests exercise authorization, planning validation, tampering and stale state. A geometric fit does not establish safe axle loading, orientation constraints or globally optimal packing."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Packing and authorization are demonstrated with illustrative scenarios. Physical loading and operational safety require separate assessment."
+      ]
+    }
+  ]
+}
