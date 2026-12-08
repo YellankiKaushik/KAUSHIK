@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Architecture documentation is easier to review when readers can trace a summary back to the source relationships that support it."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik started with a plan for a local repository explorer, built the implementation with Codex and released its source. It targets the early questions an engineer asks when opening an unfamiliar codebase."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "Language and configuration analyzers populate a Code Intelligence Graph. A separate Architecture Intermediate Representation organizes inferred components for renderers."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The Python CLI applies exclusions, size and binary checks, skips directory symlink traversal and hashes supported files. Language analyzers extract candidate imports, definitions, routes and calls. Graph stages resolve what they can, preserve ambiguity and organize evidence into components."
+      ],
+      "steps": [
+        "Repository inventory",
+        "Language analyzers",
+        "Relationship graph",
+        "Architecture inference",
+        "Reports"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "File analysis and selected cross-file resolution establish the graph before reports and diagrams are generated. An optional model can add prose while the static graph remains inspectable."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Python AST parsing and optional tree-sitter support expose different levels of detail. JavaScript and TypeScript fallback parsing has lower fidelity. Generated graphs and Mermaid views describe static relationships, with inferred architecture explicitly distinguished from observed source patterns."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The project includes fixture applications and package smoke tests for the local console entry point. Static call resolution cannot reproduce dynamic dispatch and runtime traffic. Ambiguity reporting for unresolved cross-module calls is a useful refinement."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Analysis depth varies by source language and available parser. Architectural inferences require human review."
+      ]
+    }
+  ]
+}
