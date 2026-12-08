@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Retraza and ReversePath explore planning from a desired outcome rather than starting with an unstructured task list."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "The original Retraza experiment and its Vibe Sprint event implementation explore a related idea with distinct repositories and event records. Kaushik describes the original as a personal project that was later retired."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A planning layer collects goal and clarification inputs. A typed graph represents objectives, milestones, dependencies, and actions. The later edition has its own authentication, persistence, and provider modes."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The React and TanStack interface accepts a goal or decision. Authenticated server functions validate the request and pass it to a server-side model gateway. A normalized goal becomes a map of prerequisites and possible next actions that the user can inspect."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The workflow proposes candidate strategies, identifies actions whose dependencies are satisfied, and allows progress and changed circumstances to feed a reviewed plan revision."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "User-scoped storage and bounded request handling put different guarantees around saved plans and model output. Idempotency supports retries. Generated graph edges still represent suggestions and require a practical check before execution."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Retraza personal planning baseline",
+        "ReversePath event variant with a separate release history"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The project documents mock-provider unit, integration and database tests and a historical protected preview. Its related event implementation has a separate validation history. Generated plans have no verified outcome measurement."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The two repositories are related implementations. Exact code reuse and production provider behavior should be evaluated per edition."
+      ]
+    }
+  ]
+}
