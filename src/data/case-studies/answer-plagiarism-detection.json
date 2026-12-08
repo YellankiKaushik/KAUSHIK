@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A comparison signal can help a reviewer identify answer pairs that need closer inspection."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Python prototype represents text using term frequency–inverse document frequency and compares the resulting vectors with cosine similarity."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The comparison starts with a submitted answer and a set of previous answers. It normalizes case, punctuation and spacing, builds a TF-IDF representation for each pair and records the largest cosine similarity. The serialized result can be used to prioritize a pair for review."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The method emphasizes shared term patterns. It produces a similarity signal for review without assigning a misconduct outcome."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The method is a transparent lexical signal. Shared course terminology can raise the score independently of copying, while substantial paraphrasing can push it down. A person reviewing the underlying answers should make the assessment."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The available evidence describes a local prototype and illustrative inputs. Comparative performance across real submissions remains unestablished."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Lexical similarity is sensitive to paraphrasing, common terminology, and the texts available for comparison."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "A consented or synthetic evaluation set with independent common answers and paraphrases would help test review thresholds."
+      ]
+    }
+  ]
+}
