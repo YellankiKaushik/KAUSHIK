@@ -1,0 +1,81 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Scheme eligibility often depends on a combination of requirements. A search result alone gives limited help when a visitor cannot tell why it appeared."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "SchemeSeva began with HiDevs × Mastra. Kaushik later adapted the civic scheme-discovery idea for the OpenAI Codex Community Hackathon in Bengaluru. The implementations share a goal and have separate event records."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The app uses a curated catalog and deterministic TypeScript eligibility rules. Edition-specific retrieval and extraction can use configured providers alongside local catalog behavior."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A citizen can enter a profile in a guided form or describe it in text. The server asks for missing fields, retrieves candidates from the catalog and compares the normalized profile with structured scheme rules. The explanation can point the user back to the underlying scheme."
+      ],
+      "steps": [
+        "Capture and validate profile",
+        "Retrieve candidate schemes",
+        "Evaluate eligibility rules",
+        "Explain matching criteria"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Visitors use a guided form or text input. Candidate programs are found, evaluated against structured conditions, and returned with reasons, documents, next steps, and source references."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The original and later workflows use retrieval selectively. Qdrant or a local catalog can supply candidate records, while eligibility checks use deterministic rules. The assistant can clarify and explain without granting eligibility or overriding the rule result."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Original HiDevs × Mastra build",
+        "Later OpenAI Codex adaptation with its own implementation and retrieval history"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Documents identify a local smoke script and a deployment target. Catalog scope and update dates limit the conclusions. Official scheme eligibility should be checked before making any decision."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Catalog coverage is limited. Scheme administrators determine official eligibility and handle applications."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Versioned policy fixtures could test stale entries, incomplete profiles and discrepancies between catalog text and the rules."
+      ]
+    }
+  ]
+}
