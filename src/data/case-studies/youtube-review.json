@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The earlier academic project explored a single review surface for comments, transcript material, and audience feedback around a video."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Integrated Review of YouTube Videos was Kaushik’s college major project. Review-YT explores the same objective in a later repository with a separate development and distribution history."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A browser dashboard presents aggregated results from source-specific backend integrations. The academic implementation and the later Review-YT release have separate repository histories."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The earlier Next.js client sends a video identifier to Flask, which queries YouTube, paginates available comments and runs sentiment analysis. Transcript and summary features depend on the material reachable for that video. The later implementation uses a Next relay and its own processing path."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The earlier flow identifies a video, collects available comment and transcript input, and presents sentiment breakdowns and generated summaries. Availability of the source material affects what can be returned."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The older Flask source can initialize a DistilBERT sentiment pipeline when needed. Its sentiment labels summarize available comments, with limitations for sarcasm, multilingual discussion and incomplete samples."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Academic implementation",
+        "Later source-only Review-YT distribution. The former hosting is retired."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Later release evidence applies to Review-YT at its documented revision. Historical hosting was retired and the later release is source-only. The two repositories’ code lineage and individual contributions still need separate evidence."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The two repositories are related work. Their exact code lineage and the later project’s original engagement remain unconfirmed."
+      ]
+    }
+  ]
+}
