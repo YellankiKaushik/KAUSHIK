@@ -26,23 +26,25 @@ Major homepage sections share the primary canvas and use the existing band spaci
 
 ## Appearance preference
 
+Engineering case studies use the existing reading column and heading scale. The contents panel uses a quiet surface and 44px links, while chapter headings have a sticky-header scroll offset and visible keyboard focus. Workflow figures use ordered text that wraps at narrow widths. [Case study reading and maintenance](PROJECT_SHOWCASE.md#reading-an-engineering-case-study)
+
 Intentional same-page anchor clicks scroll smoothly with motion enabled. Direct links, browser history and pointer scrubbing reposition immediately. The site cancels an in-progress anchor scroll on visitor input. Lazy routes restore focus and publish metadata after their content mounts.
 
-Auto is the default. It uses the visitor's local wall clock and switches to Light at 06:00 and Dark at 18:00. The browser schedules the next boundary and reconciles at least once per minute while active. Focus, page restore, and visibility events reconcile suspended tabs. Light and Dark override the schedule until Auto is selected again.
+Light is the first-visit default. Returning visitors keep a saved Light or Dark selection across routes, refreshes, and visits. The startup scripts normalize legacy Auto, System and other invalid stored values to Light. The visitor's clock and operating-system appearance have no effect on the palette. Reduced motion still follows the visitor's accessibility preference.
 
-The header's 44px Appearance button sits before Signal Daily. Its clock, sun, or moon reflects the current preference. Auto announces the current appearance. The radio menu exposes one checked option, supports arrow keys, Enter, Space, and Escape, and returns focus to the trigger when a choice is made or the menu is dismissed with Escape.
+The header uses a 44px circular switch inspired by DevSemble's direct moon and sun control. A moon offers Dark and a sun offers Light. The warm fill and amber edge indicate Dark. The fixed accessible name is **Dark mode**, with the checked state announcing the current selection. Enter and Space operate the switch, and focus stays on the same control. At narrow widths the Signal Daily link uses its icon and retains its accessible name. [DevSemble reference](https://devsemble.com/hackathons/paytm-build-for-india-ai-hackathon-bengaluru-by-paytm)
 
-`ThemeProvider` keeps preference and appearance above the router. It stores only the preference under `kaushik:appearance`, synchronizes storage changes across tabs, and keeps the current tab usable when storage is unavailable. The early scripts in `index.html` and the GitHub Pages fallback `public/404.html` set `data-theme`, native `color-scheme`, the canvas, and `theme-color` before React mounts or Pages redirects. `tests/portfolio-theme.test.mjs` compares both startup scripts and the runtime against the same boundary cases.
+`ThemeProvider` keeps one appearance value above the router, stores explicit selection under `kaushik:appearance` and reads that preference when another tab changes it. A tab can still switch modes in memory when storage is blocked. `index.html` and the Pages fallback `public/404.html` set `data-theme` and the browser's `theme-color` before React or the redirect. Inline styles apply the matching canvas and native `color-scheme`. When editing either startup script, keep them in sync and update its script hash in `vercel.json`.
 
 Use semantic foreground, fill, and border tokens for new components. Use `--on-accent` or Tailwind's `text-primary-foreground` with a filled golden control and check its focus contrast against the adjacent surface. Use `--elevated` for floating UI, and keep authentic media colors and localized logo backing. Reuse `useTheme()` when a component needs the resolved scheme as data, as Sonner does.
 
-Run `node --test tests/portfolio-theme.test.mjs` for the clock, startup, and lifecycle assertions. Run `node tests/browser/run.mjs` with both production builds served locally and the Playwright and axe toolchain configured as in the repository's verification workflow.
+Run `node --test tests/portfolio-theme.test.mjs tests/portfolio-deployment.test.mjs` to check migration, blocked storage, startup parity and script hashes. Run `node tests/browser/run.mjs` with both production builds served locally and the Playwright and axe toolchain configured as in the repository's verification workflow.
 
 ## Ambient motion
 
-The Golden Comet Rain layer sits between the white or black page canvas and foreground content. Keep it viewport-fixed, decorative, and outside hit testing. The same palette and simulation apply to Auto, Light, and Dark. Keep cards, menus, media, the assistant, and the Signal Daily reading column opaque.
+The Golden Comet Rain layer sits between the white or black page canvas and foreground content. Keep it viewport-fixed, decorative, and outside hit testing. The same palette and simulation apply to Light and Dark. Keep cards, menus, media, the assistant, and the Signal Daily reading column opaque.
 
-The Appearance menu has a separate Pause or Resume comet animation action. The browser stores a pause under `kaushik:comet-motion`. Reduced motion takes priority. When the tab becomes hidden, the simulation stops until visibility returns. Route changes and theme changes preserve the existing canvas and simulation.
+The header's adjacent Pause or Resume comet animation button works by keyboard and touch. The browser stores a pause under `kaushik:comet-motion`. Reduced motion takes priority. When the tab becomes hidden, the simulation stops until visibility returns. Route changes and theme changes preserve the existing canvas and simulation.
 
 Tune density, speed, and color in `src/utils/goldenCometSimulation.ts`. The engine caches a warm tapered trail and a luminous amber-rimmed head in one sprite atlas. Keep case-study reading sections backed by the page color so movement stays in the open areas. Keep one engine instance and defer its chunk until after the window load event. Check actual composited visibility in both themes at the same viewport, verify keyboard and touch controls, and compare active and paused performance on the rendered portfolio.
 
