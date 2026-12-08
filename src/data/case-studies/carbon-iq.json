@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "CarbonIQ explores how to turn a footprint estimate into a concrete next step for someone who would otherwise receive a generic list of tips."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "CarbonIQ was built around a PromptWars sustainability challenge. Its quiz gives a visitor something concrete to discuss by connecting answers about daily habits to estimated footprint categories."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The browser holds questionnaire state and runs the estimate locally. An optional AI layer can support suggestions without owning the calculation."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "React captures the questionnaire and Zustand holds the answers. After checking that all required fields are present, calculateFootprint applies fixed factors to produce the baseline. Demo mode uses sample data, and personal challenge progress is tied to the browser."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Answer categories feed an annualized estimate and category breakdown. The ‘One Lever’ recommendation focuses on one selected area, and local logic remains useful when a provider is unavailable."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "An optional model can suggest next steps. Deterministic fallback recommendations leave the quiz useful when model output fails validation. The baseline remains an estimate from fixed factors, and the system has no application backend or customer database."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source contains tests for deterministic output, parsing, fallback and challenge interactions. Firebase Hosting is configured for the static SPA. The estimate has no regional calibration or validated uncertainty interval."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Estimates depend on questionnaire assumptions and factor provenance. They do not establish measured emissions or behavior change."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Documenting sources, units, and uncertainty for each factor would improve the explanation before any claim about actual avoided emissions."
+      ]
+    }
+  ]
+}
