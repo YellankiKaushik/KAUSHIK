@@ -1,0 +1,53 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The dashboard compares relative search interest to help readers explore how interest in products changes across a selected view."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The documented implementation is a Tableau workbook intended to present Google Trends data."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The portfolio identifies a Tableau workbook for comparing public interest in Google products over time. Google Trends is the source referenced by the case record. The workbook could not be inspected during research, so geography, time range and extraction parameters remain unknown."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The portfolio reference establishes the dashboard’s purpose and locator. Detailed sheets and calculated fields were unavailable for review."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Google Trends measures normalized search interest. A comparison can indicate relative patterns within its selected scope, while interpreting it as usage or market share would require different evidence."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Relative search interest does not establish market share, absolute volume, or usage."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "An authorized workbook extract and documented query parameters would make it possible to reproduce a chart and verify the calculator and visualization choices."
+      ]
+    }
+  ]
+}
