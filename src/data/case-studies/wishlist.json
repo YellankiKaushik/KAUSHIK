@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder wanted a consistent way to collect products from different stores, follow savings progress, and keep purchase decisions visible."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built WishList for personal use to keep ideas in a consistent format and make progress visible. He used it for a period, retired the deployment and released the source."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React application uses Supabase Auth, PostgreSQL policies, and private storage. Optional server-side extraction handles untrusted product links."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A signed-in user records an item manually or starts with a product URL. The form can request metadata through an authenticated TanStack Start server function. Saved records and savings activity use Supabase-backed storage."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The user can enter details manually or review fetched metadata. Items carry priority, budget, lifecycle, and savings state, with user-scoped storage and relationship checks."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Manual editing remains available when a source page has incomplete metadata. URL validation and user authentication have separate responsibilities. The inspected implementation uses ordinary application logic for tracking and calculations."
+      ]
+    },
+    {
+      "id": "contribution",
+      "title": "Contribution",
+      "paragraphs": [
+        "The builder describes it as a personal tool used for a period, then retired for personal use and released as source."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source includes Vitest cases for normalization, forms and savings behavior. Deployment guidance targets Vercel, while a current public demo remains unverified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Metadata extraction is best effort and depends on the external product page. There is no established commercial adoption."
+      ]
+    }
+  ]
+}
