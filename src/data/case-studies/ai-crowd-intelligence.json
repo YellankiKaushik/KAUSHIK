@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The challenge brief asked how to improve the experience of moving around a busy venue. The prototype applies that idea to a simulated temple visit."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The browser compares predefined route candidates. An Express endpoint can use Gemini to explain a recommendation after the deterministic ranking step."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The prototype starts with a destination, a predefined starting point and a Low, Normal or Peak crowd scenario. Browser code in app.js binds those controls. The route calculation in data.js applies the selected scenario to preset travel, crowding and wait estimates, then ranks the available paths."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "A visitor chooses a destination and starting point. Scenario-dependent weights adjust preset travel, congestion, and waiting estimates. The explanation layer can fail without changing the computed route."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The Express server serves the browser application and handles optional Gemini explanations. Route selection already exists when the explanation is requested, so provider failure leaves the chosen path visible. This separation makes route rankings reproducible given the same scenario."
+      ]
+    },
+    {
+      "id": "contribution",
+      "title": "Contribution",
+      "paragraphs": [
+        "Repository changes cover the browser interaction, route scoring, translations and the move to serving the app and explanation endpoint through Express."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The documented manual scenarios exercise the simulated venue. The repository advertises a Cloud Run deployment and screenshots record that URL historically. Sensor-based routing, on-site decisions and live occupancy validation remain outside the demonstrated scope."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The route scores describe a simulation. The prototype has no live occupancy feed, venue-wide routing, or field validation."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Scenario fixtures could verify route order, empty selections and a provider failure before adding live inputs."
+      ]
+    }
+  ]
+}
