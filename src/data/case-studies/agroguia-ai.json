@@ -1,0 +1,81 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Crop, soil, irrigation, and weather details are easier to act on when a farmer can view them together instead of repeating the same context for every question."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "AGROGUIA.AI started as a solo build for the OpenAI × Outskill AI Builders Hackathon. The dashboard gives a grower one place to record the context that a generic chat session would otherwise ask for repeatedly. Crop choice, soil, location and irrigation affect which advice is useful."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Next.js dashboard and advisory API share MongoDB-backed farmer profiles and history. OpenWeather enriches the request when available, and one OpenRouter completion produces proposed advisory sections."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "Registration and sign-in go through Next.js API routes. The server validates the request, checks the account, hashes passwords with bcrypt and uses a signed session cookie. When a grower asks a question, the advisory route reads the saved profile and attempts to resolve location and weather before assembling a single OpenRouter request."
+      ],
+      "steps": [
+        "Farmer profile and question",
+        "Weather enrichment",
+        "Model proposal",
+        "Response validation",
+        "Advisory history"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The API loads the saved profile, adds available weather observations, sends the prompt, and normalizes the returned JSON against application defaults before persisting and rendering it. The UI can display partial output when the provider omits a section."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The model proposes advice in named sections. The application validates and normalizes that response, fills missing sections with defaults and records the resulting advisory alongside prior requests. Weather enrichment is optional, so missing observations need not block the rest of the workflow."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "The original dashboard and advisory workflow preceded the Kisaan-Niti-AI refinement, which has a separate repository and a delegated weather tool."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The repository documents lint, type checking and build commands and describes Vercel deployment. The research did not establish field validation or a first-party automated advisory suite. The later Kisaan-Niti-AI code shares implementation patterns and moves weather lookup into a specialist tool. The two builds have separate event records."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The original prototype has no independently established agronomic or production validation. The guidance is informational."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "A useful next check would cover malformed model output, attribution of fallback text and explicit weather timestamps before testing advice with agricultural experts."
+      ]
+    }
+  ]
+}
