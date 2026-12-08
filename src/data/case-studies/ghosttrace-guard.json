@@ -1,0 +1,74 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A deletion ticket can say ‘complete’ while records still survive in exports, logs, replicas, or backups. The challenge asked for a traceable reconstruction from supplied evidence."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "GhostTrace Guard was built for HackerRank Orchestrate’s online data-deletion challenge. It reconstructs each case using the evidence that was available at a specified audit instant."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Python evidence pipeline resolves historical identity links and reconstructs case state at the requested time before applying policy and building ordered action plans."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The Python batch CLI loads cases, identity records, rules and evidence files. It processes cases in stable order, resolves relevant records against the audit time, then assembles a proposed disposition and structured output for verification."
+      ],
+      "steps": [
+        "Load audit cases",
+        "Reconstruct evidence at the audit time",
+        "Propose a disposition",
+        "Validate the output"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Strict mode requires proof for the proposed plan. Candidate mode can emit a best-effort file with uncertainty retained. Evidence locators and source checks remain attached to the decision."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Point-in-time handling matters because later events can change the apparent state of an earlier case. The documented full-dataset run used deterministic processing without model calls. Optional model integrations are separate from the release path shown here."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The documented candidate check passed basic output and citation checks but still failed required plan phases for three cases.",
+        "The repository documents Python tests, a public-sample scorer, two validation paths and release checksums. The independent phase gate rejected some plans, so the output illustrates a functioning reconstruction pipeline with unresolved contract edge cases."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The dataset is fictional and the pipeline audits evidence. It does not delete data or establish full hidden-case agreement."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Evidence conflicts and ambiguous identity transitions are the most valuable cases for further verification."
+      ]
+    }
+  ]
+}
