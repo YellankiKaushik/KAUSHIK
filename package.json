@@ -84,7 +84,7 @@
   },
   "overrides": {
     "eslint": {
-      "cross-spawn": "7.1.0"
+      "cross-spawn": "7.1.1"
     },
     "tailwindcss": {
       "sucrase": "3.35.1"
