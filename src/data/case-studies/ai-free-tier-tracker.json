@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "AI tools quote free tiers in unlike units, and those allowances can depend on reset schedules, billing conditions, or account type."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik drafted a technical plan for a personal project and built it with Codex. He released the tool so other developers could compare the terms of free access without reconstructing each vendor’s policy from scratch."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "Canonical YAML records pass schema and policy checks. Python scripts deterministically generate JSON indexes and interface inputs."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "Reviewed entries live as one YAML file per tool. Schema and custom checks run before generation of the index, reset calendar, README and browser JSON. The static browser dashboard reads that committed snapshot, including provenance and date fields."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Each record can carry units, recurrence, eligibility, source dates, and whether an exact number is public. The presentation keeps unlike quotas distinguishable rather than ranking them by raw quantity."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "An optional crawler can detect changes to source pages by comparing content hashes. Local Ollama extraction can suggest candidate updates for human review. These candidates never become canonical records without an editorial decision. This keeps automated extraction separate from publication."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The repository includes tests for schema, duplicates, index generation, reset rules, crawler state and model-assisted candidates. Scheduled workflows check staleness and source reachability. Eligibility conditions and quota changes still need confirmation with the vendor."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Provider terms can change. The documented checks apply to the cited observations and data revision."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Field-level diffs and dated alerts would make aging records easier to triage."
+      ]
+    }
+  ]
+}
