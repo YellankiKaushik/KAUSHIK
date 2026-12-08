@@ -1,0 +1,61 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "FitZone explores how a small gym could maintain a clear roster and notice membership renewals and expirations with a lightweight setup."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "The original idea was to give one gym a simple way to manage renewals and expirations. FitZone focuses on the roster and membership lifecycle. Fitness OS has a separate personal tracker and education focus."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React and TypeScript interface talks to a Google Apps Script service backed by a Google Sheet configured for one installation."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A browser interface submits roster changes to a Google Apps Script service backed by a single-installation Google Sheet. The administrative path checks permissions and validates changes before writing. Member lookup exposes a narrower set of status information."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Owner-facing roster operations and a limited membership lookup serve different workflows. Calendar-aware renewal logic handles expiry boundaries. Input and duplicate checks help keep the roster consistent."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Date-based renewal rules distinguish current membership from impending expiry. The single-installation design keeps the stack small, with operational limits tied to the platform and the configured installation."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The project documents test scenarios for membership rules, authorization, and recovery. Installation-specific release checks remain separate from synthetic tests.",
+        "The research documents synthetic tests for membership rules, authorization, and recovery. The former hosted demo is unavailable, and current production rollout remains unverified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "This is a single-gym prototype. Production operation would require an authorized installation and validation."
+      ]
+    }
+  ]
+}
