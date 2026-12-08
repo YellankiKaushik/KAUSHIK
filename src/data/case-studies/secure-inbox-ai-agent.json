@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The workflow supports triage and useful replies while keeping irreversible communication under a human’s control."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A reference implementation can operate on synthetic messages or one selected message through Gmail OAuth. Policy checks sit between model classification and draft creation."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The local demo takes synthetic messages through a mailbox boundary, classification and a draft policy. Deterministic checks recognize sensitive or suspicious requests, and an optional model can assist with classification or draft writing."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The app routes ambiguous cases for review, can create a draft, and handles uncertain replies from the draft endpoint so retries are inspectable. Sending email is outside the application interface."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Mailbox text is untrusted input. Policy and approval checks govern the result independently of any model suggestion. The Gmail adapter is intended to prepare drafts for review. It provides no automatic send workflow."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The available baseline is an offline demonstration. The repository includes evaluation fixtures and policy tests. The most recent documented review did not exercise a real mailbox or provider."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The live path needs explicit account access. Classification and suggested language require human review."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Repeatable offline fixtures can test ambiguous messages, guarded actions and what a reviewer sees when draft preparation fails."
+      ]
+    }
+  ]
+}
