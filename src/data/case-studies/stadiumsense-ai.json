@@ -1,0 +1,61 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The simulation explores distinct workflows for fans, volunteers, and operations teams using one fictional venue."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik describes StadiumSense as a personal prototype associated with a challenge prompt. He reports building it without submitting it."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A typed Next.js app models the venue as a graph. A Dijkstra-based planner adjusts route eligibility and cost for closure, access, congestion, and other preferences."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A fan enters a destination and accessibility preferences in a Next.js role page. The request is validated and falls back to a deterministic intent when provider output cannot be used. A graph supplies routes through the fictional venue, and the SVG map visualizes the path."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "A fan requests a route, volunteers can record an incident, and an operations view supplies scenario state. If AI interprets a request, deterministic logic still chooses the path."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Route restrictions such as closures and stairs are calculated by the application, while optional AI helps interpret a request or explain the result. Local storage and BroadcastChannel coordinate demonstration state across browser views."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "A scripted evaluation surface demonstrates representative route cases.",
+        "The repository contains graph, routing, scenario overlay and parser/fallback tests along with health and deployment check scripts. No live venue feeds, operational dispatch or medical response are established."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Venue and incident data are fictional. The owner retained the prototype without filing a competition submission."
+      ]
+    }
+  ]
+}
