@@ -1,5 +1,17 @@
 # Development Changelog
 
+## 2026-12-08 | Engineering case studies
+
+- Expanded the 45 Level 3 narratives with project-specific engineering context, workflow and validation. Added stable heading links, optional ordered workflow figures and one lazy content file per route.
+- Kept the six homepage selections, archive controls, limited disclosure rules and both deployment bases. Canonical research remains separate from the website data.
+
+## 2026-12-08 | Two-state appearance and showcase QA
+
+- Set Light as the first-visit default. Added a direct 44px moon and sun switch, migrated invalid saved preferences to Light and kept the Golden Comet pause control available as a separate header button.
+- Applied the saved theme before first paint on both hosting bases. Updated the corresponding startup script hashes and retained the existing security policy.
+- Scoped the `cross-spawn` 7.1.1 repair to ESLint. Both audit scopes reported zero vulnerabilities.
+- Passed both production builds, both TypeScript checks, ESLint, 50 Node tests and eight tests against Vercel's packaged assistant. Chrome verified direct loads and refresh for all 45 project routes on both bases, plus appearance, archive state, newsletter fixtures, MiniMe and Golden Comet. [Appearance design and maintenance](docs/portfolio-design/KAUSHIK_DESIGN_SYSTEM.md#appearance-preference)
+
 ## 2026-12-03 | Mobile section navigation
 
 - Keep the mobile menu open through touch activation when the summary loses focus. Close it on selection, outside tap or focus, Escape, and desktop breakpoint changes. Keep the open menu above the assistant launcher in short viewports.
