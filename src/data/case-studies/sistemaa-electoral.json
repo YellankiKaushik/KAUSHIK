@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The project explores how a first-time voter could work through a complex procedural topic as a sequence of short questions."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A browser chat interface calls an Express service with a staged rule engine, keyword intent handling, translation, and an optional Gemini path for selected questions."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A browser sends the current step, language and question to the Express chat route. The service picks from stages for election basics, importance, timing, process and a practical checklist. Intent and confusion checks can respond to detours without losing the structured sequence."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The guided stages preserve the educational sequence. Localization and provider-backed responses handle additional inputs, while base step guidance remains available separately."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Scripted content remains the baseline. Translation and an optional Gemini response support selected requests. Guidance uses generic education material, so locations, deadlines and eligibility should be confirmed through authoritative election resources."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source includes limited scratch checks and a Dockerfile for the documented Cloud Run target. It has no established maintained automated test suite for the entire learning sequence."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The prototype provides educational guidance. It does not determine voter eligibility or replace official instructions."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Locale-specific fixtures and verified dated references would be useful before expanding the coverage."
+      ]
+    }
+  ]
+}
