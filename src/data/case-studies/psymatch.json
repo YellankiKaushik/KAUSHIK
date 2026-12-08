@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "An independent experiment in expressing similarities between two sample personality profiles."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik describes the project as a curiosity-driven experiment. It asks whether a simple similarity calculation can turn questionnaire responses into a clear matching demonstration."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The browser demo computes sample scoring, and a separate backend tree contains related API code."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The browser converts selected responses into feature vectors, excludes the current user and ranks the remaining sample profiles by cosine similarity. A separate FastAPI and SQLAlchemy path has its own routers and persistence setup."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Questionnaire answers are reduced to feature values, then compared and shown as a readable result. The two source surfaces can be reviewed independently."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The visible demo calculates scores in the browser. The available evidence does not establish that the backend powers that ranking or that the questionnaire measures psychological compatibility."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "A production link between the two surfaces and a validated assessment method have not been established."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Zero-vector, missing-value and sorting fixtures would make the limitations visible before any experiment involving real profiles."
+      ]
+    }
+  ]
+}
