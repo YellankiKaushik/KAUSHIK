@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A celebration planner needs suggestions that can be revised and checked before they affect the working plan."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "UtsavOS grew out of a PromptWars event-planning brief covering celebrations and community gatherings. It gives an organizer a structured place to develop the event plan."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The original Next.js application separates generated drafts from domain entities such as tasks, guest information, vendor options, and budgets."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "An authenticated user selects a workspace and event, then submits a planning request through a versioned Next.js API. The application validates the session, event and input fields. Domain rules and application modules shape the resulting event draft for the user to review."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "A structured brief produces editable suggestions. The application validates proposed changes before applying them to user-controlled planning state."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Time zones, event type, audience and preferences belong to the event context. A generated schedule or estimate remains a proposal, with the organizer responsible for checking feasibility before using it."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Original full-stack planning prototype",
+        "Later static showcase with a reduced scope"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "A dated release handoff documents a Vercel candidate, a successful build and CI at that revision. Current provider availability and real organizer adoption were outside that evidence."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The planner does not book vendors or make payments. The static showcase does not provide the original backend features."
+      ]
+    }
+  ]
+}
