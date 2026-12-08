@@ -8,6 +8,7 @@ export default function ScrollToTop() {
   const navigate = useNavigate();
   const navigation = useNavigationType();
   const archive = Boolean(matchPath("/projects", pathname));
+  const pageViewSearch = archive ? "" : search;
   const lastPath = useRef(pathname);
   const legacyRedirect = useRef(false);
   const archivePositions = useRef(new Map<string, { top: number; focusId?: string }>());
@@ -25,6 +26,7 @@ export default function ScrollToTop() {
     const intentional = !legacyRedirect.current && !changedPage && navigation !== "POP" && pathname === "/";
     legacyRedirect.current = false;
     const saved = archive && navigation === "POP" ? archivePositions.current.get(key) : undefined;
+    if (archive && !changedPage && !target && !saved) return;
     if (target) {
       focusAnchor(target, intentional);
     } else {
@@ -57,10 +59,10 @@ export default function ScrollToTop() {
     let current = true;
     // Route effects update the title in the same commit.
     queueMicrotask(() => {
-      // Routes have no query-driven content. Keep visitor-provided URL values out of analytics.
+      // Keep visitor-provided search and filter values out of analytics.
       if (current) trackPageView(window.location.pathname, document.title);
     });
     return () => { current = false; };
-  }, [pathname, search]);
+  }, [pathname, pageViewSearch]);
   return null;
 }

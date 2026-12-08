@@ -1,45 +1,137 @@
-import { useEffect } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { getAvailableProjectDemo, projects } from "@/data/projects";
-import { DetailLayout, DetailSection } from "@/components/DetailContent";
+import { lazy, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { projectCatalog } from "@/data/projectCatalog";
+import { caseStudyLoaders, type CaseStudySection } from "@/data/projectCaseStudies";
+import { projectTaxonomy } from "@/data/projectTaxonomy";
+import { DetailLayout } from "@/components/DetailContent";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
-import { isProjectImageAvailable } from "@/utils/projectMedia";
+import { getProjectImageUrl, isProjectImageAvailable } from "@/utils/projectMedia";
 import NotFound from "./NotFound";
+import "./projects.css";
+
+const bySlug = new Map(projectCatalog.map(project => [project.slug, project]));
+
+type StudyLinks = { events?: boolean; related: boolean; archiveState: unknown };
+
+function StudyContent({ sections, events, related, archiveState }: StudyLinks & { sections: readonly CaseStudySection[] }) {
+  const links = [
+    ...sections.map(({ id, title }) => ({ id, title })),
+    ...(events ? [{ id: "event-context", title: "Event context" }] : []),
+    ...(related ? [{ id: "related-work", title: "Related work" }] : []),
+  ];
+  return <>
+    <nav className="project-study-nav" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>{links.map(({ id, title }) => <li key={id}>
+        <Link className="text-link" to={{ hash: "#" + id }} state={archiveState} replace>{title}</Link>
+      </li>)}</ul>
+    </nav>
+    {sections.map(section => <section className="project-study-section" key={section.id} aria-labelledby={section.id}>
+      <h2 className="record-title professional-subheading" id={section.id} tabIndex={-1}>{section.title}</h2>
+      {section.paragraphs?.map(paragraph => <p key={paragraph} className="copy">{paragraph}</p>)}
+      {section.items?.length ? <ul className="project-study-milestones">
+        {section.items.map(item => <li key={item}>{item}</li>)}
+      </ul> : null}
+      {section.steps?.length ? <figure className="project-study-flow">
+        <figcaption>Workflow at a glance</figcaption>
+        <ol>{section.steps.map(step => <li key={step}>{step}</li>)}</ol>
+      </figure> : null}
+    </section>)}
+  </>;
+}
+
+function StudyUnavailable() {
+  return <section className="project-study-section">
+    <h2 className="record-title professional-subheading">Case study unavailable</h2>
+    <p className="copy">Reload this page to try loading the engineering sections again.</p>
+  </section>;
+}
+
+const narratives = new Map(Object.entries(caseStudyLoaders).map(([slug, load]) => [
+  slug,
+  lazy(async () => {
+    try {
+      const { sections } = await load();
+      return { default: (props: StudyLinks) => <StudyContent {...props} sections={sections} /> };
+    } catch {
+      return { default: StudyUnavailable };
+    }
+  }),
+]));
+
+function ProjectFigure({ url, alt, caption }: { url: string; alt: string; caption?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <figure className="project-figure">
+    <img src={url} alt={alt} width="1600" height="900" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    {caption && <figcaption className="muted">{caption}</figcaption>}
+  </figure>;
+}
 
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
   const fromArchive = state?.fromProjectArchive === true;
-  const project = projects.find(entry => entry.slug === slug);
+  const archiveSearch = fromArchive && typeof state.archiveSearch === "string" && state.archiveSearch.startsWith("?") ? state.archiveSearch : "";
+  const project = slug ? bySlug.get(slug) : undefined;
   useEffect(() => {
-    if (project) setPageSeo(project.title + " | Kaushik Yellanki", project.description, "/project/" + project.slug);
+    if (project) setPageSeo(`${project.title} | Kaushik Yellanki`, project.description, project.limited ? null : `/project/${project.slug}`);
   }, [project]);
-  if (!project) return <NotFound title="Project not found" to="/#projects" label="Selected work" />;
-  const study = project.caseStudy;
-  const images = [...new Set([project.image, ...(project.screenshots || [])])].filter(isProjectImageAvailable);
-  return <DetailLayout back={fromArchive ? "/projects" : "/#projects"} label={fromArchive ? "Back to All Projects" : "Selected work"}
+
+  if (!project) return <NotFound title="Project not found" to="/projects" label="All Projects" />;
+  const Narrative = narratives.get(project.slug);
+  const { classification } = project;
+  const context = [...classification.origin.map(value => projectTaxonomy.origin[value]),
+    ...classification.status.filter(value => value !== "unspecified").map(value => projectTaxonomy.status[value])];
+  const images = (project.media ?? []).map(item => ({ ...item, url: getProjectImageUrl(item.file) }))
+    .filter(item => isProjectImageAvailable(item.url));
+  const related = (project.related ?? []).map(id => bySlug.get(id)).filter(entry => entry !== undefined);
+  const backToArchive = fromArchive || !project.featured;
+
+  return <DetailLayout back={backToArchive ? `/projects${archiveSearch}` : "/#projects"} label={backToArchive ? "Back to All Projects" : "Selected work"}
     onBack={fromArchive ? event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       navigate(-1);
     } : undefined}>
-    <header className="detail-heading"><p className="eyebrow">Project case study</p><h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{project.title}</h1>
+    <header className="detail-heading project-study-heading">
+      <p className="eyebrow">Project case study</p>
+      <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{project.title}</h1>
       <p className="prose-lead">{project.description}</p>
-      <div className="project-links mt-3">{[[project.github,"GitHub repository","github"],[getAvailableProjectDemo(project),"Live demo","live_demo"],[project.medium,"Medium write-up","medium"]].map(([url,label,destination]) =>
-        url && <a key={label} className="text-link" href={url} target="_blank" rel="noopener noreferrer"
-          onClick={() => trackEvent("project_outbound_click", { location:"project_detail", project_slug:project.slug, project_title:project.title, destination })}>{label} ↗</a>)}</div>
-      {project.demoUnavailable && <p className="muted mt-2">The hosted demo is currently unavailable.</p>}
+      {(context.length > 0 || project.date) && <p className="project-study-meta">{[...context, project.date?.label].filter(Boolean).join(" · ")}</p>}
+      {project.technologies.length > 0 && <ul className="project-tech-tags" aria-label="Technologies">
+        {project.technologies.map(technology => <li key={technology}>{technology}</li>)}
+      </ul>}
+      {project.references && <div className="project-links project-study-links">
+        {project.references.map(reference => <a key={reference.url} className="text-link" href={reference.url} target="_blank" rel="noopener noreferrer"
+          onClick={() => trackEvent("project_outbound_click", { location: "project_detail", project_slug: project.slug, project_title: project.title, destination: reference.kind === "source" ? "github" : reference.kind === "demo" ? "live_demo" : "reference" })}>
+          {reference.label}{reference.license && ` · ${reference.license}`} <ArrowUpRight size={15} aria-hidden="true" />
+        </a>)}
+      </div>}
+      {project.unavailableDemo && <p className="muted mt-2">The hosted demo is currently unavailable.</p>}
     </header>
-    {images.map((url,i) => <img src={url} key={url} alt={project.title + " screenshot " + (i+1)} loading="lazy" decoding="async" className="mb-6 rounded-lg" />)}
-    <DetailSection title="Overview" content={project.overview} /><DetailSection title="The problem" content={project.problem} />
-    <DetailSection title="Implementation" content={project.solution} /><DetailSection title="Highlights" content={project.highlights} />
-    <DetailSection title="Technology" content={project.techStack.join(" · ")} />
-    <DetailSection title="Results" content={project.results} /><DetailSection title="Why it matters" content={study?.whyItMatters} />
-    <DetailSection title="Architecture" content={study?.architecture} /><DetailSection title="Workflow" content={study?.workflow} />
-    <DetailSection title="Key features" content={study?.features} /><DetailSection title="My contribution" content={study?.myContribution} />
-    <DetailSection title="Challenges" content={study?.challenges} /><DetailSection title="How I solved them" content={study?.howISolved} />
-    <DetailSection title="What I learned" content={study?.learnings} /><DetailSection title="Limitations" content={study?.limitations} />
+    {images.length > 0 ? images.map(item => <ProjectFigure key={item.url} url={item.url} alt={item.alt} caption={item.caption} />)
+      : <p className="project-study-media-note"><ImageIcon size={17} aria-hidden="true" /> Screenshot unavailable</p>}
+    {Narrative ? <Narrative events={Boolean(project.events?.length)} related={related.length > 0} archiveState={state} /> : <StudyUnavailable />}
+    {project.events?.length ? <section className="project-study-section" aria-labelledby="event-context">
+      <h2 className="record-title professional-subheading" id="event-context" tabIndex={-1}>Event context</h2>
+      <ul className="project-context-list">
+        {project.events.map(event => <li key={event.name}>
+          <h3>{event.url ? <a className="text-link" href={event.url} target="_blank" rel="noopener noreferrer">{event.name}<ArrowUpRight size={15} aria-hidden="true" /></a> : event.name}</h3>
+          <p className="copy">{event.context}</p>
+        </li>)}
+      </ul>
+    </section> : null}
+    {related.length > 0 && <section className="project-study-section" aria-labelledby="related-work">
+      <h2 className="record-title professional-subheading" id="related-work" tabIndex={-1}>Related work</h2>
+      <ul className="project-context-list">
+        {related.map(entry => <li key={entry.slug}><h3><Link className="text-link" to={`/project/${entry.slug}`}>{entry.title}</Link></h3>
+          <p className="copy">{entry.description}</p></li>)}
+      </ul>
+    </section>}
+    {!backToArchive && <Link className="text-link project-archive-return" to="/projects">Explore All Work</Link>}
   </DetailLayout>;
 }

@@ -14,7 +14,9 @@ const { StaticRouter } = "StaticRouter" in Router ? Router : await import("react
 let vite;
 let fixtureVite;
 let PortfolioPages;
-let archiveProjects;
+let projectCatalog;
+let caseStudyLoaders;
+let buildDiscovery;
 let projects;
 let experiences;
 let challenges;
@@ -40,6 +42,8 @@ const publishedFixture = {
 };
 
 const makeServer = (plugins = [], subscribeUsername = "") => createServer({
+  // Keep both SSR fixtures separate from the assistant tests and the normal Vite cache.
+  cacheDir: plugins.length ? "node_modules/.vite-newsletter-fixture" : "node_modules/.vite-portfolio-refinements",
   plugins: [{
     // The home route's media initializes browser playback state during rendering.
     name: "test-static-hero-media",
@@ -57,7 +61,10 @@ const makeServer = (plugins = [], subscribeUsername = "") => createServer({
 before(async () => {
   vite = await makeServer();
   ({ PortfolioPages } = await vite.ssrLoadModule("/src/App.tsx"));
-  ({ archiveProjects, projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
+  ({ projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
+  ({ projectCatalog } = await vite.ssrLoadModule("/src/data/projectCatalog.ts"));
+  ({ caseStudyLoaders } = await vite.ssrLoadModule("/src/data/projectCaseStudies.ts"));
+  ({ buildDiscovery } = await vite.ssrLoadModule("/src/utils/projectDiscovery.ts"));
   ({ experiences } = await vite.ssrLoadModule("/src/data/experiences.ts"));
   ({ challenges } = await vite.ssrLoadModule("/src/data/challenges.ts"));
   ({ getPortfolioAnswer } = await vite.ssrLoadModule("/src/utils/portfolioChatbotEngine.ts"));
@@ -111,28 +118,82 @@ test("homepage renders the restored records and the six aligned sibling sections
   assert.match(home, /class="wrap contact-content"/);
 });
 
-test("the archive includes the reviewed additions and all ten detail routes still render", async () => {
+test("the archive maps the complete runtime catalog, and all engineering details render", async () => {
   const archive = await renderRoute("/projects");
   assert.match(archive, /<h1[^>]*>All Projects<\/h1>/);
   assert.match(archive, /href="\/KAUSHIK\/#projects"[^>]*>.*Back to Portfolio/);
-  assert.deepEqual(displayedProjects(archive), ["agroguia-ai", "youtube-review", "hazlo", "ai-crowd-intelligence", "sistemaa-electoral", "gym-membership", "krishi-seva", "psymatch", "vaaniplan", "google-product-analysis"]);
+  const slugs = projectCatalog.map(project => project.slug);
+  assert.equal(new Set(slugs).size, 45);
+  assert.deepEqual(Object.keys(caseStudyLoaders).sort(), [...slugs].sort());
+  assert.deepEqual(displayedProjects(archive), slugs);
   assert.match(archive, /href="https:\/\/github\.com\/YellankiKaushik\/Similarity-Dating-Platform"/);
-  assert.match(archive, /href="https:\/\/public\.tableau\.com\/app\/profile\/yellanki\.kaushik\/viz\/PublicInterestAnalysisofGoogleProducts\/Dashboard2"/);
-  assert.equal(archiveProjects.length, 10);
   assert.doesNotMatch(archive, /id="contact"/);
   assert.equal(projects.length, 10);
-  for (const project of projects) {
+  assert.ok(projects.every(project => slugs.includes(project.slug)));
+  for (const project of projectCatalog) {
     const detail = await renderRoute(`/project/${project.slug}`);
-    assert.match(detail, /The problem/, project.slug);
+    assert.match(detail, /<h2[^>]*>Architecture<\/h2>/, project.slug);
+    assert.match(detail, /aria-label="On this page"/, project.slug);
     assert.match(detail, /id="contact"/, project.slug);
+    for (const related of project.related ?? []) assert.ok(slugs.includes(related) && related !== project.slug);
+    assert.doesNotMatch(detail, /Gym-Membership\.git|\/projects detailed research\/|[A-Z]:\\Users\\|60-70%|about 50%/i);
+    if (project.limited) assert.ok(!project.references?.length, project.slug);
   }
+});
+
+test("published case study chapters have stable unique anchors and meaningful content", async () => {
+  for (const project of projectCatalog) {
+    const { sections } = await caseStudyLoaders[project.slug]();
+    const ids = sections.map(section => section.id);
+    assert.equal(new Set(ids).size, ids.length, project.slug);
+    for (const required of ["architecture", "workflow", "implementation", "limitations"]) assert.ok(ids.includes(required), project.slug);
+    for (const section of sections) {
+      assert.match(section.id, /^[a-z]+(?:-[a-z]+)*$/);
+      assert.ok(!["event-context", "related-work"].includes(section.id));
+      assert.ok(section.title.trim());
+      assert.ok([...(section.paragraphs ?? []), ...(section.items ?? [])].some(value => value.trim()));
+      if (section.steps) assert.ok(section.steps.length > 1);
+    }
+    assert.doesNotMatch(JSON.stringify(sections),
+      /projects detailed research|redesign\.local|[A-Z]:\\+Users\\|(?:ghp_|github_pat_|sk-or-v1-)[a-z\d_-]{16,}|BEGIN .*PRIVATE KEY/i);
+    for (const { url } of project.references ?? []) assert.equal(new URL(url).protocol, "https:");
+    if (project.limited) assert.doesNotMatch(JSON.stringify(sections), /https?:\/\/|@|\breceipt id\b/i, project.slug);
+  }
+});
+
+test("project discovery combines search with OR within groups and AND across groups", () => {
+  const discovery = buildDiscovery(projectCatalog);
+  const run = params => discovery.search(new URLSearchParams(params)).projects;
+  assert.deepEqual(run("q=++gEmMa-4-e4b++").map(project => project.slug), ["local-ai-side-panel"]);
+  assert.ok(run("q=NODE.js").some(project => project.slug === "switchforge"));
+  assert.ok(run("q=python3").some(project => project.slug === "ghosttrace-guard"));
+  const selected = run("specialty=agents&specialty=analytics&origin=hackathon");
+  assert.ok(selected.some(project => project.slug === "loadguard-3d"));
+  assert.ok(selected.some(project => project.slug === "carbon-iq"));
+  assert.ok(!selected.some(project => project.slug === "kisaan-niti-ai"));
+  assert.deepEqual(run("q=CarbonIQ&specialty=agents&origin=hackathon"), []);
+  assert.ok(run("technology=ollama").some(project => project.slug === "local-ai-side-panel"));
+  assert.deepEqual(run("sort=__proto__&origin=invalid"), projectCatalog);
+});
+
+test("project ordering is stable and places unknown chronology last in both directions", () => {
+  const discovery = buildDiscovery(projectCatalog);
+  const run = sort => discovery.search(new URLSearchParams({ sort })).projects;
+  assert.deepEqual(run("featured").slice(0, 6).map(project => project.featured), [1, 2, 3, 4, 5, 6]);
+  const known = projectCatalog.filter(project => project.date).length;
+  for (const sort of ["oldest", "newest"]) assert.ok(run(sort).slice(known).every(project => !project.date));
+  assert.equal(run("oldest")[0].slug, "winequality");
+  assert.equal(run("newest")[0].slug, "switchforge");
+  assert.deepEqual(run("az"), [...run("za")].reverse());
 });
 
 test("project details show the return link for the visitor's collection", async () => {
   const direct = await renderRoute("/project/hazlo");
   assert.match(direct, /href="\/KAUSHIK\/#projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Selected work<\/a>/);
-  const fromArchive = await renderRoute("/project/hazlo", PortfolioPages, "/KAUSHIK/", { fromProjectArchive: true });
-  assert.match(fromArchive, /href="\/KAUSHIK\/projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
+  const fromArchive = await renderRoute("/project/hazlo", PortfolioPages, "/KAUSHIK/", { fromProjectArchive: true, archiveSearch: "?q=notion&sort=az" });
+  assert.match(fromArchive, /href="\/KAUSHIK\/projects\?q=notion&amp;sort=az"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
+  const archiveProjectDirect = await renderRoute("/project/loadguard-3d");
+  assert.match(archiveProjectDirect, /href="\/KAUSHIK\/projects"[^>]*>[^<]*<svg[^>]*>[\s\S]*?<\/svg>Back to All Projects<\/a>/);
 });
 
 test("both deployment bases retain all eight homepage anchors and the missing-page return link", async () => {
@@ -147,16 +208,18 @@ test("both deployment bases retain all eight homepage anchors and the missing-pa
   }
 });
 
-test("unavailable project demos leave the original source and case study available", async () => {
+test("unavailable demos stay hidden while cleared public source remains available", async () => {
   const home = await renderRoute("/");
   const archive = await renderRoute("/projects");
   const unavailable = projects.filter(project => project.demoUnavailable);
   assert.deepEqual(unavailable.map(project => project.slug), ["ai-crowd-intelligence", "sistemaa-electoral", "gym-membership"]);
   for (const project of unavailable) {
     const detail = await renderRoute(`/project/${project.slug}`);
-    assert.ok(project.live);
-    for (const html of [home, archive, detail]) assert.ok(!html.includes(`href="${project.live}"`));
-    assert.ok(detail.includes(`href="${project.github}"`));
+    const summary = projectCatalog.find(entry => entry.slug === project.slug);
+    if (project.live) for (const html of [home, archive, detail]) assert.ok(!html.includes(`href="${project.live}"`));
+    assert.ok(!summary.references?.some(reference => reference.kind === "demo"));
+    if (summary.limited) assert.equal(project.github, "");
+    else assert.ok(detail.includes(`href="${summary.references.find(reference => reference.kind === "source").url}"`));
     assert.match(detail, /The hosted demo is currently unavailable/);
   }
   const challenge = challenges.find(entry => entry.relatedProjectSlug === "ai-crowd-intelligence");
@@ -236,7 +299,8 @@ test("the sitemap lists the archive and each public case study", async () => {
   for (const challenge of challenges) {
     assert.equal(paths.includes("/challenges/" + challenge.slug), challenge.dataStatus === "verified", challenge.slug);
   }
-  for (const project of archiveProjects) assert.ok(paths.includes(`/project/${project.slug}`), project.slug);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const project of projectCatalog) assert.equal(paths.includes(`/project/${project.slug}`), !project.limited, project.slug);
 });
 
 test("the existing Pages fallback reconstructs the archive path on direct load", async () => {

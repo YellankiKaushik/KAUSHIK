@@ -132,13 +132,12 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
 
     await page.mouse.move(4, 180);
     await waitMotion(page, "walk");
-    const appearance = page.getByRole("button", { name: /^Appearance:/ });
-    for (const theme of ["Dark", "Light", "Auto"]) {
+    const appearance = page.getByRole("switch", { name: "Dark mode" });
+    for (const theme of ["Dark", "Light"]) {
       await appearance.press("Enter");
-      await page.getByRole("menuitemradio", { name: new RegExp(`^${theme}`) }).click();
       assert.equal(await sprite.evaluate(el => el === window.qaMiniMe), true);
-      if (theme !== "Auto") assert.equal(await page.locator("html").getAttribute("data-theme"), theme.toLowerCase());
-      if (process.env.MINIME_SCREENSHOTS && extensive && theme !== "Auto") {
+      await page.locator(`html[data-theme="${theme.toLowerCase()}"]`).waitFor();
+      if (process.env.MINIME_SCREENSHOTS && extensive) {
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         await page.mouse.move(565, 780);
         await waitMotion(page, "idle");
@@ -151,11 +150,9 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
 
     const frames = await page.evaluate(() => window.qaComets.frames);
     await page.waitForFunction(before => window.qaComets.frames > before + 3, frames);
-    await appearance.press("Enter");
-    await page.getByRole("menuitem", { name: "Pause comet animation" }).click();
+    await page.getByRole("button", { name: "Pause comet animation" }).press("Enter");
     assert.equal(await page.locator(".golden-comet-background").getAttribute("data-running"), null);
-    await appearance.press("Enter");
-    await page.getByRole("menuitem", { name: "Resume comet animation" }).click();
+    await page.getByRole("button", { name: "Resume comet animation" }).press("Enter");
     await page.locator(".golden-comet-background[data-running]").waitFor();
 
     await page.locator("a[href$='/projects']").first().click();

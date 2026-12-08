@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 
 const selector = ".golden-comet-background";
 const motionKey = "kaushik:comet-motion";
-const trigger = page => page.getByRole("button", { name: /^Appearance:/ });
-const motion = (page, name) => page.getByRole("menuitem", { name, exact: true });
+const trigger = page => page.getByRole("switch", { name: "Dark mode" });
+const motion = (page, name) => page.getByRole("button", { name, exact: true });
 
 export async function observeComets(context) {
   await context.addInitScript(() => {
@@ -27,8 +27,9 @@ async function watchProgress(page) {
 }
 
 async function theme(page, label) {
-  await trigger(page).click();
-  await page.getByRole("menuitemradio", { name: new RegExp(`^${label}`) }).click();
+  const dark = label === "Dark";
+  if ((await trigger(page).getAttribute("aria-checked") === "true") !== dark) await trigger(page).click();
+  await page.locator(`html[data-theme="${label.toLowerCase()}"]`).waitFor();
 }
 
 async function expectStopped(page) {
@@ -74,7 +75,7 @@ export async function checkCometBehavior(browser, root, pages) {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await watchProgress(page);
-    await theme(page, "Auto");
+    await theme(page, "Light");
     await watchProgress(page);
     await page.locator(".pub-link").click();
     await page.getByRole("heading", { name: "Signal Daily", level: 1 }).waitFor();
@@ -85,27 +86,22 @@ export async function checkCometBehavior(browser, root, pages) {
     // toDataURL uses the same context internally. Only the engine requests getContext.
     assert.equal(await page.evaluate(() => window.qaComets.contexts), 1);
 
-    await trigger(page).press("Enter");
-    const appearanceMenu = page.getByRole("menu", { name: "Appearance" });
-    await appearanceMenu.waitFor();
-    await appearanceMenu.getByRole("menuitemradio").and(page.locator(":focus")).waitFor();
-    await page.keyboard.press("End");
+    await trigger(page).focus();
+    await page.keyboard.press("Tab");
     const pause = motion(page, "Pause comet animation");
     await pause.and(page.locator(":focus")).waitFor();
     assert.equal(await pause.evaluate(el => el === document.activeElement), true);
     await page.keyboard.press("Enter");
-    await trigger(page).and(page.locator(":focus")).waitFor();
-    assert.equal(await trigger(page).evaluate(el => el === document.activeElement), true);
+    await motion(page, "Resume comet animation").and(page.locator(":focus")).waitFor();
     await expectStopped(page);
     assert.equal(await canvas.evaluate(el => getComputedStyle(el).visibility), "hidden");
     assert.equal(await page.evaluate(key => localStorage.getItem(key), motionKey), "paused");
-    await theme(page, "Light");
+    await theme(page, "Dark");
     await expectStopped(page);
     await page.reload();
     await canvas.waitFor({ state: "attached" });
     assert.equal(await canvas.getAttribute("width"), "1");
     await expectStopped(page);
-    await trigger(page).click();
     await motion(page, "Resume comet animation").click();
     await watchProgress(page);
 
@@ -116,9 +112,7 @@ export async function checkCometBehavior(browser, root, pages) {
       return el.toDataURL();
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await trigger(page).click();
-    assert.equal(await motion(page, "Comet animation off (reduced motion)").getAttribute("aria-disabled"), "true");
-    await page.keyboard.press("Escape");
+    assert.equal(await motion(page, "Comet animation off (reduced motion)").isDisabled(), true);
     assert.equal(await canvas.evaluate(el => el.toDataURL()), retained);
     await page.evaluate(() => {
       Reflect.deleteProperty(document, "hidden");
@@ -152,10 +146,8 @@ export async function checkCometBehavior(browser, root, pages) {
     assert.deepEqual(await canvas.evaluate(el => [el.width, el.height]), [585, 1266]);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => document.querySelector(".golden-comet-background")?.width === 1266);
-    await trigger(page).tap();
     await motion(page, "Pause comet animation").tap();
     await expectStopped(page);
-    await trigger(page).tap();
     await motion(page, "Resume comet animation").tap();
     await watchProgress(page);
   } finally {
@@ -174,9 +166,8 @@ export async function checkCometBehavior(browser, root, pages) {
     const page = await unsupported.newPage();
     await page.goto(root.href);
     await page.getByRole("heading", { level: 1, name: "Kaushik Yellanki" }).waitFor();
-    await trigger(page).click();
-    assert.equal(await motion(page, "Comet animation unavailable").getAttribute("aria-disabled"), "true");
-    await page.keyboard.press("Escape");
+    await motion(page, "Comet animation unavailable").waitFor();
+    assert.equal(await motion(page, "Comet animation unavailable").isDisabled(), true);
     await page.locator(".pub-link").click();
     await page.getByRole("heading", { level: 1, name: "Signal Daily" }).waitFor();
   } finally {

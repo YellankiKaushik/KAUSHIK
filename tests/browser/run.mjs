@@ -274,7 +274,7 @@ async function checkNavigationAndRoutes(page) {
 
   await page.getByRole("link", { name: "Explore More of My Work" }).click();
   await heading(page, "All Projects").waitFor();
-  assert.equal(await page.locator(".archive-grid .project-feature").count(), 10);
+  assert.equal(await page.locator(".archive-grid .project-feature").count(), 45);
   assert.equal(await rail.count(), 0);
   const caseStudy = page.locator("#archive-hazlo");
   await caseStudy.scrollIntoViewIfNeeded();
@@ -344,7 +344,7 @@ async function checkDirectRoutes(page, base) {
   await goto(page, "projects", base);
   await heading(page, "All Projects").waitFor();
   const projects = await details(page.locator(".archive-grid").getByRole("link", { name: /^Read case study for / }), "Read case study for ");
-  assert.equal(projects.length, 10);
+  assert.equal(projects.length, 45);
   await goto(page, "experience/challenge-participation", base);
   await heading(page, "Challenges & participation").waitFor();
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href ===
@@ -367,6 +367,95 @@ async function checkDirectRoutes(page, base) {
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href === "https://kaaush.vercel.app/" &&
     !document.querySelector('meta[name="robots"]'));
   console.log(`Direct load, refresh and CSP checks at ${base.pathname}: ${projects.length} case studies, ${roles.length} experience details, ${challenges.length} challenge details`);
+}
+
+async function checkProjectDiscovery(page, base) {
+  await goto(page, "projects?sort=az", base);
+  await heading(page, "All Projects").waitFor();
+  const archive = page.locator(".project-archive");
+  const search = archive.getByRole("searchbox", { name: "Search projects" });
+  const cards = archive.locator(".archive-grid article");
+  const results = archive.getByRole("status");
+  const waitForCount = count => page.waitForFunction(expected =>
+    document.querySelector('.project-archive [role="status"]')?.textContent === expected, `${count} of 45 projects`);
+  assert.equal(await cards.count(), 45);
+  assert.equal(await results.textContent(), "45 of 45 projects");
+  await archive.locator(".project-filters > summary").press("Enter");
+  await archive.locator(".project-filter-group > summary").filter({ hasText: "Specialization" }).press("Enter");
+  const agentFilter = archive.getByRole("checkbox", { name: /^Agentic systems/ });
+  await agentFilter.click();
+  await page.waitForURL(url => url.searchParams.get("specialty") === "agents");
+  assert.equal(await agentFilter.isChecked(), true);
+  assert.ok(await cards.count() > 1);
+  await archive.locator(".project-filter-group > summary").filter({ hasText: "Origin" }).press("Enter");
+  const hackathonFilter = archive.getByRole("checkbox", { name: /^Hackathon & buildathon/ });
+  await hackathonFilter.click();
+  await page.waitForURL(url => url.searchParams.get("origin") === "hackathon");
+  await waitForCount(1);
+  assert.equal(await hackathonFilter.isChecked(), true);
+  assert.equal(await results.textContent(), "1 of 45 projects");
+  assert.match(await cards.first().innerText(), /LoadGuard 3D/);
+  await search.fill("  LoadGuard  ");
+  await page.waitForURL(url => url.searchParams.get("q")?.trim() === "LoadGuard");
+  assert.equal(await results.textContent(), "1 of 45 projects");
+  const filteredUrl = page.url();
+  const appearance = page.getByRole("switch", { name: "Dark mode" });
+  const before = await appearance.getAttribute("aria-checked");
+  await appearance.press("Space");
+  assert.notEqual(await appearance.getAttribute("aria-checked"), before);
+  assert.equal(page.url(), filteredUrl);
+  assert.equal(await search.inputValue(), "  LoadGuard  ");
+  assert.equal(await agentFilter.isChecked(), true);
+  assert.equal(await hackathonFilter.isChecked(), true);
+  assert.equal(await results.textContent(), "1 of 45 projects");
+  await appearance.press("Space");
+  await archive.getByRole("link", { name: "Read case study for LoadGuard 3D" }).click();
+  await heading(page, "LoadGuard 3D").waitFor();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Workflow", exact: true }).press("Enter");
+  await page.waitForURL(url => url.hash === "#workflow");
+  await page.waitForFunction(() => document.activeElement?.id === "workflow");
+  assert.equal(await page.locator(".project-study-flow ol li").count(), 5);
+  await appearance.press("Space");
+  assert.equal(new URL(page.url()).hash, "#workflow");
+  await appearance.press("Space");
+  await page.getByRole("link", { name: "Back to All Projects" }).click();
+  await page.waitForURL(filteredUrl);
+  await page.waitForFunction(() => document.activeElement?.id === "archive-loadguard-3d");
+  await archive.getByRole("button", { name: "Remove Origin filter Hackathon & buildathon" }).click();
+  await page.waitForURL(url => !url.searchParams.has("origin"));
+  await archive.getByRole("button", { name: "Remove Origin filter Hackathon & buildathon" }).waitFor({ state: "detached" });
+  await page.goBack();
+  await page.waitForURL(filteredUrl);
+  await archive.getByRole("button", { name: "Remove Origin filter Hackathon & buildathon" }).waitFor();
+  await search.fill("no such engineering project xyz");
+  await archive.getByRole("heading", { name: "No matching projects" }).waitFor();
+  assert.equal(await results.textContent(), "0 of 45 projects");
+  await archive.getByRole("button", { name: "Reset search and filters" }).click();
+  await page.waitForURL(url => !url.search);
+  await waitForCount(45);
+  assert.equal(await results.textContent(), "45 of 45 projects");
+  await archive.getByRole("combobox", { name: "Sort by" }).selectOption("za");
+  await page.waitForURL(url => url.searchParams.get("sort") === "za");
+  await page.waitForFunction(() => document.querySelector(".archive-grid .project-name")?.textContent === "WishList");
+  assert.match(await cards.first().innerText(), /WishList/);
+  await archive.getByRole("combobox", { name: "Sort by" }).selectOption("oldest");
+  await page.waitForURL(url => url.searchParams.get("sort") === "oldest");
+  await page.waitForFunction(() => document.querySelector(".archive-grid .project-name")?.textContent === "Winequality");
+  assert.match(await cards.first().innerText(), /Winequality/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await checkA11y(page, "project archive controls");
+  for (const [path, title] of [["kisaan-niti-ai", "Kisaan-Niti-AI"], ["nasiko-toolzip", "Nasiko ToolZip Contribution"],
+    ["google-product-analysis", "Public Interest Analysis of Google Products"], ["vishwas-khata", "Vishwas Khata"]]) {
+    await goto(page, `project/${path}`, base);
+    await heading(page, title).waitFor();
+    assert.equal(await page.locator("main img").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (path === "vishwas-khata") {
+      await page.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === "noindex");
+      assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
+    }
+  }
+  await checkA11y(page, "project detail");
 }
 
 async function checkAssistant(page, base) {
@@ -454,11 +543,9 @@ async function checkMotionAndCredentials(page) {
   await page.waitForFunction(() => !document.querySelector(".hero-media video").paused);
   await video.evaluate(media => { media.dataset.qaPlaying = "true"; });
   await page.locator(".theme-trigger").click();
-  await page.getByRole("menuitemradio", { name: "Dark", exact: true }).click();
   await page.locator('html[data-theme="dark"]').waitFor();
   assert.equal(await video.evaluate(media => !media.paused && media.dataset.qaPlaying === "true"), true);
   await page.locator(".theme-trigger").click();
-  await page.getByRole("menuitemradio", { name: "Light", exact: true }).click();
   await page.locator('html[data-theme="light"]').waitFor();
 
   const carousel = page.locator(".credential-carousel");
@@ -679,10 +766,10 @@ async function checkMaintainedSuite(browser) {
         assert.equal(await page.locator(".hero-rotation-track").evaluate(el => getComputedStyle(el).animationName), "none");
         assert.equal(await page.getByRole("button", { name: "Play certificate slideshow" }).count(), 1);
         await checkA11y(page, `${theme} desktop homepage`);
-        await page.locator(".theme-trigger").click();
-        await checkA11y(page, `${theme} appearance menu`);
-        await page.keyboard.press("Escape");
+        await page.getByRole("switch", { name: "Dark mode" }).focus();
+        await checkA11y(page, `${theme} focused appearance switch`);
         await checkNavigationAndRoutes(page);
+        await checkProjectDiscovery(page, root);
         await checkDirectRoutes(page, root);
         await checkAssistant(page, root);
         await checkPortraitFallback(page);
@@ -702,6 +789,7 @@ async function checkMaintainedSuite(browser) {
         assert.equal(await page.locator(".menu-list a:visible").count(), 0);
         await checkA11y(page, `${theme} mobile homepage`);
         await checkTouchSwipe(page);
+        await checkProjectDiscovery(page, pages);
         await checkAssistant(page, pages);
         await menu.press("Enter");
         await page.locator(".menu-list").getByRole("link", { name: "Experience", exact: true }).click();
@@ -726,22 +814,36 @@ async function checkMaintainedSuite(browser) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  await checkMobileNavigation(browser, devices["Pixel 7"], { width: 390, height: 844 }, root, "light", { extended: true });
-  await checkMobileNavigation(browser, devices["Pixel 7 landscape"], { width: 844, height: 390 }, pages, "dark");
-  await checkMobileNavigation(browser, devices["Pixel 7"], { width: 320, height: 720 }, pages, "light", { reduced: true });
-  if (existsSync(webkit.executablePath())) {
-    const safari = await webkit.launch();
-    try {
-      for (const [device, theme] of [["iPhone 13", "light"], ["iPhone 13 landscape", "dark"]]) {
-        await checkMobileNavigation(safari, devices[device], devices[device].viewport, root, theme);
+  if (process.argv.includes("--project-showcase")) {
+    for (const [base, appearance, viewport] of [[root, "light", { width: 1440, height: 900 }], [pages, "dark", { width: 390, height: 844 }]]) {
+      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 600, reducedMotion: "reduce" });
+      try {
+        await context.addInitScript(theme => localStorage.setItem("kaushik:appearance", theme), appearance);
+        const page = await context.newPage();
+        await checkProjectDiscovery(page, base);
+        await checkDirectRoutes(page, base);
+      } finally {
+        await context.close();
       }
-    } finally {
-      await safari.close();
     }
   } else {
-    console.log("iPhone WebKit navigation unavailable. Install the Playwright WebKit browser to run it.");
+    await checkMobileNavigation(browser, devices["Pixel 7"], { width: 390, height: 844 }, root, "light", { extended: true });
+    await checkMobileNavigation(browser, devices["Pixel 7 landscape"], { width: 844, height: 390 }, pages, "dark");
+    await checkMobileNavigation(browser, devices["Pixel 7"], { width: 320, height: 720 }, pages, "light", { reduced: true });
+    if (existsSync(webkit.executablePath())) {
+      const safari = await webkit.launch();
+      try {
+        for (const [device, theme] of [["iPhone 13", "light"], ["iPhone 13 landscape", "dark"]]) {
+          await checkMobileNavigation(safari, devices[device], devices[device].viewport, root, theme);
+        }
+      } finally {
+        await safari.close();
+      }
+    } else {
+      console.log("iPhone WebKit navigation unavailable. Install the Playwright WebKit browser to run it.");
+    }
+    if (!process.argv.includes("--mobile-navigation")) await checkMaintainedSuite(browser);
   }
-  if (!process.argv.includes("--mobile-navigation")) await checkMaintainedSuite(browser);
 } finally {
   await browser.close();
 }

@@ -64,8 +64,7 @@ export async function checkSignalFixture(browser, root, checkA11y) {
     const toaster = page.locator("[data-sonner-toaster]");
     await toaster.and(page.locator('[data-theme="light"]')).waitFor({ state: "attached" });
     await toaster.getByText("Appearance fixture", { exact: true }).waitFor();
-    await page.getByRole("button", { name: /^Appearance:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await page.getByRole("switch", { name: "Dark mode" }).click();
     await page.locator('html[data-theme="dark"]').waitFor();
     await toaster.and(page.locator('[data-theme="dark"]')).waitFor({ state: "attached" });
     await toaster.getByRole("button", { name: "Acknowledge" }).click();
@@ -80,8 +79,7 @@ export async function checkSignalFixture(browser, root, checkA11y) {
     await page.getByText("Fixture context.", { exact: false }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Source: QA source" }).getAttribute("href"), edition.items[0].url);
     await checkA11y(page, "dark newsletter reading");
-    await page.getByRole("button", { name: /^Appearance:/ }).click();
-    await page.getByRole("menuitemradio", { name: "Light" }).click();
+    await page.getByRole("switch", { name: "Dark mode" }).click();
     await page.locator('html[data-theme="light"]').waitFor();
     await checkA11y(page, "light newsletter reading");
   } finally {

@@ -9,13 +9,15 @@
       html[data-theme="dark"] { background: #000; color-scheme: dark; }
     </style>
     <script>
-      // Apply the same startup preference while GitHub Pages redirects this document.
+      // Apply the theme before paint. Keep this script in sync with src/theme.ts.
       (function () {
-        var preference;
-        try { preference = localStorage.getItem("kaushik:appearance"); } catch { /* Use Auto. */ }
-        var hour = new Date().getHours();
-        var theme = preference === "light" || preference === "dark"
-          ? preference : (hour >= 6 && hour < 18 ? "light" : "dark");
+        var theme = "light";
+        try {
+          var key = "kaushik:appearance";
+          var saved = localStorage.getItem(key);
+          if (saved === "dark") theme = "dark";
+          else if (saved !== null && saved !== "light") localStorage.setItem(key, "light");
+        } catch { /* The Light default also works without storage. */ }
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#000000" : "#FFFFFF";
       })();

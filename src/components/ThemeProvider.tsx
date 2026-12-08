@@ -1,15 +1,8 @@
-import { useLayoutEffect, useState, type ReactNode } from "react";
-import {
-  parsePreference, readPreference, resolveAppearance, THEME_KEY, ThemeContext,
-  watchAutomaticAppearance, type Appearance, type ThemePreference,
-} from "@/theme";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { readPreference, THEME_KEY, ThemeContext, type Appearance } from "@/theme";
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState(() => {
-    const preference = readPreference();
-    return { preference, appearance: resolveAppearance(preference) };
-  });
-  const { preference, appearance } = theme;
+  const [appearance, setAppearance] = useState(readPreference);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = appearance;
@@ -17,15 +10,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       ?.setAttribute("content", appearance === "dark" ? "#000000" : "#FFFFFF");
   }, [appearance]);
 
-  useLayoutEffect(() => {
-    if (preference !== "auto") return;
-    return watchAutomaticAppearance((next: Appearance) => {
-      setTheme(current => current.preference !== "auto" || current.appearance === next
-        ? current : { preference: "auto", appearance: next });
-    });
-  }, [preference]);
-
-  useLayoutEffect(() => {
+  useEffect(() => {
     const synchronize = (event: StorageEvent) => {
       if (event.key !== THEME_KEY && event.key !== null) return;
       try {
@@ -33,15 +18,15 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
       } catch {
         return;
       }
-      const next = parsePreference(event.newValue);
-      setTheme({ preference: next, appearance: resolveAppearance(next) });
+      // Read the current value in case several tabs wrote before this event arrived.
+      setAppearance(readPreference());
     };
     window.addEventListener("storage", synchronize);
     return () => window.removeEventListener("storage", synchronize);
   }, []);
 
-  const choosePreference = (next: ThemePreference) => {
-    setTheme({ preference: next, appearance: resolveAppearance(next) });
+  const chooseAppearance = (next: Appearance) => {
+    setAppearance(next);
     try {
       window.localStorage.setItem(THEME_KEY, next);
     } catch {
@@ -49,7 +34,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  return <ThemeContext.Provider value={{ preference, appearance, choosePreference }}>
+  return <ThemeContext.Provider value={{ appearance, chooseAppearance }}>
     {children}
   </ThemeContext.Provider>;
 }

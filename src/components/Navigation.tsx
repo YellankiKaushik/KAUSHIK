@@ -133,9 +133,9 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
       </details>
       <div className="nav-utilities">
         <ThemeSelector cometMotion={cometMotion} />
-        <Link className="pub-link golden-surface" to="/newsletter" onClick={close}
+        <Link className="pub-link golden-surface" to="/newsletter" onClick={close} aria-label="Signal Daily"
           aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
-          <Newspaper size={16} aria-hidden="true" /> Signal Daily
+          <Newspaper size={16} aria-hidden="true" /> <span>Signal Daily</span>
         </Link>
       </div>
     </nav>
