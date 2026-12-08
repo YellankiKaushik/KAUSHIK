@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "SwitchForge explores whether a coding agent can prepare evidence for a release decision while a person stays responsible for approval."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built SwitchForge for the Flip the Switch Hackathon with Codex. It explores how a reviewer could make a release decision from reproducible change evidence."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A TypeScript CLI snapshots a preconfigured synthetic scenario and runs acceptance tests, accessibility checks, an OpenAPI comparison, and CSV reconciliation."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A TypeScript CLI selects a named synthetic scenario, runs configured validation adapters and records release policy, file evidence and check results locally. The checkout demo supplies a representative browser target, and SQLite and files hold the resulting record."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The checks produce inspectable results tied to the candidate inputs. The human review step is distinct from the deterministic verdict and the recorded demonstration."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "A policy decision can be reviewed against byte hashes and tool output. The workflow does not treat an arbitrary repository as an authorized candidate. The explicit fixture boundary makes the demonstration repeatable with known inputs."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source contains unit tests and a checkout Playwright scenario. It runs locally on the documented Windows target. The demo does not establish enforcement in an external production pipeline."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The public demonstration and later local status describe different completion states. Final approval and competition submission remain unconfirmed."
+      ]
+    }
+  ]
+}
