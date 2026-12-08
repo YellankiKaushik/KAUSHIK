@@ -1,0 +1,82 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The later advisory implementation builds on patterns from AGROGUIA.AI and focuses on weather-aware farm operations."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik describes this as a continuation of AGROGUIA.AI with refinements for an AI House open-innovation context. The repositories have distinct histories and overlapping source patterns. The later build has its own event context."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "Next.js handles authentication, profiles, and history. A separately hosted FastAPI service receives validated context. Its Google ADK coordinator delegates to a farm-operations specialist with an OpenWeather tool."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The protected Next.js route receives a farmer question and saved profile. It validates those inputs before making a server-to-server request to a FastAPI service. A Google ADK coordinator passes farm-operations requests to its implemented specialist, which can call an OpenWeather tool."
+      ],
+      "steps": [
+        "Authenticated dashboard",
+        "Next.js request validation",
+        "FastAPI service",
+        "ADK specialist and weather tool",
+        "Structured advisory"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The service validates a structured result and returns it to the web layer, which maps it for the dashboard and writes successful results to MongoDB history. The visible activity is an execution trace."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Application authentication and persistence stay with Next.js, while agent orchestration is deployed independently. This introduces a network boundary and a cold-start failure mode. Structured responses and weather-tool output still need validation before being presented as guidance."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "The two pinned project versions share source files across separate repository histories.",
+        "The refinement introduces a coordinator, specialist, and bounded weather tool."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The project documents Vercel and Render deployment roles. Prior test reports use different check totals, so the case study does not claim a single definitive count or independently validated agronomic results."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The implemented delegation covers farm operations. Other agricultural specialties and inference quality require separate validation."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Synthetic tests can trace primary success, agent timeout and rejected fallback through the same request and persistence workflow."
+      ]
+    }
+  ]
+}
