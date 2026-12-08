@@ -1,0 +1,53 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A set of experiments for learning how local model calls and small tool workflows behave before building a larger application around them."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "Python example runners connect to Ollama, with separate experiments for chat and narrowly scoped tool use."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The experiments use Python to send conversation input to a loopback model endpoint. A configured local Gemma model handles inference. An independent example wraps file actions in a local workspace check so tool ideas can be tested separately from the chat demo."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Each example demonstrates a different boundary between model prompts, local application code, and tool behavior."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The loopback connection keeps inference on the same machine. Tool selection remains a model decision, while each file operation still needs application-level boundaries. This is an experiment in model and tool integration, distinct from the browser extension."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Static source evidence covers the chat runner and example tools. Runtime model compatibility, path-edge behavior and a packaged release remain unverified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "This research repository is a distinct record from the Chrome extension. Shared model technology is insufficient to establish source lineage."
+      ]
+    }
+  ]
+}
