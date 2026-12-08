@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Losing connection during an assessment should not necessarily require a candidate to start their work again."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The FastAPI prototype separates the lifecycle of an assessment session from the persistence of individual answers."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A new attempt begins in an in-progress state. A save attaches an answer to a question within that attempt. The resume path reads the saved answers, and submission moves the attempt to a completed state so later edits can be rejected."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Representative endpoints cover starting a session, saving progress, resuming, and submitting. The service controls which lifecycle transitions are valid."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Database commits and rollback paths delimit the write. These boundaries help separate a completed save from a failed request. The user still needs a clear indication of what persisted after a connection interruption."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Endpoint tests are documented in the source. Deployment, large-scale recovery and concurrent behavior remain unestablished."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The case study covers prototype behavior with test fixtures. Production use and institutional affiliation remain unconfirmed."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Synthetic tests could cover repeated requests, simultaneous writes and whether a resumed session is accessible only to its legitimate owner."
+      ]
+    }
+  ]
+}
