@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder wanted to use installed local models in a persistent surface beside ordinary browsing."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built a Chrome side panel for himself to try a local model without leaving his browser workflow."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Chrome MV3 extension uses a React side panel and a small service worker. Ollama handles inference on loopback. IndexedDB holds conversations and Chrome storage holds settings."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A Manifest V3 side panel mounts React. The client checks the Ollama server and lists installed models before letting the user choose one. The workflow streams text from the local endpoint and saves conversations in IndexedDB in the browser profile."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The client discovers installed models, then parses a stream of newline-delimited responses, with cancellation and conversation persistence. The extension does not need to read the current webpage for this workflow."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The extension and model have separate lifecycles. The extension handles display, settings and request state, while Ollama runs inference. No automatic page-context capture is described, and runtime access may need an explicit extension-origin configuration."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Public v0.1.1 release",
+        "Separate later stabilization candidate"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The repository includes tests for extension origin, model discovery, streaming and settings. GitHub Releases distributes version 0.1.1 as an extension archive. Running it still requires a locally installed model and Ollama service."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Model installation and availability are the user’s responsibility. The inspected unpacked bundle was not tied to an exact public source revision."
+      ]
+    }
+  ]
+}
