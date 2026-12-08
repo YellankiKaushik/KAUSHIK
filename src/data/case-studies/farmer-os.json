@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder’s project account describes a common profile for organizing otherwise disconnected farm decisions."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Farmer OS was an in-person event build in Bengaluru. The project explored how a grower might ask a single advisory interface about several aspects of farm operations without re-entering a full profile for every question."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The demonstrated concept separates operations, market, and risk advice around shared farm context. The public account describes the workflow at prototype level."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The prototype starts with a saved profile and a farm-advisor coordinator. Its documented roles divide the question space into pest and disease, crop protection and nutrition, crop strategy and markets, and government schemes. A profile editor provides loading, save and error states around those inputs."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The case study presents the decision-support direction shown in the event artifacts. For example, a market decision would require considering costs and constraints alongside quoted prices."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "That decomposition supports separate advice workflows with shared farmer context. It is a model-orchestration prototype. Current agricultural advice, eligibility and financial recommendations need authoritative source checks and expert review."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The event submission supplied a hosted demonstration and a recording. Those submitted artifacts establish a prototype deliverable. Current service behavior and field adoption remain unverified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Public evidence supports the design and event context. The underlying source and real-world agronomic validation remain unavailable for review."
+      ]
+    }
+  ]
+}
