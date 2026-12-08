@@ -1,0 +1,74 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder made Hazlo to capture a thought before it is forgotten and turn some of that material into practical follow-up tasks."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik began Hazlo as a solo personal project to record thoughts before they were lost. The implementation preserves the captured note and can derive follow-up tasks from its wording."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React client stores entries and derived tasks in browser storage. An optional Vercel function connects an immutable entry snapshot to a configured Notion data source."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "Voice capture uses the browser’s speech interface where available, with typing as another input path. The local store keeps a note and the related task items. Handwritten English patterns detect possible action items while keeping the original entry available."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Voice capture depends on browser speech support, with typed input as an alternative. Rule-based extraction leaves the original note intact. Saving locally completes independently of any remote sync attempt."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Persisting the note locally completes independently of remote synchronization. An optional Vercel endpoint sends a snapshot to a configured Notion data source. Notion permissions, network failure or inconsistent input can affect that integration without discarding the note."
+      ]
+    },
+    {
+      "id": "contribution",
+      "title": "Contribution",
+      "paragraphs": [
+        "The project brings together the local capture flow, deterministic task handling, and a separately configured Notion integration."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The documented branch includes test files for storage, store behavior, the Notion route and input handling. The web manifest supports installation metadata, while full offline app-shell behavior was not established."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The deployment has a public landing page. A successful Notion write depends on the user’s connection and permissions."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Retry and recovery fixtures can check that an interrupted request does not create duplicate remote entries."
+      ]
+    }
+  ]
+}
