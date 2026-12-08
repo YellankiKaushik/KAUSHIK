@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The project explores a lightweight way for merchants to capture informal credit, verify a balance, and follow up on a repayment expectation."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Two prototypes explored the same merchant workflow in separate Bengaluru and Hyderabad event contexts. The later edition extends the idea with a separate view for commitments. Both used synthetic merchant scenarios."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React and TypeScript interface uses a local FastAPI service and SQLite. Reviewed drafts, authoritative journal entries, and repayment commitments have distinct responsibilities."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A React interface captures a proposed entry and lets the user review it before confirmation. FastAPI writes the confirmed journal entry and records the request in SQLite. Corrections add a reversal so the earlier transaction remains traceable."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Amounts are stored as integer paise. A confirmation records the journal write and retry receipt together. Hyderabad adds due-state questions and unsent reminder drafts while preserving the original journal boundary."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Integer minor units avoid floating-point ambiguities in transaction amounts. The reviewed draft and committed journal have separate states, which supports safe retries and clearer review."
+      ]
+    },
+    {
+      "id": "milestones",
+      "title": "Development milestones",
+      "items": [
+        "Bengaluru: capture, confirmation, ledger, and briefing",
+        "Hyderabad: commitments, due-state evidence, and manual follow-up drafts"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The available demonstrations establish local prototype behavior using fictional data. They do not establish a production payment integration or business outcome."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Both editions demonstrate synthetic workflows. They do not process payments, send customer messages, or establish collections outcomes."
+      ]
+    }
+  ]
+}
