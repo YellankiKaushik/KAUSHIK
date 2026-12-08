@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder developed MiniMe as a personal desktop companion based on an illustrated character."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik started MiniMe as a personal desktop companion and later adapted the idea for the portfolio."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "The native Windows edition uses a transparent WPF pet window and a separate control center. Desktop animation, input, and behavior are independent of the web adaptation."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The Windows build separates reusable behavior, the WPF pet window, the WPF Control Center and xUnit tests. It accepts modes for opening settings and starting, stopping or toggling the pet. The Control Center uses process control so settings and the companion have distinct responsibilities."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The application selects motion and sprite states according to behavior and user interaction. The browser integration reuses selected assets and ideas within its own pointer and motion constraints."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The portfolio adaptation has its own browser runtime and eligibility checks for pointer capability and motion preferences. It preserves the companion concept while following the web page’s lifecycle."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The desktop source includes tests for animation, cursor interaction, commands, hotkey catalog and install scripts. It targets a self-contained win-x64 artifact. Cross-platform desktop operation and shared account features are outside the observed implementation."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The desktop app and portfolio adaptation have different capabilities. Media reuse follows the scope attached to the actual assets."
+      ]
+    }
+  ]
+}
