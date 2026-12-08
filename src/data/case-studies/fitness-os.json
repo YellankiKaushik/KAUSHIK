@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Fitness OS explores personal tracking and fitness education in one application while keeping those data paths distinct."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik wanted one place to look up exercise and food information and track routine activity. Fitness OS combines those workflows as a personal tracking and education tool. FitZone serves a separate gym membership use case."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React and TanStack Start interface serves a content library and uses browser storage for personal tracking."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "React and TanStack Start serve the public library and its generated search data. The browser stores personal activity and nutrition records locally, independently of the public content. Explicit backup and restore are the route for moving tracker records."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The library presents browsable content independently of tracking state. Tracking interactions can stay in the browser without a centralized account backend for that flow."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Local persistence reduces reliance on a hosted account and gives users custody of their tracker data. That also means a cleared profile or a different device needs a user-held backup. Restore deserves validation as a data-management operation."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "An earlier report tested a Vercel release. Current alias behavior and device-specific file pickers were outside this review. Content provenance and assistive-technology behavior remain useful follow-up checks."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Device-specific operation and real-world usage are separate from the browser workflow documented by the project."
+      ]
+    }
+  ]
+}
