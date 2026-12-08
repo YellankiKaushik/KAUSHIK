@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A coordination team may need to organize requests, identify possible donor contacts, and keep control of communication under time pressure."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built Hemolytics in the AI for Good event context in Hyderabad. It is a coordinator demonstration for organizing potential blood donors around a simulated request."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React interface connects to AWS-backed workflows. Synthetic data provides a separate demo path for ingestion, summaries, candidate ranking, and assisted drafting."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The React interface can run with bundled sample data or call an AWS deployment through API Gateway and Python Lambda. In the connected path, ingestion reads CSV input, normalizes fields and deduplicates records before producing candidate matches for review."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Deterministic code prepares candidate lists. AI can assist with outreach drafts, reply categories, and follow-up suggestions for a coordinator to review."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The browser and backend include rule-based response interpretation. Their supported phrases and rule order differ, so the same message can follow a different branch depending on the mode. Demo action states illustrate orchestration without sending a real message."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source provides local API event fixtures and deployment configuration. Amplify and SAM/API Gateway are documented, but current operations and any real-world use were not verified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "This is a coordination prototype. The demo does not establish clinical suitability, production use, or patient outcomes."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Synthetic data-quality and response-equivalence tests would help validate matching and human approval boundaries."
+      ]
+    }
+  ]
+}
