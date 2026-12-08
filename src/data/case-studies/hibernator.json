@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Reclaiming space from an inactive repository is risky when reproducing a file later may depend on undocumented state or credentials."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik built the tool after accumulating completed projects on his laptop. He wanted to see which files were evidence of irreplaceable work and which could be generated again before deciding how to free space."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Python CLI and supporting agent skill classify inventory at an observed Git state and build a reviewable report."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A standard-library Python CLI scans one repository at a time. It uses repository and manifest signals, records why each candidate is protected, regenerable or uncertain, and emits a report. Deep hashing is optional, so an inventory need not read every file body by default."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The scanner separates known regenerable artifacts from preserved and uncertain items. Reports carry provenance for a later verification pass. The current CLI is read-only."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The released workflow is read-only. It protects tracked files, source, data, credentials and anything whose purpose is unclear. A candidate designation is an evidence-backed suggestion that still needs an owner’s decision."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The repository includes package smoke and test workflows. Prior local evidence records skips for some Windows link cases, so symlink and junction behavior remains a focused verification task."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "A reproducibility classification depends on the evidence available for each checkout. A human decides what to do with the report."
+      ]
+    }
+  ]
+}
