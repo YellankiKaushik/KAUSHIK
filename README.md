@@ -13,9 +13,10 @@ The site also includes a portfolio assistant. It answers from the local portfoli
 ## Features
 
 - Sections for experience, skills, projects, education, certifications, achievements, and contact
-- Detail pages for portfolio projects and experience
+- Searchable project archive, 45 engineering case studies, and experience detail pages
 - Challenge overview and detail pages
 - Responsive React interface with motion and icon components
+- A direct Light/Dark switch with a Light first-visit default and a saved choice across visits
 - Portfolio assistant with local knowledge and optional server-side AI
 - Optional Google Analytics 4 measurement
 - Vercel deployment configuration with security headers and client-side route fallback
@@ -93,10 +94,12 @@ src/
   data/              Typed portfolio content and assistant knowledge
   pages/             Home, detail, overview, and not-found pages
   utils/             SEO, analytics, and assistant response helpers
-portfolio-docs/      Working notes and source material for portfolio content
+portfolio-docs/      Documentation governance, project index and dedicated case studies
 ```
 
 Key content files include `src/data/projects.ts`, `src/data/experiences.ts`, `src/data/challenges.ts`, and `src/data/portfolioKnowledge.ts`.
+
+The project catalog controls cards and routes. Each engineering narrative has its own file in `src/data/case-studies/` and loads on its detail route. [Project architecture and maintenance](docs/portfolio-design/PROJECT_SHOWCASE.md)
 
 ## Build and deploy
 
