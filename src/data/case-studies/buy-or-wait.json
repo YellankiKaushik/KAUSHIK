@@ -1,0 +1,61 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A current balance cannot show whether a purchase leaves enough money for obligations due later."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "The online HackerRank Orchestrate challenge supplied the starter repository and an input/output contract. The task was to choose a purchase plan using supplied financial evidence and projected balances."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Python pipeline normalizes transaction history, recurring commitments, scheduled inflows, payment plans, and dated exchange rates into inputs for a forward cash-flow model."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The local Python command loads the challenge CSVs and PNG evidence into typed records. Evidence handling converts inputs into usable facts, resolves duplicates and reconstructs obligations across dates. The simulator evaluates possible purchase dates against the resulting lifecycle and balance model."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "It projects available balance for each request and evaluates purchase timing against the requested minimum. It emits a labeled recommendation with the decision’s supporting context."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "A verifier checks the candidate before the CLI writes output.csv. Parsing, reconciliation and simulation are separate so a disagreement about dates or amounts can be traced to the first stage that introduced it."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The competition repository records candidate artifacts and sample checks. The official result remains outside the established evidence.",
+        "The repository contains Python tests for date and money parsing, evidence, integrity, recurrence and simulation. The input contract is fixed to the challenge. The prototype has no live account connection and offers no consumer financial advice."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The model applies to the supplied challenge scenarios. Real financial decisions require independent data and verification."
+      ]
+    }
+  ]
+}
