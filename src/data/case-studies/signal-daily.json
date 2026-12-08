@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Signal Daily explores how an editor can use local generation without delegating sourcing, approval, and publication decisions to the model."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik created Signal Daily as a personal publishing tool for a newsletter people could read or subscribe to. The private authoring service and the portfolio reader have distinct responsibilities."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A local service collects bounded feeds, stores editorial state in SQLite, and can draft through Ollama. The public portfolio reader consumes a separate static export."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "An editor initiates collection from configured feeds. A Python service bounds requests and responses, normalizes candidate stories and groups them for review. The editor can select source material and request a draft, then review and revise the result before export."
+      ],
+      "steps": [
+        "Collect approved feeds",
+        "Prepare story candidates",
+        "Draft with sources",
+        "Editorial review",
+        "Export to portfolio reader"
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Candidate stories retain source attribution. An editor reviews a revision before approval and publication. The exporter only copies allowlisted public fields into the reader catalog."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Automatic collection and drafting cannot publish an edition. Approved export data is what the read-only portfolio catalog consumes. Optional subscription is a separate action from reading an edition or running the editor."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source includes container and operational guidance. A documented test run had environment-related errors, so it cannot be treated as an all-green release check. Editorial approval remains a required step."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The editorial workspace and delivery state remain private. A reader release, real edition publication, and email activation have separate approval paths."
+      ]
+    }
+  ]
+}
