@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "A training project for exploring how learned estimators can be exposed through a simple interactive application."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "The prototype is associated with the Tech Saksham program through Edunet Foundation. It demonstrates how an educational interface can turn model inputs into a visible prediction. The record does not establish an individual division of modeling and interface work."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Streamlit UI loads pre-trained estimators and provides separate form paths for the supported condition examples."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The condition selector changes the Streamlit form and the order of numeric features passed to the corresponding estimator. Model artifacts load locally and the selected branch presents the estimator result. Preparation and training notebooks are separate from the running form."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Each form collects the fields expected by an estimator and renders the returned classification. Model artifacts are separate from the interface."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The documented review traced model loading and form construction without executing saved models. A Streamlit demo was advertised, with current inference and service availability unverified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Use this as a training artifact. Clinical, dataset, and model-performance conclusions require independent evidence."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "A reproducible feature schema and tests for missing, out-of-range and misordered inputs would be a useful foundation for educational evaluation. Clinical use would require separate validation."
+      ]
+    }
+  ]
+}
