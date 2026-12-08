@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Criscris tests how an interactive world can host a scenario whose scoring remains predictable across runs."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A typed provider contract separates the Reactor world adapter from a deterministic mock. React owns state for the simulation, timers, action log, scoring, and evidence export."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The emergency training prototype wraps a timed scenario in a typed world-provider interface. A simulation reducer records actions and stage changes, while the scene provider supplies an interactive view. The application can use a deterministic mock instead of a live Reactor session."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The participant reads a briefing, moves through a warehouse scenario, and selects actions. Action order and timing feed a deterministic debrief separately from world rendering."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "In live mode the server requests a temporary provider token and the browser uses that token for the scene. The session records interactions for a debrief and supports capture where browser capabilities permit. The scoring logic offers practice feedback without claiming expert calibration."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The implementation demonstrates an event-oriented training scenario. Repository inspection found no automated test suite. Live provider operation, scenario quality and emergency guidance were outside the available validation."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The mock demonstrates the flow locally. The live world provider needs its own credentials and availability checks. This prototype is not a safety-training certification."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "Scenario transition tests using the deterministic mock would help establish reproducible timing and interruption behavior."
+      ]
+    }
+  ]
+}
