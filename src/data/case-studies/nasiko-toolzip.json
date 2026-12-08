@@ -1,0 +1,68 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Sending verbose tool definitions with each request can take up context that the model could use for the task at hand."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "The contribution was prepared during the Nasiko Build-A-Thon. It explores reducing tool-description overhead while retaining the information a tool caller needs."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Rust library parses a supported JSON Schema subset into a canonical model, then renders a compact signature for model-facing tool definitions."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "Rust code analyzes native JSON Schemas and creates a bounded representation before rendering compact messages. Unsupported definitions remain native. The example evaluator builds comparable request bodies and exercises both formats against public fixtures."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The decoder translates abbreviated tool calls back into structured invocation data. Both directions use the same validation rules so the format does not silently discard unsupported semantics."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Eligibility checks keep compaction within the supported schema subset. Round-trip and boundary tests cover the compact format, with incomplete coverage for the broader range of JSON Schema features."
+      ]
+    },
+    {
+      "id": "contribution",
+      "title": "Contribution",
+      "paragraphs": [
+        "Kaushik prepared the implementation and a demo. The patch covers the library, schema parser and validator, tests and examples. The upstream pull requests were closed without merging."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "Offline evaluator examples exercise the supported round trip. The two linked upstream proposals were both closed without merging.",
+        "The repository includes encoding, round-trip and unsupported-schema tests. The result is a contribution and local library demonstration. No adoption or measured production savings were verified."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Support is limited to the documented schema subset. Upstream acceptance and deployment are separate from the event artifact."
+      ]
+    }
+  ]
+}
