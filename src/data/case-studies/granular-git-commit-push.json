@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The builder wanted commit histories where each entry has a clear reason and scope, especially when working with coding agents."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik first built the tool for his own repositories because he wanted each commit to show the real intent and scope of a change. He later released the workflow for other developers."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "An agent skill handles semantic planning. A Python CLI handles repository inventory, plan validation, and execution constraints."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The Agent Skill guides judgment about intent and atomicity. The Codex plugin packages that guidance. The standard-library Python CLI reads the index, branch and origin, then produces a machine-readable plan that can be inspected and run in dry-run mode."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The workflow keeps rename context and separates independent changes into proposed commit units. Branch and worktree checks are applied before execution to catch changes outside the plan."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "An approved plan stages only the paths assigned to each commit. A legitimate rename stays one operation, and independent changes normally receive separate commits. Synchronization is a separate step. Already-created commits remain available if a later operation fails."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The repository includes isolated-repository tests for version and JSON output, inventory, renames, plan validation and safety blockers. Sensitive filename checks cover common patterns, so a release still needs a review of the content itself."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Commit boundaries are editorial decisions. An accepted plan still needs authorization for external publication."
+      ]
+    }
+  ]
+}
