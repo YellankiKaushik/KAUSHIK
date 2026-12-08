@@ -262,8 +262,8 @@ export const projects: PortfolioProject[] = [
       "Built a working serverless membership management app with public lookup, admin workflows, renewal handling, and Google Sheets persistence.",
     ],
     screenshots: [projectImage("fitzone-gym-membership.png")],
-    github: "https://github.com/YellankiKaushik/Gym-Membership.git",
-    live: "https://yellankikaushik.github.io/Gym-Membership/",
+    github: "",
+    live: "",
     demoUnavailable: true,
     medium: "",
     order: 6,
@@ -353,10 +353,7 @@ export const projects: PortfolioProject[] = [
     image: projectImage("vaaniplan.png"),
     description:
       "A voice-first AI planning assistant that removes the need for manual typing and automatically structures daily tasks using LLM reasoning.",
-    highlights: [
-      "Reduced daily planning effort by 60-70% through voice-driven AI task generation.",
-      "Improved productivity by about 50% by eliminating manual task structuring.",
-    ],
+    highlights: ["Structures captured tasks into a proposed daily plan."],
     techStack: [
       "FastAPI",
       "LLMs",
@@ -370,9 +367,7 @@ export const projects: PortfolioProject[] = [
       "Most productivity tools require manual typing and task organization, which can slow down planning.",
     solution:
       "Built a voice interface using the Web Speech API and integrated LLM reasoning to organize spoken tasks into structured daily schedules.",
-    results: [
-      "Built a voice-driven productivity prototype accepted into the Unleash LLM Innovation Challenge.",
-    ],
+    results: ["Built a voice-driven productivity prototype."],
     screenshots: [projectImage("vaaniplan.png")],
     github: "https://github.com/YellankiKaushik/VaaniPlan",
     live: "https://yellankikaushik.github.io/VaaniPlan/",
