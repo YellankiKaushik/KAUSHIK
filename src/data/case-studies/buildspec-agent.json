@@ -1,0 +1,53 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "Planning input is often sparse, so useful engineering suggestions depend on gathering enough context before generating a blueprint."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React form calls an Express endpoint. The backend uses Gemini to produce a structured response and checks the data before supplying it to the UI."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A browser form collects the idea and supplementary project constraints. The Express API validates the idea before calling Gemini with those planning inputs. The React interface presents the structured blueprint so a builder can review product, architecture, data, security and testing decisions."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "When goal and user inputs are too sparse, the project asks clarifying questions. Otherwise the result organizes product scope, implementation planning, and test considerations into inspectable sections."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The server owns the provider credential. The blueprint is a planning artifact, so feasibility, feature priorities and engineering estimates still require human review. Keeping the form and its output in one TypeScript application gives them a shared set of field definitions."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The project record includes a successful TypeScript check. The API’s runtime compatibility, the quality of generated plans and user acceptance remain open. The available evidence describes a capstone prototype rather than a hosted service."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The output is planning guidance. Architecture decisions, accuracy, and safety still require human review."
+      ]
+    }
+  ]
+}
