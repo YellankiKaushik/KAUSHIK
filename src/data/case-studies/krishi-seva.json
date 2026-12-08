@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The build explores a low-friction way to translate familiar weather measurements into practical warnings in an agricultural setting."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "This project was an individual build for the Lyzr GitAgent Hackathon. It offers a small command-line experiment for tailoring simple farm suggestions to city weather."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A Python CLI requests current weather and runs a small ruleset. GitAgent manifest and skill files describe the intended persona and interactions."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "A local runner prompts for a city, then fetches current weather. Rules compare the returned observations with predefined conditions and print recommendations for the scenario. GitAgent metadata describes skills and a preferred model, while the demonstrated rule path runs independently."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The program extracts temperature, humidity, and a short weather description. Fixed thresholds determine which risk labels and recommendations to display."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "A scenario printer demonstrates four fixed inputs. It has no assertions or CI suite, and the source describes a local runtime. City-level current conditions cannot substitute for a field forecast, soil context or expert recommendations."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "The demonstrated path depends on city-level weather and fixed rules. Agronomic decision-making and learned or multi-agent behavior are outside this implementation."
+      ]
+    },
+    {
+      "id": "outlook",
+      "title": "Next steps",
+      "paragraphs": [
+        "A mocked weather fixture, explicit fetch-failure handling and source-backed rules would make behavior easier to evaluate safely."
+      ]
+    }
+  ]
+}
