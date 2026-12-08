@@ -1,0 +1,60 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The prototype explores whether speaking a set of loose tasks can be easier than entering each one into a schedule manually."
+      ]
+    },
+    {
+      "id": "origin",
+      "title": "Origin and motivation",
+      "paragraphs": [
+        "Kaushik confirms solo participation in the UNLEASH context. The prototype explores turning an informal request into a plan users can inspect."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A browser speech interface and a FastAPI service handle voice or text input and connect it to a language-model-backed planning flow."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The browser collects typed or recognized speech and sends text to a FastAPI planning route. A separate upload endpoint handles audio input. The provider client stays on the server and the browser renders the response."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "The workflow turns an utterance into task text, asks the model to structure the material, and presents the plan in the browser."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "Keeping the text request separate from audio input means the basic flow can remain useful without browser speech support. The prototype is stateless, so there is no established reminder or calendar-conflict service."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The source advertises GitHub Pages and a separately hosted API. The record did not establish a committed automated application suite or verify current live service behavior."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Recognition depends on browser and input conditions. Published measurement evidence for time saved or productivity gains is unavailable."
+      ]
+    }
+  ]
+}
