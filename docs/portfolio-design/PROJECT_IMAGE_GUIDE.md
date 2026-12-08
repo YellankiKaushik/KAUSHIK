@@ -1,6 +1,6 @@
 # Adding real project screenshots
 
-Export the actual application view at 1600×900 or 1280×720. Remove private data from the capture. Put PNG files in `public/projects/` using these exact names. WebP also works if you update the filename in `src/data/projects.ts` and any matching screenshot references.
+Export the actual application view at 1600×900 or 1280×720 after reviewing its contents and reuse rights. Place the cleared file under `public/projects/`. Add its relative filename, useful alternative text and any required caption to the project’s `media` array in `featuredProjects.ts` or `projectCatalog.ts`. The names below are suggested for the existing homepage set.
 
 | Homepage order | Slug | Filename inside `public/projects/` |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ Export the actual application view at 1600×900 or 1280×720. Remove private dat
 | 5 | sistemaa-electoral | sistemaa-electoral.png |
 | 6 | gym-membership | fitzone-gym-membership.png |
 
-The `projectImage()` helper prepends Vite’s `BASE_URL`. `ProjectMedia` only requests listed local assets that exist in the build’s file index. Run or rebuild the preview after adding files if the dev server has an older file index. Genuine screenshots use lazy loading, explicit 16:9 dimensions and `object-fit: contain`. Missing or failed media keeps the same space and displays “Project image coming soon.” The detail route omits missing gallery assets.
+The project media helper prepends Vite’s `BASE_URL`. The showcase requests only listed assets that the build found in `public/projects/`. Restart or rebuild the preview after adding files. Screenshots use lazy loading and reserved dimensions. Homepage cards show “Screenshot unavailable” when no image can be rendered. Archive cards fall back to text, and detail galleries omit missing or failed images.
