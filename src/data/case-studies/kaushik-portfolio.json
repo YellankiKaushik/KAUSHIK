@@ -1,0 +1,54 @@
+{
+  "sections": [
+    {
+      "id": "background",
+      "title": "Background",
+      "paragraphs": [
+        "The portfolio groups project evidence, technical case studies, professional history, and writing in a single navigable site."
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "paragraphs": [
+        "A React and Vite SPA loads reading routes lazily and ships to both a root host and a GitHub Pages base path. The assistant’s optional rewrite runs behind a separate Vercel function."
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Workflow",
+      "paragraphs": [
+        "The Vite application renders React Router pages for projects, experience and Signal Daily. The homepage reads only the six selected summaries. The archive builds search and filter results from the typed catalog and puts its current selection in the URL, which supports drill-down and returning to the same result set."
+      ]
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation",
+      "paragraphs": [
+        "Typed content drives curated homepage cards, the filterable project catalog, and reusable detail pages. Newsletter content is imported through an approved export and the browser MiniMe is a separate integration."
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Engineering decisions",
+      "paragraphs": [
+        "The same client targets Vercel at the root and GitHub Pages under /KAUSHIK/. Both can answer from typed local assistant knowledge. Vercel can additionally package a bounded assistant endpoint. Newsletter editing and approval take place separately from the read-only portfolio."
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "Testing and deployment",
+      "paragraphs": [
+        "The maintained checks cover both build bases, route navigation, accessibility scenarios, and packaged assistant behavior.",
+        "Maintained checks cover routing under both bases, responsive behavior, archive restoration, theme startup and a locally packaged serverless handler. Public reuse is reviewed separately from the private research and evidence store."
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "Limitations",
+      "paragraphs": [
+        "Route metadata is updated client-side. Project publication and media permissions are maintained separately from runtime presentation."
+      ]
+    }
+  ]
+}
