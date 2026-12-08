@@ -1,5 +1,11 @@
 # Dependency release review
 
+## 8 December 2026 appearance and showcase review
+
+`npm ls cross-spawn` and `npm explain cross-spawn` identified ESLint 9.39.2 as the sole parent of `cross-spawn` 7.1.0. The full audit flagged the dependency and the dependent ESLint entry. The existing `overrides.eslint.cross-spawn` now selects 7.1.1, and npm regenerated the package's resolution and integrity entry in `package-lock.json`. ESLint's declared range accepts the patched release. [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+
+Fresh `npm audit --omit=dev` and `npm audit` requests both completed with zero vulnerabilities. The full and production CI audit gates retain their previous thresholds.
+
 ## 2 December 2026 engineering upgrade
 
 A clean `npm ci --no-audit --no-fund` installed 398 packages from the unchanged npm lockfile in an isolated directory using Node 24.16.0. Both `npm audit --omit=dev --audit-level=high --fetch-retries=0` and `npm audit --audit-level=high --fetch-retries=0` ran against that install, exited successfully and reported zero vulnerabilities. Both lockfiles and the package manifest are unchanged. React Query and the unused tooltip provider left the application entry tree. Their package declarations were retained to avoid changing the secondary lockfile without validating its consumers.
