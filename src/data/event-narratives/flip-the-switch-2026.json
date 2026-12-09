@@ -1,0 +1,16 @@
+[
+  {
+    "id": "the-business-workflow-track",
+    "title": "The business workflow track",
+    "paragraphs": [
+      "SwitchForge was built around the online competition’s business workflow brief. It is presented here as a project developed from that context."
+    ]
+  },
+  {
+    "id": "release-checks-as-supporting-evidence",
+    "title": "Release checks as supporting evidence",
+    "paragraphs": [
+      "A release workflow can assemble contract differences, test results, accessibility findings and structured output before a reviewer makes a decision. SwitchForge explores those steps in its project. The engineering record preserves the implementation scope and the qualification on submission."
+    ]
+  }
+]
