@@ -1,0 +1,24 @@
+[
+  {
+    "id": "automation-in-practice",
+    "title": "Automation in practice",
+    "paragraphs": [
+      "The Hyderabad community scheduled talks at Nisum on self-hosting with Docker, people-process automation, human sign-off and implementation practices. The published agenda also included an open stage and demonstrations.",
+      "The organizer listed Prudhvi Narayana Bandaru, Hari Pavan, Vyasraj Vaidya and Parth Asawa on the program. The advertised closing activities included open-stage demos. The agenda establishes what was scheduled and leaves the delivered lineup open."
+    ]
+  },
+  {
+    "id": "triggers-actions-and-state",
+    "title": "Triggers, actions and state",
+    "paragraphs": [
+      "A trigger starts a workflow in response to an event or schedule. Action nodes then process data or call an integration. When a workflow needs approval, it can persist the relevant state and wait for a person to decide whether to release an action. This matters for actions with a lasting effect, such as changing an external record."
+    ]
+  },
+  {
+    "id": "the-self-hosting-trade-off",
+    "title": "The self-hosting trade-off",
+    "paragraphs": [
+      "A Docker installation gives a team control over where its workflow engine runs. The team must also plan for persistence, backups, updates and credential protection. These considerations explain why the agenda paired deployment with real business workflows."
+    ]
+  }
+]
