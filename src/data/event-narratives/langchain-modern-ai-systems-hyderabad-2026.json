@@ -1,0 +1,24 @@
+[
+  {
+    "id": "a-system-level-view-of-agents",
+    "title": "A system-level view of agents",
+    "paragraphs": [
+      "KnackLabs and Thoughtworks announced talks on cross-runtime orchestration, regulated documents, voice systems and memory across tasks. Their agenda also listed a quiz on LangChain, LangGraph, LangSmith and agents.",
+      "Ravi Kiran was listed for the introduction. The advertised sessions included Piyush Bhargava on cross-runtime orchestration, Vishwa Anuj on voice systems and Sudheer Bandaru on keeping context across tasks. The program also included document agents for regulated workflows."
+    ]
+  },
+  {
+    "id": "orchestration-and-recovery",
+    "title": "Orchestration and recovery",
+    "paragraphs": [
+      "An orchestration layer tracks decisions and the state exchanged by processing steps. A checkpoint can support recovery and let a workflow stop for a human decision. A regulated-document workflow can retain the origin of inputs and an approval trail so that a reviewer can trace how it reached an output."
+    ]
+  },
+  {
+    "id": "voice-and-continuity",
+    "title": "Voice and continuity",
+    "paragraphs": [
+      "A voice system has to manage the latency of speech input, interpretation and audio output. An agent that resumes later also needs a reliable way to select relevant state from earlier work. These are engineering considerations suggested by the announced topics."
+    ]
+  }
+]
