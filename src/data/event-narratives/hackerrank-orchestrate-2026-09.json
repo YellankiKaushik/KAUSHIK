@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a-cash-flow-challenge",
+    "title": "A cash-flow challenge",
+    "paragraphs": [
+      "The September HackerRank Orchestrate edition supplied an individual cash-flow problem. Buy or Wait? is the related project candidate."
+    ]
+  },
+  {
+    "id": "engineering-the-decision",
+    "title": "Engineering the decision",
+    "paragraphs": [
+      "A cash-flow scenario needs explicit assumptions about when funds or obligations change. That allows a builder to examine a purchase scenario and explain the result using the same inputs. The engineering page covers the project and its local scenario evidence."
+    ]
+  }
+]
