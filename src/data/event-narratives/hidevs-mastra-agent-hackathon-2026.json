@@ -1,0 +1,24 @@
+[
+  {
+    "id": "the-first-schemeseva-event",
+    "title": "The first SchemeSeva event",
+    "paragraphs": [
+      "HiDevs and Mastra paired an architecture stage with an in-person build stage in Bengaluru. Kaushik recalls progressing through architecture work, traveling for the build, and having useful conversations and questions during presentation."
+    ]
+  },
+  {
+    "id": "the-service-design",
+    "title": "The service design",
+    "paragraphs": [
+      "SchemeSeva explored discovery of public benefits and profile-based eligibility. Applying explicit criteria gives a user a reason for an eligibility result. The project history records the original build and the separate iteration for the Codex hackathon."
+    ]
+  },
+  {
+    "id": "architecture-review-and-build-sprint",
+    "title": "Architecture review and build sprint",
+    "paragraphs": [
+      "The organizer scheduled an online architecture round starting 20 June, a remote build sprint from 4 to 11 July and the Bengaluru finale on 12 July. The brief called for Mastra orchestration, Qdrant retrieval and Enkrypt AI evaluation. Those are organizer requirements. See the SchemeSeva project record for the integrations established in the available builds.",
+      "Kaushik recalls using an architecture assistant to explain the design and prepare a diagram, then traveling to Bengaluru and discussing the prototype during the finale. This event and the later Codex adaptation have distinct build histories."
+    ]
+  }
+]
