@@ -1,6 +1,8 @@
 export const routeChunks = {
   archive: () => import("./pages/ProjectsArchive"),
   project: () => import("./pages/ProjectDetail"),
+  events: () => import("./pages/EventsArchive"),
+  event: () => import("./pages/EventDetail"),
   experience: () => import("./pages/ExperienceDetail"),
   challengeOverview: () => import("./pages/ChallengeOverview"),
   challenge: () => import("./pages/ChallengeDetail"),
@@ -29,6 +31,8 @@ export function prefetchRoute(path: string) {
   const name: RouteName | undefined = path === "/projects" ? "archive"
     : path === "/experience/challenge-participation" ? "challengeOverview"
     : path.startsWith("/project/") ? "project"
+    : path === "/events" ? "events"
+    : path.startsWith("/event/") ? "event"
     : path.startsWith("/experience/") ? "experience"
     : path.startsWith("/challenges/") ? "challenge"
     : path === "/newsletter" || path.startsWith("/newsletter/") ? "newsletter" : undefined;
