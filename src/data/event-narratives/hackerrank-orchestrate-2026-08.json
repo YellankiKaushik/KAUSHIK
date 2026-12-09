@@ -1,0 +1,16 @@
+[
+  {
+    "id": "message-notification-router",
+    "title": "Message Notification Router",
+    "paragraphs": [
+      "The August individual challenge supplied a starter and a routing brief. ShieldRouter is the corresponding solution, with its own implementation and history."
+    ]
+  },
+  {
+    "id": "routing-and-validation",
+    "title": "Routing and validation",
+    "paragraphs": [
+      "A notification router needs to choose a path for the message and give predictable handling to inputs that fail its contract. The ShieldRouter engineering page covers the implemented rules and validation. This entry records the challenge context for the build."
+    ]
+  }
+]
