@@ -1,0 +1,24 @@
+[
+  {
+    "id": "from-requirements-to-an-automation",
+    "title": "From requirements to an automation",
+    "paragraphs": [
+      "The joint meetup’s advertised walkthrough started with a business requirements document. Cursor would help produce a candidate application and connect it to actions through Workato’s MCP server. The published agenda paired that walkthrough with lightning talks, a showcase and audience questions.",
+      "The program paired the walkthrough with a combined showcase and fireside Q&A about adoption. It presents the coding and integration platforms as different parts of the delivery process. The coding tool helps construct the application, while the integration layer connects it to a workflow’s external actions."
+    ]
+  },
+  {
+    "id": "engineering-controls-for-production",
+    "title": "Engineering controls for production",
+    "paragraphs": [
+      "A workflow can validate inputs before calling an integration, restrict which actions its credentials permit, and record outcomes so operators can investigate a failure. Even when agent-assisted coding speeds up the initial scaffold, tests and controlled integration access determine how safely the workflow can run."
+    ]
+  },
+  {
+    "id": "program-scope",
+    "title": "Program scope",
+    "paragraphs": [
+      "This page describes the organizer’s program. The meetup is distinct from the July 30 Cursor Roadshow at T-Hub. The July date is presented at month precision because the initial announcement and calendar listing disagree."
+    ]
+  }
+]
