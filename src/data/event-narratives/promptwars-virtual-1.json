@@ -1,0 +1,16 @@
+[
+  {
+    "id": "the-physical-event-experience-brief",
+    "title": "The Physical Event Experience brief",
+    "paragraphs": [
+      "The online challenge centered on physical event experiences. Kaushik reports a solo prototype for a simulated temple visit, with guidance about movement and relevant updates for visitors."
+    ]
+  },
+  {
+    "id": "testing-an-experience-with-a-simulation",
+    "title": "Testing an experience with a simulation",
+    "paragraphs": [
+      "A simulation can represent venue conditions and journeys before live data is available. It lets a builder exercise what happens when a visitor makes a decision, without presenting synthetic observations as measured crowd conditions. The case study documents this project’s simulation."
+    ]
+  }
+]
