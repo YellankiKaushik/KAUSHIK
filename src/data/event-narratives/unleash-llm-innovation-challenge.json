@@ -1,0 +1,16 @@
+[
+  {
+    "id": "an-individual-challenge-build",
+    "title": "An individual challenge build",
+    "paragraphs": [
+      "Kaushik reports participating solo in the earlier UNLEASH challenge with VaaniPlan. The associated work is a voice-first daily planning prototype."
+    ]
+  },
+  {
+    "id": "reducing-the-path-from-input-to-a-plan",
+    "title": "Reducing the path from input to a plan",
+    "paragraphs": [
+      "Voice input can capture information quickly, but the application still needs to convert it into useful planning data and display a result the user can check. The VaaniPlan page records the prototype’s actual steps and historical challenge context."
+    ]
+  }
+]
