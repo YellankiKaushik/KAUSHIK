@@ -16,7 +16,7 @@ const sizes = [
   [1920, 1080], [1600, 900], [1440, 900], [1366, 768], [1280, 720],
   [1024, 768], [768, 1024], [390, 844], [320, 720],
 ];
-const contentEdges = ["#experience", "#skills", "#projects", "#education", "#certifications", "#achievements", "#contact"];
+const contentEdges = ["#experience", "#skills", "#projects", "#community", "#education", "#certifications", "#achievements", "#contact"];
 const homeAnchors = ["#home", ...contentEdges];
 const goto = async (page, path, base = root) => {
   const response = await page.goto(new URL(path, base).href);
@@ -71,7 +71,7 @@ async function checkMobileNavigation(browser, device, viewport, base, theme, { r
       await checkDestination(id);
     };
 
-    for (const id of ["projects", "home", "skills", "contact", "education", "experience", "achievements", "certifications"]) {
+    for (const id of ["projects", "home", "skills", "contact", "education", "experience", "community", "achievements", "certifications"]) {
       if (id === "contact" && viewport.width > viewport.height && browser.browserType().name() === "chromium") {
         await jump(id, async item => {
           const point = await item.evaluate(anchor => {
@@ -171,7 +171,7 @@ async function checkMobileNavigation(browser, device, viewport, base, theme, { r
       await page.setViewportSize(viewport);
       assert.equal(await summary.evaluate(el => el.parentElement.open), false);
     }
-    console.log(`Mobile navigation ${browser.browserType().name()} ${viewport.width}x${viewport.height} ${theme} ${base.pathname}: all eight anchors passed${reduced ? " with reduced motion" : ""}.`);
+    console.log(`Mobile navigation ${browser.browserType().name()} ${viewport.width}x${viewport.height} ${theme} ${base.pathname}: all nine anchors passed${reduced ? " with reduced motion" : ""}.`);
   } finally {
     await context.close();
   }
@@ -243,7 +243,7 @@ async function checkA11y(page, label) {
 async function checkNavigationAndRoutes(page) {
   await goto(page, "");
   const rail = page.getByRole("navigation", { name: "Homepage scroll index" });
-  assert.equal(await rail.getByRole("link").count(), 8);
+  assert.equal(await rail.getByRole("link").count(), homeAnchors.length);
   assert.deepEqual(await rail.getByRole("link").evaluateAll(links => links.map(link => new URL(link.href).hash)), homeAnchors);
   const experience = rail.getByRole("link", { name: "Experience", exact: true });
   await experience.focus();

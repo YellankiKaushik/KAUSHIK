@@ -30,6 +30,8 @@ const deferred = (name: keyof typeof routeChunks) => lazy(() =>
   loadRoute(name).catch(() => ({ default: RouteUnavailable })));
 const ProjectsArchive = deferred("archive");
 const ProjectDetail = deferred("project");
+const EventsArchive = deferred("events");
+const EventDetail = deferred("event");
 const ExperienceDetail = deferred("experience");
 const ChallengeOverview = deferred("challengeOverview");
 const ChallengeDetail = deferred("challenge");
@@ -84,6 +86,7 @@ export function PortfolioPages() {
   const home = useMatch("/");
   const newsletter = useMatch("/newsletter/*");
   const archive = useMatch("/projects");
+  const eventsArchive = useMatch("/events");
 
   return <>
     <main id="main-content" tabIndex={-1}>
@@ -94,6 +97,8 @@ export function PortfolioPages() {
         <Route path="/newsletter/:slug" element={<NewsletterPage />} />
         <Route path="/projects" element={<ProjectsArchive />} />
         <Route path="/project/:slug" element={<ProjectDetail />} />
+        <Route path="/events" element={<EventsArchive />} />
+        <Route path="/event/:slug" element={<EventDetail />} />
         <Route path="/experience/challenge-participation" element={<ChallengeOverview />} />
         <Route path="/experience/:slug" element={<ExperienceDetail />} />
         <Route path="/challenges/:slug" element={<ChallengeDetail />} />
@@ -102,7 +107,7 @@ export function PortfolioPages() {
       <ScrollToTop />
       </Suspense>
     </main>
-    {!newsletter && !archive && <GetInTouchSection expanded={Boolean(home)} />}
+    {!newsletter && !archive && !eventsArchive && <GetInTouchSection expanded={Boolean(home)} />}
   </>;
 }
 

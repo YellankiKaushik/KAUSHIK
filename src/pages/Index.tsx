@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import HeroSection from "@/components/HeroSection";
 import ExperienceSection from "@/components/ExperienceSection";
+import CommunitySection from "@/components/CommunitySection";
 import EducationSection from "@/components/EducationSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import CertificationsSection from "@/components/CertificationsSection";
@@ -41,6 +42,7 @@ const Index = () => {
     <section id="experience" tabIndex={-1} aria-label="Experience"><ExperienceSection /></section>
     <section id="skills" tabIndex={-1} aria-labelledby="skills-title"><SkillsSection /></section>
     <section id="projects" tabIndex={-1} aria-label="Selected work"><ProjectsSection /></section>
+    <section id="community" tabIndex={-1} aria-label="Technology & Community"><CommunitySection /></section>
     <section id="education" tabIndex={-1} aria-label="Education"><EducationSection /></section>
     <section id="certifications" tabIndex={-1} aria-label="Certifications"><CertificationsSection /></section>
     <section id="achievements" tabIndex={-1} aria-label="Achievements"><AchievementsSection /></section>
