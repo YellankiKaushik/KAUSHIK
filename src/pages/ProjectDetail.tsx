@@ -1,6 +1,7 @@
 import { lazy, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { eventCatalog } from "@/data/eventCatalog";
 import { projectCatalog } from "@/data/projectCatalog";
 import { caseStudyLoaders, type CaseStudySection } from "@/data/projectCaseStudies";
 import { projectTaxonomy } from "@/data/projectTaxonomy";
@@ -90,6 +91,7 @@ export default function ProjectDetail() {
     .filter(item => isProjectImageAvailable(item.url));
   const related = (project.related ?? []).map(id => bySlug.get(id)).filter(entry => entry !== undefined);
   const backToArchive = fromArchive || !project.featured;
+  const relatedEvents = eventCatalog.filter(event => event.project === project.slug);
 
   return <DetailLayout back={backToArchive ? `/projects${archiveSearch}` : "/#projects"} label={backToArchive ? "Back to All Projects" : "Selected work"}
     onBack={fromArchive ? event => {
@@ -125,6 +127,12 @@ export default function ProjectDetail() {
         </li>)}
       </ul>
     </section> : null}
+    {relatedEvents.length > 0 && <section className="project-study-section" aria-labelledby="related-events">
+      <h2 className="record-title professional-subheading" id="related-events" tabIndex={-1}>Related events</h2>
+      <ul className="project-context-list">{relatedEvents.map(event => <li key={event.id}>
+        <Link className="text-link" to={"/event/" + event.slug}>{event.title}</Link>
+      </li>)}</ul>
+    </section>}
     {related.length > 0 && <section className="project-study-section" aria-labelledby="related-work">
       <h2 className="record-title professional-subheading" id="related-work" tabIndex={-1}>Related work</h2>
       <ul className="project-context-list">
