@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a-brief-that-became-a-personal-project",
+    "title": "A brief that became a personal project",
+    "paragraphs": [
+      "The fourth virtual challenge gave Kaushik a starting point for StadiumSense AI. He continued the work independently and reports that he did not submit it to the competition."
+    ]
+  },
+  {
+    "id": "the-venue-routing-work",
+    "title": "The venue-routing work",
+    "paragraphs": [
+      "The prototype explores routes under closure and accessibility constraints. In this engineering scenario, a route can change because an available link becomes blocked or unsuitable for a visitor. The project page covers its algorithm and synthetic test cases."
+    ]
+  }
+]
