@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a-world-model-build-program",
+    "title": "A world-model build program",
+    "paragraphs": [
+      "The Launchd and Interact Studio ran a hybrid, 24-hour event with interactive worlds, simulation and gaming tracks. Reactor supplied model and API context. Kaushik reports joining remotely and submitting a Criscris demo."
+    ]
+  },
+  {
+    "id": "what-makes-the-problem-different",
+    "title": "What makes the problem different",
+    "paragraphs": [
+      "An interactive world maintains a state that changes across turns. A participant’s actions need to affect the next observable result. That differs from a one-off generated image and makes coherence and responsiveness part of the design. The related case study describes the Criscris implementation."
+    ]
+  }
+]
