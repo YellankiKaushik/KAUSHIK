@@ -1,0 +1,23 @@
+[
+  {
+    "id": "the-intensive-course-capstone",
+    "title": "The intensive course capstone",
+    "paragraphs": [
+      "The Kaggle and Google program offered a capstone around building with AI agents. Kaushik identifies BuildSpec Agent as his course work."
+    ]
+  },
+  {
+    "id": "turning-an-idea-into-a-specification",
+    "title": "Turning an idea into a specification",
+    "paragraphs": [
+      "The project organizes inputs into a planning blueprint that can guide implementation. A structured specification gives someone a document to inspect before moving into development. The engineering case study describes the actual implementation and write-up."
+    ]
+  },
+  {
+    "id": "course-and-capstone-schedule",
+    "title": "Course and capstone schedule",
+    "paragraphs": [
+      "The course ran online from 15 to 19 June 2026. Kaggle announced the capstone on 19 June and accepted entries through 6 July Pacific Time. The rubric asked builders to explain the problem, show the agent working, link implementation evidence and document their architecture. Those dates and requirements describe the program. BuildSpec Agent was prepared in that context, and a final submission or course credential remains unverified."
+    ]
+  }
+]
