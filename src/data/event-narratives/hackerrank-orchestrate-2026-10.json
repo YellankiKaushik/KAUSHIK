@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ghost-data-still-exists",
+    "title": "Ghost Data Still Exists",
+    "paragraphs": [
+      "The October HackerRank Orchestrate edition supplied a data-processing brief. GhostTrace Guard records the solution branch associated with the starter."
+    ]
+  },
+  {
+    "id": "reconstructing-data-at-a-point-in-time",
+    "title": "Reconstructing data at a point in time",
+    "paragraphs": [
+      "A reconstruction problem asks what the data looked like at a specified point, using the available historical inputs. That makes temporal ordering and the expected output contract important. The engineering record covers the processing logic and remaining validation limits."
+    ]
+  }
+]
