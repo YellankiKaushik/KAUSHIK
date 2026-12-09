@@ -1,0 +1,31 @@
+[
+  {
+    "id": "postgresql-beyond-a-personal-project",
+    "title": "PostgreSQL beyond a personal project",
+    "paragraphs": [
+      "The Hyderabad PostgreSQL User Group brought database practitioners and application developers together at Amazon HYD11. Its program included PostgreSQL essentials, vector search and a talk about using the database as an application foundation.",
+      "The organizer recap credits Bikash Rout and Sashikanth Pattanaik with the PostgreSQL essentials session and lists Sivasankar Prasad for pgvector. That pairing puts vector search in the context of familiar database work, where schema design, query plans and indexing still matter."
+    ]
+  },
+  {
+    "id": "what-kaushik-remembers",
+    "title": "What Kaushik remembers",
+    "paragraphs": [
+      "Kaushik recalls going to learn how organizations use PostgreSQL and appreciating the chance to attend at the Amazon office. The organizational examples made it easier for him to place the database in the context of a team’s application. His account describes a learning role at the meetup."
+    ]
+  },
+  {
+    "id": "reading-a-query-plan",
+    "title": "Reading a query plan",
+    "paragraphs": [
+      "PostgreSQL’s EXPLAIN reports how the planner intends to execute a query. EXPLAIN ANALYZE executes the statement and adds observations such as actual rows and timing. A developer can use the difference between a plan’s estimates and execution observations to investigate part of a slow workload. That is technical background for the meetup’s database agenda."
+    ]
+  },
+  {
+    "id": "relational-data-and-similarity-search",
+    "title": "Relational data and similarity search",
+    "paragraphs": [
+      "The pgvector session concerned similarity search in PostgreSQL. An application can keep a vector representation beside conventional records and combine similarity with relational filters. Which index or search strategy is useful depends on the application’s recall, latency and data requirements."
+    ]
+  }
+]
