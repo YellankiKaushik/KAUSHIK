@@ -1,0 +1,16 @@
+[
+  {
+    "id": "the-civic-education-brief",
+    "title": "The civic education brief",
+    "paragraphs": [
+      "The second virtual challenge supplied an election-process education problem. Kaushik built Sistemaa Electoral as a solo prototype to help users understand the process step by step."
+    ]
+  },
+  {
+    "id": "the-instructional-design",
+    "title": "The instructional design",
+    "paragraphs": [
+      "An assistant can organize a civic procedure around the user’s next question, with steps and constraints visible in the interface. The prototype explored how to make a complex process easier to follow. Its project page explains the implementation."
+    ]
+  }
+]
