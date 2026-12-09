@@ -3,15 +3,28 @@ import { matchPath, useLocation, useNavigate, useNavigationType } from "react-ro
 import { trackPageView } from "@/utils/analytics";
 import { focusAnchor, stopAnchorScroll } from "@/utils/anchorScroll";
 
+type ArchivePosition = { top: number; focusId?: string };
+const eventReturnKey = "kaushik:event-return";
+
+function lastEventPosition(key: string): ArchivePosition | undefined {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(eventReturnKey) ?? "null");
+    if (saved?.key === key && typeof saved.position?.top === "number") return saved.position;
+  } catch {
+    // The current tab can still restore from memory if storage is unavailable.
+  }
+}
+
 export default function ScrollToTop() {
   const { pathname, search, hash, key, state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
-  const archive = Boolean(matchPath("/projects", pathname));
+  const eventArchive = Boolean(matchPath("/events", pathname));
+  const archive = eventArchive || Boolean(matchPath("/projects", pathname));
   const pageViewSearch = archive ? "" : search;
   const lastPath = useRef(pathname);
   const legacyRedirect = useRef(false);
-  const archivePositions = useRef(new Map<string, { top: number; focusId?: string }>());
+  const archivePositions = useRef(new Map<string, ArchivePosition>());
 
   useEffect(() => {
     if (pathname === "/" && (hash === "#about" || hash === "#FeaturedInSection")) {
@@ -25,7 +38,7 @@ export default function ScrollToTop() {
     lastPath.current = pathname;
     const intentional = !legacyRedirect.current && !changedPage && navigation !== "POP" && pathname === "/";
     legacyRedirect.current = false;
-    const saved = archive && navigation === "POP" ? archivePositions.current.get(key) : undefined;
+    const saved = archive && navigation === "POP" ? archivePositions.current.get(key) ?? (eventArchive && changedPage ? lastEventPosition(key) : undefined) : undefined;
     if (archive && !changedPage && !target && !saved) return;
     if (target) {
       focusAnchor(target, intentional);
@@ -36,7 +49,7 @@ export default function ScrollToTop() {
       const heading = changedPage ? document.querySelector<HTMLElement>("[data-route-heading]") : null;
       (previousLink ?? heading)?.focus({ preventScroll: true });
     }
-  }, [pathname, search, hash, key, state, navigate, navigation, archive]);
+  }, [pathname, search, hash, key, state, navigate, navigation, archive, eventArchive]);
   useEffect(() => stopAnchorScroll, []);
 
   useEffect(() => {
@@ -52,8 +65,11 @@ export default function ScrollToTop() {
     return () => {
       window.removeEventListener("scroll", savePosition);
       document.removeEventListener("focusin", saveFocus);
+      if (eventArchive && position.focusId) {
+        try { sessionStorage.setItem(eventReturnKey, JSON.stringify({ key, position })); } catch { /* storage is optional */ }
+      }
     };
-  }, [archive, key]);
+  }, [archive, eventArchive, key]);
 
   useEffect(() => {
     let current = true;
