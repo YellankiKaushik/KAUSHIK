@@ -1,0 +1,30 @@
+[
+  {
+    "id": "a-codebase-challenge-at-microsoft-india",
+    "title": "A codebase challenge at Microsoft India",
+    "paragraphs": [
+      "The October buildathon invited participants to work with the Nasiko codebase. Kaushik remembers the repository and challenge briefing, then reviewing the code, working on a solution and preparing a demo."
+    ]
+  },
+  {
+    "id": "compact-tool-descriptions",
+    "title": "Compact tool descriptions",
+    "paragraphs": [
+      "Tool interfaces need names, parameter definitions and constraints so a caller can construct a valid request. The contribution explored how to compile that information into a more compact representation while preserving the useful structure. The case study follows that design and the accompanying proposal history."
+    ]
+  },
+  {
+    "id": "contribution-outcome",
+    "title": "Contribution outcome",
+    "paragraphs": [
+      "Kaushik participated as a builder. The two upstream pull requests associated with the contribution closed without merging. The links preserve the project and event context separately."
+    ]
+  },
+  {
+    "id": "submission-and-upstream-review",
+    "title": "Submission and upstream review",
+    "paragraphs": [
+      "The event called for a fork, an upstream pull request, a short demo and a LinkedIn post. A pull request shows that the contribution was proposed for review. Final event eligibility, an accepted submission and a merge each require their own evidence. The recorded ToolZip proposals closed without merging."
+    ]
+  }
+]
