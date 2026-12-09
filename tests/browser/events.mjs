@@ -37,12 +37,23 @@ async function checkInteraction(browser) {
   await page.getByRole("status").filter({ hasText: "34 of 34 events" }).waitFor();
   await page.locator(".project-filters > summary").click();
   await page.locator(".project-filter-group > summary").filter({ hasText: "Participation" }).click();
-  await page.getByRole("checkbox", { name: /Participation unconfirmed/ }).check();
+  const participation = page.getByRole("checkbox", { name: /Participation unconfirmed/ });
+  assert.equal(await participation.isChecked(), false);
+  // The controlled input settles when React Router commits the new URL state.
+  await participation.click();
+  await page.waitForURL(url => url.searchParams.get("role") === "participation-unconfirmed");
   await page.getByRole("status").filter({ hasText: "5 of 34 events" }).waitFor();
+  assert.equal(await participation.isChecked(), true);
   await page.locator(".project-filter-group > summary").filter({ hasText: "Location" }).click();
-  await page.getByRole("checkbox", { name: /Hyderabad/ }).check();
+  const hyderabad = page.getByRole("checkbox", { name: /Hyderabad/ });
+  assert.equal(await hyderabad.isChecked(), false);
+  await hyderabad.click();
+  await page.waitForURL(url => url.searchParams.get("city") === "hyderabad");
   await page.getByRole("status").filter({ hasText: "4 of 34 events" }).waitFor();
+  assert.equal(await hyderabad.isChecked(), true);
+  assert.equal(await participation.isChecked(), true);
   await page.getByLabel("Sort by").selectOption("az");
+  await page.waitForURL(url => url.searchParams.get("sort") === "az");
   const first = page.locator(".event-card-link").first();
   const focusId = await first.getAttribute("id");
   await first.focus();
