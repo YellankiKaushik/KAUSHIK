@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a-browser-tool-challenge",
+    "title": "A browser-tool challenge",
+    "paragraphs": [
+      "The Devpost event collected submissions from August 25 through September 3 Pacific time, with judging beginning September 4. Kaushik reports an individual entry with LoadGuard 3D, which deals with proposals in a truck-loading workspace."
+    ]
+  },
+  {
+    "id": "separating-a-proposal-and-a-decision",
+    "title": "Separating a proposal and a decision",
+    "paragraphs": [
+      "A browser tool can expose a specific operation and its parameters to an agent. LoadGuard 3D used this boundary to stage a proposed layout and validate it before a person decides whether to apply it. The distinction matters when a tool can change useful application state."
+    ]
+  }
+]
