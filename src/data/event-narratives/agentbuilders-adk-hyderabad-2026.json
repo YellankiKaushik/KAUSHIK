@@ -1,0 +1,31 @@
+[
+  {
+    "id": "what-the-workshop-covered",
+    "title": "What the workshop covered",
+    "paragraphs": [
+      "AI House and NxtWave advertised a workshop at NIAT covering setup, agent architecture in Google ADK, a memory lab, an MCP lab and demonstrations. The program described a model-backed agent that could use external tools and retrieve selected context across runs.",
+      "The listing names Deepak Chawla, Rakesh Kumar and Khyati Mehra as hosts. It schedules the ADK walkthrough before separate memory and MCP labs, followed by demonstrations and discussion. These were organizer activities, and Kaushik’s account separately recalls the ADK explanation, quiz and game."
+    ]
+  },
+  {
+    "id": "what-kaushik-recalls",
+    "title": "What Kaushik recalls",
+    "paragraphs": [
+      "Kaushik remembers the Google ADK explanation, followed by a quiz and game. The code labs are part of the organizer’s program. His account describes the explanation and activities he remembers."
+    ]
+  },
+  {
+    "id": "how-the-parts-fit-together",
+    "title": "How the parts fit together",
+    "paragraphs": [
+      "Google ADK supports composing an agent with tools. MCP provides a standard interface for discovering and calling capabilities exposed by a server. The application still decides which capabilities are appropriate for the task. Persistent memory gives a later run access to selected information from earlier work."
+    ]
+  },
+  {
+    "id": "from-memory-to-a-useful-response",
+    "title": "From memory to a useful response",
+    "paragraphs": [
+      "The advertised material mentioned Gemini, Mem0 or SimpleMem and Qdrant. Separating the model, memory service and tool interface gives the developer different points to inspect when an answer uses stale context or a tool call fails. These are architectural considerations from the program and supporting documentation."
+    ]
+  }
+]
