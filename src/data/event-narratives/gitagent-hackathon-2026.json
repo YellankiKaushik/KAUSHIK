@@ -1,0 +1,16 @@
+[
+  {
+    "id": "the-open-innovation-build",
+    "title": "The Open Innovation build",
+    "paragraphs": [
+      "The GitAgent challenge asked participants to describe an agent in a repository-based format. Kaushik reports participating individually with the Krishi Seva AI Agent and recalls the process as welcoming and smooth."
+    ]
+  },
+  {
+    "id": "from-definition-to-implementation",
+    "title": "From definition to implementation",
+    "paragraphs": [
+      "An agent definition can specify responsibilities and tools in a reviewable project structure. The related prototype implemented a lightweight weather-driven advisory flow. Its case study explains where the repository declaration and working command-line logic meet."
+    ]
+  }
+]
