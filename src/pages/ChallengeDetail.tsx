@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { eventCatalog } from "@/data/eventCatalog";
 import { ChallengeEvidence, ChallengeMetadata } from "@/components/ChallengeEvidence";
 import { DetailLayout, DetailSection } from "@/components/DetailContent";
 import { challengeProofLinkKeys, getChallengeProofLink, sortedChallenges } from "@/data/challenges";
@@ -24,6 +25,7 @@ export default function ChallengeDetail() {
 
   if (!challenge) return <NotFound title="Challenge not found" to={overview} label="Challenges & participation" />;
 
+  const event = eventCatalog.find(item => item.challenge === challenge.slug);
   const documented = challenge.dataStatus === "verified";
   const hasLinks = challengeProofLinkKeys.some(key => getChallengeProofLink(challenge, key));
 
@@ -34,6 +36,7 @@ export default function ChallengeDetail() {
       <ChallengeMetadata challenge={challenge} />
       <p className="copy record-summary">{documented ? challenge.summary : "The project, role and outcome have yet to be documented publicly."}</p>
     </header>
+    {event && <p className="copy mb-4"><Link className="text-link" to={"/event/" + event.slug}>Read the event narrative</Link></p>}
     {hasLinks && <section className="challenge-proof golden-surface">
       <h2 className="professional-heading professional-subheading">Project and event links</h2>
       <ChallengeEvidence challenge={challenge} location="challenge_detail" />
