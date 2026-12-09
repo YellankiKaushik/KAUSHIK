@@ -1,0 +1,16 @@
+[
+  {
+    "id": "online-builder-event",
+    "title": "Online builder event",
+    "paragraphs": [
+      "Kaushik describes the original AGROGUIA.AI dashboard as a solo build for the OpenAI × Outskill event. The project history contains a candidate prepared around the challenge."
+    ]
+  },
+  {
+    "id": "engineering-direction",
+    "title": "Engineering direction",
+    "paragraphs": [
+      "The prototype brings weather and agricultural information into one application workflow. Mapping data to a place and time makes the input useful for a subsequent recommendation. The engineering case study covers the project’s architecture and the limits of its prototype data."
+    ]
+  }
+]
