@@ -1,0 +1,31 @@
+[
+  {
+    "id": "the-hyderabad-meetup",
+    "title": "The Hyderabad meetup",
+    "paragraphs": [
+      "The first Hyderabad edition brought developers together at EPAM for Codex updates, live demonstrations and project showcases. The organizers listed a panel and AMA with contributors from OpenAI, Fireflies AI and EPAM. The panel brought together people building coding tools and people deciding how to use them inside engineering teams."
+    ]
+  },
+  {
+    "id": "what-kaushik-took-away",
+    "title": "What Kaushik took away",
+    "paragraphs": [
+      "Kaushik wrote about the updates, live demonstrations and practical workflows discussed by the panel. He describes the meetup as a chance to see how a coding agent can accompany the work of building, debugging, improving and shipping software. In his event notes, he recalls the speakers and the energy in the room as reasons the afternoon was worthwhile."
+    ]
+  },
+  {
+    "id": "from-a-task-to-a-reviewed-change",
+    "title": "From a task to a reviewed change",
+    "paragraphs": [
+      "A coding agent works from a task and the context it can retrieve from a repository. It can propose edits and run available checks. A developer can then review the diff against the original requirement and decide whether the evidence supports shipping it. That workflow makes the panel’s practical emphasis clear. A successful command or passing test covers a bounded check, and code review still needs to consider context, design and failure cases."
+    ]
+  },
+  {
+    "id": "program-and-community",
+    "title": "Program and community",
+    "paragraphs": [
+      "The published program also set aside time for networking and a Codex activity. The event page and Kaushik’s public recap give two views of the day, one describing the agenda and the other highlighting the demos and discussion he remembers.",
+      "The advertised AMA brought together Chirag Oswal and Praneeth Chandu from OpenAI, Venu Ravi from Fireflies AI, and Narayanan K Ramakrishnan and Hari Mankal from EPAM. Codex Community Events lists Kushal Vijay, Tyler Bertao and Rahman as hosts. The panel followed the demonstrations and project showcase."
+    ]
+  }
+]
