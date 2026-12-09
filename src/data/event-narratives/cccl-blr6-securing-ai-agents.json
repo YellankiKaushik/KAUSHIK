@@ -1,0 +1,31 @@
+[
+  {
+    "id": "an-agenda-about-production-risk",
+    "title": "An agenda about production risk",
+    "paragraphs": [
+      "CCCL’s Bengaluru meetup treated security as a property of the complete agent system. The agenda included industrial AI ethics, architecture-as-context and Constitutional AI. The speakers explored the rules, context and controls a team needs once model output can trigger real application behavior.",
+      "The agenda attributes the opening to Vikram Pawar and the industrial AI ethics discussion to Chinmay Hegde. Nanda Kumar’s slot covered Constitutional AI. Later talks addressed guarded payments and training security operations teams. Those topics describe the scheduled program."
+    ]
+  },
+  {
+    "id": "sessions-and-conversations",
+    "title": "Sessions and conversations",
+    "paragraphs": [
+      "Kaushik’s public reflection describes attending the talks and speaking with founders and engineers about how they use Claude Code at work. He came away interested in how teams convey their engineering standards to an agent and how they limit what it can do. Nanda Kumar Kirubakaran added a public reply to the post with perspectives on layered controls and runtime oversight."
+    ]
+  },
+  {
+    "id": "layering-agent-safeguards",
+    "title": "Layering agent safeguards",
+    "paragraphs": [
+      "Context can guide an agent toward a team’s conventions. Least privilege constrains the operations available through its tools. Runtime checks enforce requirements before a consequential operation proceeds, and observability gives operators a record to investigate. Each layer serves a distinct purpose when a model misreads an instruction or makes a poor choice."
+    ]
+  },
+  {
+    "id": "a-practical-takeaway",
+    "title": "A practical takeaway",
+    "paragraphs": [
+      "The discussion shifted Kaushik’s attention from the quality of an answer to the environment that produced it. Permissions, oversight and failure handling are part of evaluating an agent alongside the usefulness of its output."
+    ]
+  }
+]
