@@ -1,0 +1,30 @@
+[
+  {
+    "id": "a-health-coordination-brief",
+    "title": "A health coordination brief",
+    "paragraphs": [
+      "Blend360’s second AI for Good Hackathon included a Blood Warriors challenge around blood-donation coordination. The setting gave Hemolytics a specific workflow problem and a reason to think carefully about what should happen before a system takes action."
+    ]
+  },
+  {
+    "id": "the-prototype-and-its-limits",
+    "title": "The prototype and its limits",
+    "paragraphs": [
+      "Hemolytics explored an application-assisted coordination workflow and kept the default demonstration on synthetic examples. Its engineering record describes how a person confirms consequential steps, along with the boundary between the mock behavior and AWS-connected functionality."
+    ]
+  },
+  {
+    "id": "the-community-experience",
+    "title": "The community experience",
+    "paragraphs": [
+      "Kaushik remembers a supportive event and valued the opportunity to show the project in this context. He identifies himself in HackCulture’s event recap. The prototype and the organizer recap are distinct records of the activity."
+    ]
+  },
+  {
+    "id": "from-the-owner-s-build-retrospective",
+    "title": "From Kaushik’s build retrospective",
+    "paragraphs": [
+      "In his June 24 article, Kaushik explains why he focused on the coordination work before and after matching. He wanted to help a coordinator review scattered records, decide which potential contacts to check first, prepare outreach and track responses. He describes those decisions as human-led. The article is his account of designing and building the prototype."
+    ]
+  }
+]
