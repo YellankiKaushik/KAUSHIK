@@ -32,6 +32,9 @@ export default function ChallengeOverview() {
       <p className="eyebrow">Experience</p>
       <h1 className="page-title professional-heading">Challenges &amp; participation</h1>
       <p className="prose-lead">I’ve used challenges to explore farm advisory workflows, simulated crowd routing and voice-first planning. These are the builds I can describe, with source or demos where available.</p>
+      <Link className="text-link mt-4" to="/events?type=hackathon&type=buildathon&type=technical-competition&type=developer-program">
+        Explore competitions and builds <ArrowRight size={15} aria-hidden="true" />
+      </Link>
     </header>
     <section aria-labelledby="challenge-builds">
       <h2 className="professional-heading professional-subheading" id="challenge-builds">Documented builds</h2>
