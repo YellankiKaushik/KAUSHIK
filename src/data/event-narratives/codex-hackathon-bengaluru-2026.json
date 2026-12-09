@@ -1,0 +1,30 @@
+[
+  {
+    "id": "a-timed-build-with-prior-work",
+    "title": "A timed build with prior work",
+    "paragraphs": [
+      "The Bengaluru event allowed builders to improve an existing project. Kaushik worked from SchemeSeva, a civic service discovery prototype, and adapted it to the time available. He describes a briefing on parallel tasks and skills and a room where developers shared their approaches."
+    ]
+  },
+  {
+    "id": "scoping-before-parallelizing",
+    "title": "Scoping before parallelizing",
+    "paragraphs": [
+      "A narrowly specified change gives agents fewer overlapping assumptions and gives a reviewer a smaller diff to check. Parallel tasks can help when they have clear dependencies and boundaries. Kaushik’s account emphasizes deciding what to build before using Codex to speed up implementation."
+    ]
+  },
+  {
+    "id": "the-schemeseva-relationship",
+    "title": "The SchemeSeva relationship",
+    "paragraphs": [
+      "This edition represents a separate project iteration from the HiDevs × Mastra build. The related engineering page explains the underlying eligibility workflow and the development history. Kaushik also credits this event’s conversations and welcoming community as part of the experience."
+    ]
+  },
+  {
+    "id": "showcase-and-outcome",
+    "title": "Showcase and outcome",
+    "paragraphs": [
+      "The public event board lists SchemeSeva and links to the event repository. Kaushik’s recap says that he made progress on the adaptation and left some planned scope unfinished. The showcase establishes that the project was listed. A judged presentation, rank or award remains unverified."
+    ]
+  }
+]
