@@ -1,0 +1,30 @@
+[
+  {
+    "id": "the-hyderabad-stop",
+    "title": "The Hyderabad stop",
+    "paragraphs": [
+      "Cursor brought its India Roadshow to T-Hub around the launch of Cursor Start. The program examined how an individual developer can work with a coding agent and what engineering teams need to do when they adopt agents across a shared codebase."
+    ]
+  },
+  {
+    "id": "talks-and-panel",
+    "title": "Talks and panel",
+    "paragraphs": [
+      "Kaushik attended Hardik Sodhani’s Cursor 101 and Jason Wiker’s Building a Software Factory talk. He also joined the audience for the panel and Q&A. In his account, hearing both the introductory and team-level views helped him connect everyday use of Cursor with broader decisions about how teams build software."
+    ]
+  },
+  {
+    "id": "making-agent-work-reviewable",
+    "title": "Making agent work reviewable",
+    "paragraphs": [
+      "A narrow change gives a coding agent an objective and produces a diff a reviewer can understand. On a team, shared conventions, automated tests and a clear review path help turn that individual interaction into repeatable engineering work. The software-factory framing puts those practices around the agent so that generated output can move through a traceable review process."
+    ]
+  },
+  {
+    "id": "what-the-event-added",
+    "title": "What the event added",
+    "paragraphs": [
+      "Kaushik describes the T-Hub stop as an evening of practical learning and networking. His recap highlights how a panel can expose different approaches to adoption, from how one developer structures a task to how teams establish working agreements."
+    ]
+  }
+]
