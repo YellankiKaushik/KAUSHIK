@@ -1,0 +1,24 @@
+[
+  {
+    "id": "the-wider-system",
+    "title": "The wider system",
+    "paragraphs": [
+      "The Hyderabad program at Microsoft Campus brought agent orchestration, enterprise data, security and evaluation into the same discussion. Its agenda described intelligent systems as workflows that coordinate models, tools and organizational data.",
+      "Synergetics, the event sponsor, announced Dr. Sheetal Thakare as a speaker. The event materials pair agent architecture with organizational data and evaluation, so a team can ask what information an agent saw and what happened at each handoff."
+    ]
+  },
+  {
+    "id": "evaluation-as-system-design",
+    "title": "Evaluation as system design",
+    "paragraphs": [
+      "An evaluation can define a task and check the outcome against explicit criteria. A test can also record the data and tools available to the system, making it easier to see if a problem came from stale inputs, a handoff or an execution error. This is especially useful when several components cooperate on one request."
+    ]
+  },
+  {
+    "id": "boundaries-for-coordination",
+    "title": "Boundaries for coordination",
+    "paragraphs": [
+      "A system that delegates to several agents needs explicit responsibilities and limits on which component can read data or execute a tool. Those boundaries give operators something concrete to inspect when agents repeat work, disagree or reach a decision from the wrong data."
+    ]
+  }
+]
