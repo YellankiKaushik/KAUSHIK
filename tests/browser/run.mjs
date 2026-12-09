@@ -385,8 +385,12 @@ async function checkProjectDiscovery(page, base) {
   const agentFilter = archive.getByRole("checkbox", { name: /^Agentic systems/ });
   await agentFilter.click();
   await page.waitForURL(url => url.searchParams.get("specialty") === "agents");
-  assert.equal(await agentFilter.isChecked(), true);
-  assert.ok(await cards.count() > 1);
+  // The URL can update before React commits the archive's controlled inputs.
+  await agentFilter.and(page.locator(":checked")).waitFor();
+  await page.waitForFunction(() => {
+    const count = document.querySelectorAll(".archive-grid article").length;
+    return count > 1 && count < 45;
+  });
   await archive.locator(".project-filter-group > summary").filter({ hasText: "Origin" }).press("Enter");
   const hackathonFilter = archive.getByRole("checkbox", { name: /^Hackathon & buildathon/ });
   await hackathonFilter.click();
@@ -402,7 +406,7 @@ async function checkProjectDiscovery(page, base) {
   const appearance = page.getByRole("switch", { name: "Dark mode" });
   const before = await appearance.getAttribute("aria-checked");
   await appearance.press("Space");
-  assert.notEqual(await appearance.getAttribute("aria-checked"), before);
+  await appearance.and(page.locator(`[aria-checked="${before !== "true"}"]`)).waitFor();
   assert.equal(page.url(), filteredUrl);
   assert.equal(await search.inputValue(), "  LoadGuard  ");
   assert.equal(await agentFilter.isChecked(), true);
