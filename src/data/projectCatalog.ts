@@ -13,7 +13,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     technologies: ["Google ADK", "FastAPI", "Next.js", "MongoDB", "OpenWeather", "Gemini API"],
     date: { order: "2026-07-01", label: "July 2026 · refinement history" }, related: ["agroguia-ai"],
     references: [repository("Kisaan-Niti-AI", "Source", "MIT"), { label: "Hosted prototype", url: "https://kisaan-niti-ai.vercel.app/", kind: "demo" }],
-    events: [{ name: "AI Agent Builder Series 2026", context: "The builder associates this refinement with the Open Innovation track." }],
+    events: [{ name: "AI Agent Builder Series 2026", context: "I prepared this refinement around the Open Innovation track. Participation remains unconfirmed." }],
   },
   {
     slug: "krishi-seva", title: "Krishi Seva AI Agent",
@@ -21,14 +21,14 @@ export const projectCatalog: readonly ProjectSummary[] = [
     classification: { specialty: ["backend", "integration"], origin: ["hackathon"], contribution: ["original", "open"], domain: ["agriculture"], status: ["prototype"] },
     technologies: ["Python", "OpenWeather", "GitAgent"], date: { order: "2026-04-01", label: "April 2026 · challenge build" },
     references: [repository("Krishi-Seva-AI", "Source", "MIT")],
-    events: [{ name: "GitAgent Hackathon", context: "The builder reports entering the Open Innovation track with a command-line prototype." }],
+    events: [{ name: "GitAgent Hackathon", context: "I entered the Open Innovation track with a command-line prototype." }],
   },
   {
     slug: "farmer-os", title: "Farmer OS",
     description: "A farm decision-support concept that uses one farm profile to organize guidance on operations, markets, and risk.",
     classification: { specialty: [], origin: ["hackathon"], contribution: ["original"], domain: ["agriculture"], status: ["prototype"] },
     technologies: [], aliases: ["KISAN.AI", "KISAAN"], date: { order: "2026-04-25", label: "25 April 2026 · event artifact" },
-    events: [{ name: "Lyzr Agentathon 2026", context: "The builder describes Farmer OS as a solo agricultural advisory prototype for the event." }],
+    events: [{ name: "Lyzr Agentathon 2026", context: "I worked solo on this agricultural advisory prototype at the event." }],
   },
   {
     slug: "schemeseva", title: "SchemeSeva",
@@ -38,7 +38,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     date: { order: "2026-07-01", label: "July 2026 · original build period" },
     references: [repository("Scheme-Seva-Agent", "HiDevs × Mastra implementation", "MIT"), repository("Agent-Codex-Hackathon", "Codex edition implementation", "MIT"), { label: "Codex edition demo", url: "https://agent-codex-hackathon.vercel.app/", kind: "demo" }],
     events: [{ name: "HiDevs × Mastra AI Agent Hackathon", context: "The original edition explored source-linked benefits discovery and profile-based eligibility.", url: "https://luma.com/ai-5pw4" },
-      { name: "OpenAI Codex Community Hackathon — Bengaluru", context: "The builder reports adapting the same civic discovery product for a second event. This edition has a separate implementation and source history." }],
+      { name: "OpenAI Codex Community Hackathon — Bengaluru", context: "I adapted the civic discovery product for a second event. This edition has a separate implementation and source history." }],
   },
   {
     slug: "hemolytics", title: "Hemolytics",
@@ -67,7 +67,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     classification: { specialty: ["fullstack", "architecture", "ai"], origin: ["event", "experiment"], contribution: ["original", "open"], domain: ["logistics", "operations"], status: ["prototype"] },
     technologies: ["Next.js", "TypeScript"], date: { order: "2026-07-01", label: "July 2026 · repository history" },
     references: [repository("Stadium-Sense-AI", "Source", "MIT")], related: ["ai-crowd-intelligence"],
-    events: [{ name: "PromptWars Virtual Challenge 4", context: "The builder used the challenge brief as a starting point and reports retaining the prototype without submitting it.", url: promptWars }],
+    events: [{ name: "PromptWars Virtual Challenge 4", context: "I started from the challenge brief and kept the prototype as a personal project. I did not submit it.", url: promptWars }],
   },
   {
     slug: "utsavos", title: "UtsavOS",
@@ -82,14 +82,14 @@ export const projectCatalog: readonly ProjectSummary[] = [
     classification: { specialty: ["frontend", "integration", "generative"], origin: ["hackathon"], contribution: ["original", "public"], domain: ["education", "operations"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "TanStack Start", "Reactor"], date: { order: "2026-08-01", label: "August 2026 · event build" },
     aliases: ["Criscris"], references: [repository("Criscris-Inception")],
-    events: [{ name: "Inception II: World Models Hackathon", context: "The builder reports participating remotely and preparing and submitting a demo." }],
+    events: [{ name: "Inception II: World Models Hackathon", context: "I participated remotely and submitted a demo." }],
   },
   {
     slug: "loadguard-3d", title: "LoadGuard 3D",
     description: "A truck-loading workspace where agents can propose and validate a load while a human controls whether the plan is applied.",
     classification: { specialty: ["agents", "fullstack", "architecture"], origin: ["hackathon"], contribution: ["original", "public"], domain: ["logistics"], status: ["prototype"] },
     technologies: ["WebMCP", "TypeScript", "React"], date: { order: "2026-08-01", label: "August–September 2026 · challenge window" },
-    references: [repository("Load-WebMCP")], events: [{ name: "The WebMCP Challenge", context: "The builder reports entering the challenge with an individual prototype focused on human authorization.", url: "https://webmcp.devpost.com/" }],
+    references: [repository("Load-WebMCP")], events: [{ name: "The WebMCP Challenge", context: "I entered the challenge individually with a prototype that puts authorization in the operator’s hands.", url: "https://webmcp.devpost.com/" }],
   },
   {
     slug: "shieldrouter", title: "ShieldRouter",
@@ -134,7 +134,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     description: "A planning prototype that captures spoken tasks and uses a language-model-backed service to organize them into a daily plan.",
     classification: { specialty: ["fullstack", "generative", "integration"], origin: ["event"], contribution: ["original", "public"], domain: ["consumer", "knowledge"], status: ["prototype"] },
     technologies: ["FastAPI", "Python", "Web Speech API", "JavaScript"], date: { order: "2026-01-01", label: "January 2026 · repository history" },
-    references: [repository("VaaniPlan"), { label: "Prototype interface", url: "https://yellankikaushik.github.io/VaaniPlan/", kind: "demo" }], events: [{ name: "Unleash LLM Innovation Challenge", context: "The prototype is associated with the challenge in the builder’s portfolio history." }],
+    references: [repository("VaaniPlan"), { label: "Prototype interface", url: "https://yellankikaushik.github.io/VaaniPlan/", kind: "demo" }], events: [{ name: "Unleash LLM Innovation Challenge", context: "I participated individually in the challenge with this voice-first planning prototype." }],
   },
   {
     slug: "fitness-os", title: "Fitness OS",
@@ -154,7 +154,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     classification: { specialty: ["fullstack", "generative", "architecture"], origin: ["personal", "event"], contribution: ["original", "adapted", "public"], domain: ["knowledge", "consumer"], status: ["prototype"] },
     technologies: ["React", "TanStack Start", "TypeScript", "Supabase", "PostgreSQL"], date: { order: "2026-08-01", label: "August–October 2026 · two version histories" },
     references: [repository("Retraza-Kaaush", "Retraza baseline"), repository("Reverse-Engg-VibeSprint", "Vibe Sprint edition")],
-    events: [{ name: "Vibe Sprint Hyderabad", context: "The builder reports extending a personal project for the event and presenting the result.", url: "https://luma.com/kusscty4" }],
+    events: [{ name: "Vibe Sprint Hyderabad", context: "I extended a personal project for this event and presented the result.", url: "https://luma.com/kusscty4" }],
   },
   {
     slug: "signal-daily", title: "Signal Daily",
@@ -215,7 +215,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     description: "A planning prototype that asks for missing context and converts a product idea into a structured software blueprint.",
     classification: { specialty: ["generative", "fullstack", "integration"], origin: ["training"], contribution: ["original", "public"], domain: ["developer", "education"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "Express", "Gemini API", "Vite"], date: { order: "2026-07-01", label: "July 2026 · repository history" }, references: [repository("BuildSpec-Agent")],
-    events: [{ name: "Kaggle 5-Day AI Agents: Intensive Vibe Coding Course", context: "The builder identifies this work as a training capstone." }],
+    events: [{ name: "Kaggle 5-Day AI Agents: Intensive Vibe Coding Course", context: "I submitted BuildSpec Agent as my final capstone entry and received an event-related Kaggle badge." }],
   },
   {
     slug: "local-ai-side-panel", title: "Local AI Side Panel",
@@ -274,7 +274,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
     description: "A synthetic merchant-credit ledger that separates confirmed repayments from collection commitments and human-reviewed reminder drafts.",
     classification: { specialty: ["fullstack", "data", "security"], origin: ["hackathon"], contribution: ["original", "adapted"], domain: ["finance", "operations"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "FastAPI", "SQLite"], date: { order: "2026-10-31", label: "October–November 2026 · two event editions" },
-    events: [{ name: "Paytm Build for India AI Hackathon — Bengaluru", context: "The builder reports pitching and presenting the capture-and-ledger prototype under Merchant Growth AI.", url: "https://luma.com/6afp5q46" },
-      { name: "Paytm Build for India AI Hackathon — Hyderabad", context: "The builder reports adapting and presenting the approach. This edition adds commitments, due-state evidence, and unsent reminders.", url: "https://luma.com/au25s35o" }],
+    events: [{ name: "Paytm Build for India AI Hackathon — Bengaluru", context: "I pitched and presented the capture-and-ledger prototype in the Merchant Growth AI track.", url: "https://luma.com/6afp5q46" },
+      { name: "Paytm Build for India AI Hackathon — Hyderabad", context: "I adapted and presented the approach in Hyderabad. This edition adds commitments, due-state evidence and unsent reminder drafts.", url: "https://luma.com/au25s35o" }],
   },
 ];
