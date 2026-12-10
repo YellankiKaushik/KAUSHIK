@@ -4,7 +4,8 @@
       "id": "background",
       "title": "Background",
       "paragraphs": [
-        "Planning input is often sparse, so useful engineering suggestions depend on gathering enough context before generating a blueprint."
+        "Planning input is often sparse, so useful engineering suggestions depend on gathering enough context before generating a blueprint.",
+        "I worked on BuildSpec Agent for the Kaggle and Google AI Agents Intensive and submitted my final capstone entry."
       ]
     },
     {
@@ -18,7 +19,8 @@
       "id": "workflow",
       "title": "Workflow",
       "paragraphs": [
-        "A browser form collects the idea and supplementary project constraints. The Express API validates the idea before calling Gemini with those planning inputs. The React interface presents the structured blueprint so a builder can review product, architecture, data, security and testing decisions."
+        "A browser form collects the idea and supplementary project constraints. The Express API validates the idea before calling Gemini with those planning inputs. The React interface presents the structured blueprint so a builder can review product, architecture, data, security and testing decisions.",
+        "A builder can copy part of the specification or export the complete blueprint as Markdown. The tabs organize product requirements, architecture, API and data drafts, implementation phases and review checklists."
       ]
     },
     {
@@ -39,7 +41,8 @@
       "id": "validation",
       "title": "Testing and deployment",
       "paragraphs": [
-        "The project record includes a successful TypeScript check. The API’s runtime compatibility, the quality of generated plans and user acceptance remain open. The available evidence describes a capstone prototype rather than a hosted service."
+        "The project record includes a successful TypeScript check. The API’s runtime compatibility, the quality of generated plans and user acceptance remain open. The available evidence describes a capstone prototype rather than a hosted service.",
+        "I received an event-related badge in my Kaggle account."
       ]
     },
     {
