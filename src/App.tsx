@@ -32,6 +32,7 @@ const ProjectsArchive = deferred("archive");
 const ProjectDetail = deferred("project");
 const EventsArchive = deferred("events");
 const EventDetail = deferred("event");
+const ExperienceOverview = deferred("experienceOverview");
 const ExperienceDetail = deferred("experience");
 const ChallengeOverview = deferred("challengeOverview");
 const ChallengeDetail = deferred("challenge");
@@ -99,6 +100,7 @@ export function PortfolioPages() {
         <Route path="/project/:slug" element={<ProjectDetail />} />
         <Route path="/events" element={<EventsArchive />} />
         <Route path="/event/:slug" element={<EventDetail />} />
+        <Route path="/experience" element={<ExperienceOverview />} />
         <Route path="/experience/challenge-participation" element={<ChallengeOverview />} />
         <Route path="/experience/:slug" element={<ExperienceDetail />} />
         <Route path="/challenges/:slug" element={<ChallengeDetail />} />

@@ -3,6 +3,7 @@ export const routeChunks = {
   project: () => import("./pages/ProjectDetail"),
   events: () => import("./pages/EventsArchive"),
   event: () => import("./pages/EventDetail"),
+  experienceOverview: () => import("./pages/ExperienceOverview"),
   experience: () => import("./pages/ExperienceDetail"),
   challengeOverview: () => import("./pages/ChallengeOverview"),
   challenge: () => import("./pages/ChallengeDetail"),
@@ -29,6 +30,7 @@ export function prefetchRoute(path: string) {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || connection?.effectiveType?.includes("2g") || speculativeLoads >= 2) return;
   const name: RouteName | undefined = path === "/projects" ? "archive"
+    : path === "/experience" ? "experienceOverview"
     : path === "/experience/challenge-participation" ? "challengeOverview"
     : path.startsWith("/project/") ? "project"
     : path === "/events" ? "events"

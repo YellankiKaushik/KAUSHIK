@@ -252,9 +252,9 @@ export const portfolioKnowledge = {
       link: "https://www.credly.com/badges/20c52c2f-9b0d-44d9-8d5e-1da28e1b2bfd/public_url",
     },
     {
-      title: "DotNet Full Stack",
-      issuer: "Wipro Talentext",
-      link: "https://drive.google.com/file/d/1DLUtQgfCW7AUu0VzSBXr0W7_ZFW30G1Z/view",
+      title: "Full-stack application development training",
+      issuer: "College-based training",
+      link: "https://kaaush.vercel.app/experience/wipro-talentnext-dotnet",
     },
     {
       title: "Machine Learning Fundamentals Micro-Credential",
@@ -294,25 +294,25 @@ export const portfolioKnowledge = {
     {
       title: "Tata - Data Visualisation Job Simulation",
       issuer: "Forage",
-      link: "https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/MyXvBcppsW2FkNYCX_ifobHAoMjQs9s6bKS_m3xGpZ3r6inch3q7C_1739026179981_completion_certificate.pdf",
+      link: "https://kaaush.vercel.app/experience/forage-tata-data-visualisation",
     },
     {
       title: "Deloitte Australia - Data Analytics Simulation",
       issuer: "Forage",
-      link: "https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_m3xGpZ3r6inch3q7C_1738957277947_completion_certificate.pdf",
+      link: "https://kaaush.vercel.app/experience/forage-deloitte-data-analytics",
     },
   ],
 
   achievements: [
     {
-      title: "Farmer OS - Top 50 at Lyzr Agentathon 2026",
+      title: "Farmer OS at the Lyzr Agentathon showcase",
       year: "2026",
       link: "https://www.lyzr.ai/agentathon/",
     },
     {
       title: "1M1B Open-Source LLM Project Recognition",
       year: "2026",
-      link: "https://drive.google.com/file/d/170fFOFbElEn-t0khhUERrzq5OxOxutj_/view?usp=drive_link",
+      link: "",
     },
     {
       title: "Topmate AI Project Documentation Guide",
@@ -350,7 +350,7 @@ export const portfolioKnowledge = {
     "Sistemaa Electoral is an AI-powered civic education assistant prototype.",
     "FitZone Gym Membership Management System is a serverless gym membership management app.",
     "Some projects have live demos, but only where live links are present in the project data.",
-    "Farmer OS is listed as a Top 50 Lyzr Agentathon 2026 achievement in the portfolio.",
+    "Farmer OS appeared in the Lyzr Agentathon project showcase.",
     "AI Crowd Intelligence Assistant is listed as a hackathon prototype with GitHub and live demo links.",
     "VaaniPlan is listed as accepted into the Unleash LLM Innovation Challenge in project results.",
   ],
