@@ -51,7 +51,7 @@ export type ProjectSummary = {
   references?: readonly ProjectReference[];
   related?: readonly string[];
   events?: readonly { name: string; context: string; url?: string }[];
-  media?: readonly { file: string; alt: string; caption?: string }[];
+  media?: readonly { file: string; alt: string; caption?: string; width: number; height: number }[];
 };
 
 export const projectId = (slug: string) => `project:${slug}`;
