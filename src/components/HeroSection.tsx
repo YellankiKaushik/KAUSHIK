@@ -22,7 +22,7 @@ export default function HeroSection() {
         <Link className="quiet-action golden-surface" to="/#contact">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className="hero-utilities">
-        <nav className="socials" aria-label="Kaushik's profiles and email">
+        <nav className="socials" aria-label="My profiles and email">
           {profiles.map(({ Icon, label, url, event, destination }) => (
             <a className="social-link golden-surface" href={url} key={label} target={url.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer"
               onClick={() => trackEvent(event, { location: "hero", destination })}>
