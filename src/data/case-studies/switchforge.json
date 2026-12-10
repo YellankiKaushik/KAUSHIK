@@ -11,7 +11,7 @@
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik built SwitchForge for the Flip the Switch Hackathon with Codex. It explores how a reviewer could make a release decision from reproducible change evidence."
+        "I built SwitchForge with Codex for the Flip the Switch Hackathon to explore how a reviewer could make a release decision using reproducible evidence."
       ]
     },
     {
