@@ -1,4 +1,4 @@
-# Technology & Community implementation
+# Technology Events and Community Meetups
 
 The homepage section follows Selected Work. Four events with public first-person accounts cover coding agents, developer tooling, agent security and early-stage product work. The header and Scroll Index use the same Community section anchor. The homepage imports four summaries. Detailed event prose is loaded per route.
 
@@ -17,4 +17,3 @@ Add future events by following this workflow.
 7. Add an indexable event route to the [sitemap](../../public/sitemap.xml) and run the [catalog tests](../../tests/event-discovery.test.mjs) and [browser checks](../../tests/browser/events.mjs) against both hosting bases. Metadata is client-rendered. The sitemap uses the existing production domain as the canonical origin.
 
 Four organizer-program entries have unconfirmed participation. No cleared event media was available, so the page design uses text-first cards and the articles omit galleries. Link public posts to their original pages and review permission separately before embedding images or video. The site publishes the presentation-safe event catalog. Private records, outcomes awaiting evidence and media awaiting clearance remain in the research workspace.
-
