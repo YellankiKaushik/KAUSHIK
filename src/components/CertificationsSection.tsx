@@ -1,6 +1,7 @@
 import { AnimatePresence, LazyMotion, domAnimation, m, useInView, useIsPresent, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import "./CertificationsSection.css";
 
@@ -24,10 +25,10 @@ const certifications = [
     link: "https://www.credly.com/badges/20c52c2f-9b0d-44d9-8d5e-1da28e1b2bfd/public_url",
   },
   {
-    title: "DotNet Full Stack",
-    issuer: "Wipro Talentext",
+    title: "Full-stack application development training",
+    issuer: "College-based training",
     topic: "Full-stack application development with .NET.",
-    link: "https://drive.google.com/file/d/1DLUtQgfCW7AUu0VzSBXr0W7_ZFW30G1Z/view",
+    link: "/experience/wipro-talentnext-dotnet",
   },
   {
     title: "Machine Learning Fundamentals Micro-Credential",
@@ -75,13 +76,25 @@ const certifications = [
     title: "Tata - Data Visualisation Job Simulation",
     issuer: "Forage",
     topic: "Choosing visuals and presenting data insights for a business audience.",
-    link: "https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/MyXvBcppsW2FkNYCX_ifobHAoMjQs9s6bKS_m3xGpZ3r6inch3q7C_1739026179981_completion_certificate.pdf",
+    link: "/experience/forage-tata-data-visualisation",
   },
   {
     title: "Deloitte Australia - Data Analytics Simulation",
     issuer: "Forage",
     topic: "Analyzing data and communicating findings in a simulated client scenario.",
-    link: "https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_m3xGpZ3r6inch3q7C_1738957277947_completion_certificate.pdf",
+    link: "/experience/forage-deloitte-data-analytics",
+  },
+  {
+    title: "Tech Saksham program certificate",
+    issuer: "Tech Saksham Program",
+    topic: "I contributed to and tested an educational prediction prototype.",
+    link: "/experience/edunet-ai-engineer",
+  },
+  {
+    title: "AI Agents Intensive capstone badge",
+    issuer: "Kaggle with Google",
+    topic: "I received an event-related badge in my Kaggle account.",
+    link: "/experience/kaggle-ai-agents-intensive-2026",
   },
 ];
 
@@ -113,6 +126,17 @@ function CredentialLink({ credential, index, reducedMotion }: {
   reducedMotion: boolean;
 }) {
   const isPresent = useIsPresent();
+  const isExternal = credential.link.startsWith("https://");
+  const props = {
+    className: "credential-link golden-surface",
+    draggable: false,
+    tabIndex: isPresent ? undefined : -1,
+  };
+  const content = <>
+    <h3 className="professional-heading">{credential.title}</h3>
+    <p className="credential-issuer">{credential.issuer}</p>
+    <span className="credential-action">{isExternal ? "View Credential" : "Read about the program"} <ArrowUpRight size={13} aria-hidden="true" /></span>
+  </>;
 
   return (
     <m.li
@@ -123,19 +147,10 @@ function CredentialLink({ credential, index, reducedMotion }: {
       transition={{ duration: reducedMotion ? 0 : 0.36, delay: reducedMotion ? 0 : index * 0.075, ease: "easeOut" }}
       aria-hidden={!isPresent}
     >
-      <a
-        className="credential-link golden-surface"
-        href={credential.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        draggable={false}
-        tabIndex={isPresent ? undefined : -1}
-        aria-label={`View ${credential.title} credential from ${credential.issuer} (opens in a new tab)`}
-      >
-        <h3 className="professional-heading">{credential.title}</h3>
-        <p className="credential-issuer">{credential.issuer}</p>
-        <span className="credential-action">View Credential <ArrowUpRight size={13} aria-hidden="true" /></span>
-      </a>
+      {isExternal ?
+        <a {...props} href={credential.link} target="_blank" rel="noopener noreferrer"
+          aria-label={`View ${credential.title} credential from ${credential.issuer} (opens in a new tab)`}>{content}</a> :
+        <Link {...props} to={credential.link} aria-label={`Read about ${credential.title}`}>{content}</Link>}
     </m.li>
   );
 }
