@@ -13,7 +13,7 @@ export default function ProjectMedia({ project, compact = false }: { project: Pr
 
   return <div className="project-media">
     {available
-      ? <img src={image} alt={first?.alt ?? ""} width="1600" height="900"
+      ? <img src={image} alt={first?.alt ?? ""} width={first?.width} height={first?.height}
           loading="lazy" decoding="async" onError={() => setFailedUrl(image)} />
       : <div className="project-placeholder">
           <ImageIcon size={22} strokeWidth={1.5} aria-hidden="true" />
