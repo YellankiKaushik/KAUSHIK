@@ -4,14 +4,14 @@
       "id": "background",
       "title": "Background",
       "paragraphs": [
-        "The builder wanted to use installed local models in a persistent surface beside ordinary browsing."
+        "I wanted to use models I had installed locally while keeping my current browser tab in view."
       ]
     },
     {
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik built a Chrome side panel for himself to try a local model without leaving his browser workflow."
+        "I built a Chrome side panel to try a local model without leaving my browsing workflow."
       ]
     },
     {
