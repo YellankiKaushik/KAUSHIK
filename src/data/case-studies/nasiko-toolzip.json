@@ -46,7 +46,7 @@
       "id": "contribution",
       "title": "Contribution",
       "paragraphs": [
-        "Kaushik prepared the implementation and a demo. The patch covers the library, schema parser and validator, tests and examples. The upstream pull requests were closed without merging."
+        "I prepared the implementation and a demo. The patch covers the library, schema parser and validator, tests and examples. The upstream pull requests closed without merging."
       ]
     },
     {
