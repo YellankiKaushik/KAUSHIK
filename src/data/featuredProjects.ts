@@ -8,7 +8,7 @@ export const featuredProjects: readonly ProjectSummary[] = [
     technologies: ["Next.js", "MongoDB", "OpenWeather", "OpenRouter", "TypeScript"],
     aliases: ["Agroguia"], date: { order: "2026-05-01", label: "May 2026 · repository history" },
     references: [repository("Agroguia-AI", "Source", "MIT")], related: ["kisaan-niti-ai"],
-    events: [{ name: "OpenAI × Outskill AI Builders Hackathon", context: "The builder describes the original dashboard as a solo build for the event. The repository contains a release candidate prepared for submission." }],
+    events: [{ name: "OpenAI × Outskill AI Builders Hackathon", context: "I built the original dashboard solo for the event. The repository contains the release candidate I prepared for submission." }],
   },
   {
     slug: "youtube-review", title: "Integrated Review of YouTube Videos", featured: 2,
@@ -24,6 +24,13 @@ export const featuredProjects: readonly ProjectSummary[] = [
     classification: { specialty: ["frontend", "automation", "integration"], origin: ["personal"], contribution: ["original", "open"], domain: ["knowledge", "consumer"], status: ["unspecified"] },
     technologies: ["React", "Web Speech API", "Notion API", "Vitest", "Vercel"],
     date: { order: "2026-06-01", label: "June 2026 · repository history" }, references: [repository("Hazlo-OpenSource", "Source", "MIT"), { label: "Hosted prototype", url: "https://hazlo-opensource.vercel.app/", kind: "demo" }],
+    media: [{
+      file: "hazlo/manual-entry.jpg",
+      alt: "Hazlo’s manual entry form with a synthetic note and local-only mode enabled",
+      caption: "Hazlo Open Source in local-only mode. The typed note uses synthetic example data.",
+      width: 1440,
+      height: 810,
+    }],
   },
   {
     slug: "ai-crowd-intelligence", title: "AI Crowd Intelligence Assistant", featured: 4,
