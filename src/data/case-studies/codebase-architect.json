@@ -11,7 +11,7 @@
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik started with a plan for a local repository explorer, built the implementation with Codex and released its source. It targets the early questions an engineer asks when opening an unfamiliar codebase."
+        "I planned a local repository explorer, built it with Codex and released the source. I designed it around the first questions I ask when opening an unfamiliar codebase."
       ]
     },
     {
