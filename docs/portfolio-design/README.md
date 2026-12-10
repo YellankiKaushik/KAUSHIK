@@ -8,7 +8,7 @@ Read the project’s [universal design toolkit](../../.agents/skills/universal-d
 | [Design system](KAUSHIK_DESIGN_SYSTEM.md) | Tokens, type, spacing and interaction |
 | [Page and content plan](PAGE_AND_CONTENT_PLAN.md) | Route and section responsibilities |
 | [Project image guide](PROJECT_IMAGE_GUIDE.md) | Screenshot delivery and fallback |
-| [Technology & Community](COMMUNITY_EVENTS.md) | Event pages, taxonomy, evidence and maintenance |
+| [Technology Events and Community Meetups](COMMUNITY_EVENTS.md) | Event pages, taxonomy, evidence and maintenance |
 | [Challenge content rules](CHALLENGE_CONTENT_RULES.md) | Evidence and editorial gaps |
 | [QA checklist](DESIGN_QA_CHECKLIST.md) | Tests and acceptance |
 | [Resource catalog](RESOURCE_CATALOG.md) | References and license checks |
