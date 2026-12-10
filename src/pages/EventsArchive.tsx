@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronDown, Search, SlidersHorizontal, X } from "lucide-rea
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import EventCard from "@/components/EventCard";
 import { eventCatalog } from "@/data/eventCatalog";
+import { eventSectionTitle } from "@/data/eventTypes";
 import { discoverEvents, eventGroups, eventGroupKeys, eventOptions, eventSorts, type EventGroup } from "@/utils/eventDiscovery";
 import { setPageSeo } from "@/utils/seo";
 import "./projects.css";
@@ -17,7 +18,7 @@ export default function EventsArchive() {
   const { query, active, sort, events } = discoverEvents(params);
 
   useEffect(() => {
-    setPageSeo("Events & Community | Kaushik Yellanki", description, "/events");
+    setPageSeo(eventSectionTitle + " | Kaushik Yellanki", description, "/events");
   }, []);
 
   const update = (key: string, values: readonly string[], replace = false) => {
@@ -36,9 +37,9 @@ export default function EventsArchive() {
   };
 
   return <div className="wrap event-archive">
-    <Link className="text-link" to="/#community"><ArrowLeft size={17} aria-hidden="true" />Back to Technology &amp; Community</Link>
+    <Link className="text-link" to="/#community"><ArrowLeft size={17} aria-hidden="true" />Back to events on the homepage</Link>
     <header className="archive-heading">
-      <h1 className="professional-heading page-title" tabIndex={-1} data-route-heading>Events &amp; Community</h1>
+      <h1 className="professional-heading page-title" tabIndex={-1} data-route-heading>{eventSectionTitle}</h1>
       <p className="copy">{description}</p>
     </header>
     <section className="project-discovery" aria-label="Event discovery">
