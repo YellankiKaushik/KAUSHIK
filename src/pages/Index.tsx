@@ -13,7 +13,7 @@ const Index = () => {
   useEffect(() => {
     setPageSeo(
       "Kaushik Yellanki | AI Systems Builder & Software Developer",
-      "Portfolio of Kaushik Yellanki, an AI systems builder and software developer creating practical AI-powered products, full-stack applications, dashboards, automation tools, and secure AI integrations."
+      "I build AI applications, full-stack products, dashboards and workflow automation tools. Explore my projects, experience and technology events."
     );
   }, []);
 
@@ -42,7 +42,7 @@ const Index = () => {
     <section id="experience" tabIndex={-1} aria-label="Experience"><ExperienceSection /></section>
     <section id="skills" tabIndex={-1} aria-labelledby="skills-title"><SkillsSection /></section>
     <section id="projects" tabIndex={-1} aria-label="Selected work"><ProjectsSection /></section>
-    <section id="community" tabIndex={-1} aria-label="Technology & Community"><CommunitySection /></section>
+    <section id="community" tabIndex={-1} aria-label={eventSectionTitle}><CommunitySection /></section>
     <section id="education" tabIndex={-1} aria-label="Education"><EducationSection /></section>
     <section id="certifications" tabIndex={-1} aria-label="Certifications"><CertificationsSection /></section>
     <section id="achievements" tabIndex={-1} aria-label="Achievements"><AchievementsSection /></section>
@@ -50,3 +50,4 @@ const Index = () => {
 };
 
 export default Index;
+import { eventSectionTitle } from "@/data/eventTypes";
