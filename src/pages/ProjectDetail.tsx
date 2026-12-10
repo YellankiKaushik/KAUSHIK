@@ -1,11 +1,12 @@
 import { lazy, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { eventCatalog } from "@/data/eventCatalog";
 import { projectCatalog } from "@/data/projectCatalog";
 import { caseStudyLoaders, type CaseStudySection } from "@/data/projectCaseStudies";
 import { projectTaxonomy } from "@/data/projectTaxonomy";
 import { DetailLayout } from "@/components/DetailContent";
+import EngineeringWorkflow from "@/components/EngineeringWorkflow";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
 import { getProjectImageUrl, isProjectImageAvailable } from "@/utils/projectMedia";
@@ -35,10 +36,7 @@ function StudyContent({ sections, events, related, archiveState }: StudyLinks & 
       {section.items?.length ? <ul className="project-study-milestones">
         {section.items.map(item => <li key={item}>{item}</li>)}
       </ul> : null}
-      {section.steps?.length ? <figure className="project-study-flow">
-        <figcaption>Workflow at a glance</figcaption>
-        <ol>{section.steps.map(step => <li key={step}>{step}</li>)}</ol>
-      </figure> : null}
+      {section.steps?.length ? <EngineeringWorkflow slug="" steps={section.steps} /> : null}
     </section>)}
   </>;
 }
@@ -62,11 +60,13 @@ const narratives = new Map(Object.entries(caseStudyLoaders).map(([slug, load]) =
   }),
 ]));
 
-function ProjectFigure({ url, alt, caption }: { url: string; alt: string; caption?: string }) {
+function ProjectFigure({ url, alt, caption, width, height }: {
+  url: string; alt: string; caption?: string; width: number; height: number;
+}) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return <figure className="project-figure">
-    <img src={url} alt={alt} width="1600" height="900" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    <img src={url} alt={alt} width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} />
     {caption && <figcaption className="muted">{caption}</figcaption>}
   </figure>;
 }
@@ -115,8 +115,9 @@ export default function ProjectDetail() {
       </div>}
       {project.unavailableDemo && <p className="muted mt-2">The hosted demo is currently unavailable.</p>}
     </header>
-    {images.length > 0 ? images.map(item => <ProjectFigure key={item.url} url={item.url} alt={item.alt} caption={item.caption} />)
-      : <p className="project-study-media-note"><ImageIcon size={17} aria-hidden="true" /> Screenshot unavailable</p>}
+    {images.map(item => <ProjectFigure key={item.url} url={item.url} alt={item.alt}
+      caption={item.caption} width={item.width} height={item.height} />)}
+    <EngineeringWorkflow slug={project.slug} />
     {Narrative ? <Narrative events={Boolean(project.events?.length)} related={related.length > 0} archiveState={state} /> : <StudyUnavailable />}
     {project.events?.length ? <section className="project-study-section" aria-labelledby="event-context">
       <h2 className="record-title professional-subheading" id="event-context" tabIndex={-1}>Event context</h2>
