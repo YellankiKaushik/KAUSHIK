@@ -11,7 +11,7 @@
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik built LoadGuard 3D individually for the WebMCP Challenge to explore how a browser agent and an operator could work together on a physical planning task."
+        "I built LoadGuard 3D individually for the WebMCP Challenge to explore how a browser agent and an operator could collaborate on a physical planning task."
       ]
     },
     {
@@ -53,7 +53,7 @@
       "id": "contribution",
       "title": "Contribution",
       "paragraphs": [
-        "Kaushik’s documented work covers the WebMCP interface, deterministic planning and constraint checks, the operator approval flow, and Supabase-backed state."
+        "My work covered the WebMCP interface, deterministic planning and constraint checks, the operator approval flow and Supabase-backed state."
       ]
     },
     {
