@@ -4,14 +4,14 @@
       "id": "background",
       "title": "Background",
       "paragraphs": [
-        "The builder made Hazlo to capture a thought before it is forgotten and turn some of that material into practical follow-up tasks."
+        "I wanted to capture a thought before I forgot it and turn useful pieces into follow-up tasks."
       ]
     },
     {
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik began Hazlo as a solo personal project to record thoughts before they were lost. The implementation preserves the captured note and can derive follow-up tasks from its wording."
+        "I began Hazlo as a solo project to record my thoughts quickly. The implementation preserves the captured note and can derive action items from its wording."
       ]
     },
     {
