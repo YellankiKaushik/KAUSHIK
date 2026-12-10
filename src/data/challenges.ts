@@ -46,7 +46,7 @@ export const challenges: ChallengeParticipation[] = [
     category: "AI agents / agriculture",
     date: "2026",
     timeframe: "Agentathon 2026",
-    status: "Top 50 team recognition listed in Achievements",
+    status: "Included in the organizer’s project showcase",
     dataStatus: "verified",
     summary:
       "Participated with Farmer OS, an AI-agent-based agricultural decision-support project focused on crop planning, advisory workflows, and farmer-focused automation.",
@@ -69,7 +69,7 @@ export const challenges: ChallengeParticipation[] = [
       "Technical communication",
     ],
     outcome:
-      "Listed in the portfolio Achievements section as Top 50 at Lyzr Agentathon 2026.",
+      "Farmer OS appeared in the organizer’s project showcase.",
     learnings: [
       "Practiced translating an agricultural problem space into an AI-agent workflow.",
       "Strengthened challenge-style project positioning and proof-of-work presentation.",
