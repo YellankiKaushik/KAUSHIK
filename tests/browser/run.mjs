@@ -339,8 +339,17 @@ async function checkDirectRoutes(page, base) {
   ]), label);
   await goto(page, "", base);
   await heading(page, "Kaushik Yellanki").waitFor();
-  const roles = await details(page.locator("#experience").getByRole("link", { name: /^View details for / }), "View details for ");
-  assert.equal(roles.length, 4);
+  const featuredRoles = await details(page.locator("#experience").getByRole("link", { name: /^View details for / }), "View details for ");
+  assert.equal(featuredRoles.length, 4);
+  await loadAndRefresh("experience", "My professional journey");
+  const challengeOverview = new URL("experience/challenge-participation", base).href;
+  const experienceLinks = await details(page.locator("main").getByRole("link", { name: /^Read about / }), "Read about ");
+  assert.equal(experienceLinks.length, 9);
+  assert.ok(experienceLinks.some(([href]) => href === challengeOverview));
+  const roles = experienceLinks.filter(([href]) => href !== challengeOverview);
+  for (const [featuredHref, featuredTitle] of featuredRoles) {
+    assert.ok(roles.some(([href, title]) => href === featuredHref && title === featuredTitle), featuredTitle);
+  }
   await goto(page, "projects", base);
   await heading(page, "All Projects").waitFor();
   const projects = await details(page.locator(".archive-grid").getByRole("link", { name: /^Read case study for / }), "Read case study for ");
@@ -578,19 +587,32 @@ async function checkMotionAndCredentials(page) {
   await page.getByRole("button", { name: "Pause certificate slideshow" }).click();
   assert.equal(await page.getByRole("button", { name: "Play certificate slideshow" }).count(), 1);
   const credentialLinks = new Set();
+  const experienceLinks = new Set();
   for (let i = 1; i <= 4; i++) {
     const control = page.getByRole("button", { name: `Show certifications page ${i}` });
     await control.press("Enter");
     await waitForPage(i);
     assert.equal(await control.evaluate(el => document.activeElement === el), true);
     const links = await grid.getByRole("link").evaluateAll(nodes => nodes.map(link => link.href));
-    assert.equal(links.length, i === 4 ? 1 : 4);
+    assert.equal(links.length, i === 4 ? 3 : 4);
     for (const link of links) {
-      assert.equal(new URL(link).protocol, "https:");
+      const url = new URL(link);
+      if (url.origin === root.origin) {
+        experienceLinks.add(url.href);
+      } else {
+        assert.equal(url.protocol, "https:");
+      }
       credentialLinks.add(link);
     }
   }
-  assert.equal(credentialLinks.size, 13);
+  assert.equal(credentialLinks.size, 15);
+  assert.deepEqual(experienceLinks, new Set([
+    "experience/wipro-talentnext-dotnet",
+    "experience/forage-tata-data-visualisation",
+    "experience/forage-deloitte-data-analytics",
+    "experience/edunet-ai-engineer",
+    "experience/kaggle-ai-agents-intensive-2026",
+  ].map(path => new URL(path, root).href)));
 
   const area = await carousel.locator(".credential-window").boundingBox();
   await page.mouse.move(area.x + area.width * 0.65, area.y + 40);
