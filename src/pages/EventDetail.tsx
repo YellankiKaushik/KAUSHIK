@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { DetailLayout } from "@/components/DetailContent";
 import { eventBySlug, eventCatalog } from "@/data/eventCatalog";
 import { projectCatalog } from "@/data/projectCatalog";
-import type { EventChapter, EventPhoto } from "@/data/eventTypes";
+import { challengePath, type EventChapter, type EventPhoto } from "@/data/eventTypes";
 import { getEventPhotoFile } from "@/utils/eventMedia";
 import { focusAnchor } from "@/utils/anchorScroll";
 import { setPageSeo } from "@/utils/seo";
@@ -81,6 +81,7 @@ export default function EventDetail() {
 
   if (!event) return <NotFound title="Event not found" to="/events" label="Explore All Events" />;
   const Article = articles.get(event.slug);
+  const challenge = challengePath(event);
   const project = projectCatalog.find(project => project.slug === event.project);
   const related = eventCatalog.filter(item => item.id !== event.id &&
     (event.relatedEvents?.includes(item.slug) || (event.project && item.project === event.project)));
@@ -108,20 +109,20 @@ export default function EventDetail() {
     </header>
     {Article && <Suspense fallback={<p className="meta" role="status">Loading event narrative…</p>}><Article /></Suspense>}
     {photos.length > 0 && <EventPhotoGallery key={event.id} photos={photos} />}
-    {(project || related.length > 0 || event.source || event.references?.length || event.publication || event.challenge) &&
+    {(project || related.length > 0 || event.source || event.references?.length || event.publication || challenge) &&
       <section className="project-study-section" aria-labelledby="references">
         <h2 className="record-title professional-subheading" id="references" tabIndex={-1}>Related work and references</h2>
         <ul className="event-context-links">
           {project && <li><Link className="text-link" to={"/project/" + project.slug}>{project.title} case study</Link></li>}
           {related.map(entry => <li key={entry.id}><Link className="text-link" to={"/event/" + entry.slug}>{entry.title}</Link></li>)}
-          {event.challenge && <li><Link className="text-link" to={"/challenges/" + event.challenge}>Challenge profile</Link></li>}
+          {challenge && <li><Link className="text-link" to={challenge}>Challenge profile</Link></li>}
           {event.source && <li><a className="text-link" href={event.source} target="_blank" rel="noopener noreferrer">Organizer reference <ArrowUpRight size={15} aria-hidden="true" /></a></li>}
           {event.references?.map(reference => <li key={reference.url}>
             <a className="text-link" href={reference.url} target="_blank" rel="noopener noreferrer">
               {reference.label} <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </li>)}
-          {event.publication && <li><a className="text-link" href={event.publication} target="_blank" rel="noopener noreferrer">Kaushik’s LinkedIn recap <ArrowUpRight size={15} aria-hidden="true" /></a></li>}
+          {event.publication && <li><a className="text-link" href={event.publication} target="_blank" rel="noopener noreferrer">My LinkedIn recap <ArrowUpRight size={15} aria-hidden="true" /></a></li>}
         </ul>
       </section>}
   </DetailLayout>;

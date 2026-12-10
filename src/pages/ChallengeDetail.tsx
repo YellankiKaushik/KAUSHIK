@@ -1,54 +1,77 @@
 import { useEffect } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { eventCatalog } from "@/data/eventCatalog";
+import { competitionJourney } from "@/data/competitionJourney";
+import challengeNarratives from "@/data/challengeNarratives.json";
 import { ChallengeEvidence, ChallengeMetadata } from "@/components/ChallengeEvidence";
-import { DetailLayout, DetailSection } from "@/components/DetailContent";
-import { challengeProofLinkKeys, getChallengeProofLink, sortedChallenges } from "@/data/challenges";
+import { DetailLayout } from "@/components/DetailContent";
+import ReadingChapters from "@/components/ReadingChapters";
+import EngineeringWorkflow from "@/components/EngineeringWorkflow";
+import { sortedChallenges } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
+import "./projects.css";
 
 const overview = "/experience/challenge-participation";
+const narratives: Readonly<Record<string, { status: string; problem: string; approach: string; outcome: string }>> = challengeNarratives;
 
 export default function ChallengeDetail() {
   const { slug } = useParams();
-  const challenge = sortedChallenges.find(item => item.slug === slug);
+  const entry = competitionJourney.find(item => item.event.slug === slug || item.path === "/challenges/" + slug);
+  const legacy = sortedChallenges.find(item => item.slug === slug);
+  const title = legacy?.title ?? entry?.event.title;
+  const intro = entry?.event.description ?? legacy?.summary;
 
   useEffect(() => {
-    if (!challenge) return;
-    setPageSeo(challenge.title + " | Challenge Participation | Kaushik Yellanki",
-      challenge.summary, challenge.dataStatus === "verified" ? "/challenges/" + challenge.slug : null);
+    if (!title || !intro) return;
+    setPageSeo(title + " | Challenge Participation | Kaushik Yellanki", intro, entry?.path ?? null);
     trackEvent("challenge_detail_view", {
-      challenge_slug: challenge.slug, challenge_title: challenge.title, data_status: challenge.dataStatus,
+      challenge_slug: slug, challenge_title: title, data_status: entry?.event.evidence ?? legacy?.dataStatus,
     });
-  }, [challenge]);
+  }, [entry, intro, legacy, slug, title]);
 
-  if (!challenge) return <NotFound title="Challenge not found" to={overview} label="Challenges & participation" />;
+  if (!title) return <NotFound title="Challenge not found" to={overview} label="Challenges & participation" />;
 
-  const event = eventCatalog.find(item => item.challenge === challenge.slug);
-  const documented = challenge.dataStatus === "verified";
-  const hasLinks = challengeProofLinkKeys.some(key => getChallengeProofLink(challenge, key));
-
-  return <DetailLayout back={overview} label="Challenges & participation">
+  if (!entry) return <DetailLayout back={overview} label="Challenges & participation">
     <header className="detail-heading">
-      <p className="eyebrow">{documented ? "Challenge build" : "Details being documented"}</p>
-      <h1 className="page-title professional-heading">{challenge.title}</h1>
-      <ChallengeMetadata challenge={challenge} />
-      <p className="copy record-summary">{documented ? challenge.summary : "The project, role and outcome have yet to be documented publicly."}</p>
+      <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{title}</h1>
+      {legacy && <ChallengeMetadata challenge={legacy} />}
+      <p className="prose-lead">This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.</p>
     </header>
-    {event && <p className="copy mb-4"><Link className="text-link" to={"/event/" + event.slug}>Read the event narrative</Link></p>}
-    {hasLinks && <section className="challenge-proof golden-surface">
-      <h2 className="professional-heading professional-subheading">Project and event links</h2>
-      <ChallengeEvidence challenge={challenge} location="challenge_detail" />
-    </section>}
-    {documented && <>
-      <DetailSection title="The problem" content={challenge.problemStatement} />
-      <DetailSection title="What I built" content={challenge.whatIBuilt} />
-      <DetailSection title="My role" content={challenge.myRole} />
-      <DetailSection title="Outcome" content={challenge.outcome} />
-      <DetailSection title="What I learned" content={challenge.learnings} />
-      <DetailSection title="Technology and methods" content={challenge.technologies.join(" · ")} />
-      <DetailSection title="Skills demonstrated" content={challenge.skillsDemonstrated.join(" · ")} />
-    </>}
+    <Link className="text-link" to={overview}>Explore the competition history</Link>
+  </DetailLayout>;
+
+  const { event, project } = entry;
+  const narrative = narratives[event.slug];
+  const chapters = narrative ? [
+    { id: "problem-and-motivation", title: "Problem and motivation", paragraphs: [narrative.problem] },
+    { id: "approach-and-implementation", title: "Approach and implementation", paragraphs: [narrative.approach] },
+    { id: "outcome-and-applications", title: "Outcome and practical applications", paragraphs: [narrative.outcome] },
+  ] : [];
+
+  const sources = (project?.references ?? []).filter(reference =>
+    reference.kind === "source" || reference.kind === "demo");
+  return <DetailLayout back={overview} label="Challenges & participation">
+    <header className="detail-heading project-study-heading">
+      <p className="eyebrow">{event.type.join(" / ")}</p>
+      <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{title}</h1>
+      <p className="project-study-meta">{[event.organizer, event.dateLabel, event.format, event.city].filter(Boolean).join(" · ")}</p>
+      <p className="prose-lead">{intro}</p>
+      {narrative && <p className="challenge-status">{narrative.status}</p>}
+    </header>
+    {project && event.slug !== "paytm-build-for-india-bengaluru-2026-10" && <EngineeringWorkflow slug={project.slug} />}
+    <ReadingChapters chapters={chapters} />
+    <section className="project-study-section" aria-labelledby="challenge-links">
+      <h2 className="record-title professional-subheading" id="challenge-links">Project and event evidence</h2>
+      <ul className="event-context-links">
+        <li><Link className="text-link" to={"/event/" + event.slug}>{event.title} event narrative</Link></li>
+        {project && <li><Link className="text-link" to={"/project/" + project.slug}>{project.title} case study</Link></li>}
+        {!legacy && sources.map(source => <li key={source.url}>
+          <a className="text-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </li>)}
+      </ul>
+      {legacy && <ChallengeEvidence challenge={legacy} location="challenge_detail" />}
+    </section>
   </DetailLayout>;
 }
