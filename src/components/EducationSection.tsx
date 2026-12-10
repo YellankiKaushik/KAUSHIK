@@ -8,7 +8,7 @@ const education = [
     period: "2021 – 2025",
     gpa: "7.79 / 10.0 SGPA ",
     description:
-      "Undergraduate program with a strong foundation in Computer Science, Artificial Intelligence, Machine Learning, and Data Analytics. Gained hands-on experience through academic projects focused on AI-driven systems and full-stack development.",
+      "I studied computer science, AI, machine learning and data analytics at VBIT. My academic projects gave me hands-on practice building AI systems and full-stack applications.",
     coursework: [
       "Artificial Intelligence",
       "Machine Learning",
@@ -24,7 +24,7 @@ const education = [
     period: "2019 – 2021",
     gpa: "81.4%",
     description:
-      "Completed intermediate education with specialization in Mathematics, Physics, and Chemistry, building strong analytical and problem-solving fundamentals.",
+      "I studied mathematics, physics and chemistry, building the analytical and problem-solving skills I later used in engineering.",
     coursework: ["Mathematics", "Physics", "Chemistry"],
   },
   {
@@ -33,7 +33,7 @@ const education = [
     period: "2017 – 2019",
     gpa: "95%",
     description:
-      "Completed secondary education with strong academic performance, demonstrating discipline, consistency, and early interest in science and technology.",
+      "I completed secondary school with an interest in science and technology.",
     coursework: ["Science", "Mathematics", "Computer Basics"],
   },
 ];
