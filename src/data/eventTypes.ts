@@ -43,3 +43,8 @@ export type EventChapter = {
   title: string;
   paragraphs: readonly string[];
 };
+export const eventSectionTitle = "Technology Events and Community Meetups";
+
+export function challengePath(event: EventSummary) {
+  return event.kind === "Competition and builds" ? "/challenges/" + (event.challenge ?? event.slug) : undefined;
+}
