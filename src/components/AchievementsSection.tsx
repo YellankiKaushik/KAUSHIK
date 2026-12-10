@@ -3,38 +3,37 @@ import SectionHeading from "@/components/SectionHeading";
 
 const achievements = [
   {
-    title: "Farmer OS - Top 50 at Lyzr Agentathon 2026",
+    title: "Farmer OS at the Lyzr Agentathon showcase",
     year: "2026",
     description:
-      "Selected among the Top 50 teams for Farmer OS, an AI-agent-based agricultural decision-support project built around crop planning, advisory workflows, and farmer-focused automation.",
+      "I worked solo on Farmer OS, an agricultural advisory prototype for crop planning and farm decisions. The organizer’s showcase featured the project.",
     link: "https://www.lyzr.ai/agentathon/",
   },
   {
     title: "1M1B Open-Source LLM Project Recognition",
     year: "2026",
     description:
-      "Recognized for contributing to an open-source LLM project focused on turning unstructured thoughts into structured plans and practical action workflows.",
-    link: "https://drive.google.com/file/d/170fFOFbElEn-t0khhUERrzq5OxOxutj_/view?usp=drive_link",
+      "I received recognition for contributing to an open-source LLM project that turns unstructured thoughts into plans and practical actions.",
   },
   {
     title: "Topmate AI Project Documentation Guide",
     year: "2026",
     description:
-      "Created an AI-assisted documentation workflow that helps developers understand a codebase and generate clear project explanation documents for portfolios, submissions, and technical storytelling.",
+      "I created a guide for using AI to understand a codebase and prepare project documentation for portfolios and submissions.",
     link: "https://topmate.io/kaushik_yellanki/2033727",
   },
   {
     title: "Hackathon Organizer - Google Crowdsource VBIT",
     year: "2023",
     description:
-      "Helped organize a student hackathon under Google Crowdsource VBIT, supporting event planning, community coordination, participant communication, and execution.",
+      "I helped promote and organize a 24-hour college buildathon through Google Crowdsource VBIT, with a focus on student outreach and workshop support.",
     link: "https://www.instagram.com/p/Cxx1J4HvS7Z/?hl=en&img_index=10",
   },
   {
     title: "Medium Writing and Technical Notes",
     year: "2026",
     description:
-      "Published long-form writing on ideas, projects, and technical learning, using writing as a way to explain systems, document thinking, and share project-building lessons.",
+      "I publish long-form notes on ideas, engineering projects and what I learn while building software.",
     link: "https://medium.com/@kaushikyellanki/the-abundance-of-space-theory-bbc8a5314615",
   },
 ];
@@ -51,8 +50,8 @@ export default function AchievementsSection() {
         </div>
         <h3 className="record-title">{entry.title}</h3>
         <p className="copy">{entry.description}</p>
-        <a href={entry.link} target="_blank" rel="noopener noreferrer" className="text-link"
-          aria-label={"View related work for " + entry.title}>View Related Work <ArrowUpRight size={16} aria-hidden="true" /></a>
+        {entry.link && <a href={entry.link} target="_blank" rel="noopener noreferrer" className="text-link"
+          aria-label={"View related work for " + entry.title}>View Related Work <ArrowUpRight size={16} aria-hidden="true" /></a>}
       </article>)}
     </div>
   </div>;
