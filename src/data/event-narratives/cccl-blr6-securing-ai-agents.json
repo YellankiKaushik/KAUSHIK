@@ -11,7 +11,7 @@
     "id": "sessions-and-conversations",
     "title": "Sessions and conversations",
     "paragraphs": [
-      "Kaushik’s public reflection describes attending the talks and speaking with founders and engineers about how they use Claude Code at work. He came away interested in how teams convey their engineering standards to an agent and how they limit what it can do. Nanda Kumar Kirubakaran added a public reply to the post with perspectives on layered controls and runtime oversight."
+      "I attended the talks and spoke with founders and engineers about how they use Claude Code at work. I came away interested in how teams explain engineering standards to an agent and limit what it can do. Nanda Kumar Kirubakaran replied to my public post with perspectives on layered controls and runtime oversight."
     ]
   },
   {
@@ -25,7 +25,7 @@
     "id": "a-practical-takeaway",
     "title": "A practical takeaway",
     "paragraphs": [
-      "The discussion shifted Kaushik’s attention from the quality of an answer to the environment that produced it. Permissions, oversight and failure handling are part of evaluating an agent alongside the usefulness of its output."
+      "The discussion changed what I look at when evaluating an agent. Alongside the usefulness of the answer, I consider the permissions, oversight and failure handling in the environment that produced it."
     ]
   }
 ]
