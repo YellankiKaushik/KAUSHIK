@@ -1,0 +1,146 @@
+{
+  "lyzr-agentathon-2026": {
+    "status": "Interview and prototype",
+    "problem": "I worked solo on Farmer OS at a timed Lyzr build. Farm decisions involve field conditions, weather and what a grower can act on. I used that problem to give the agentic app a concrete workflow.",
+    "approach": "A common farm profile anchors the advisory flow. The prototype collects farm inputs, relates them to weather or crop context, and presents structured suggestions a person can inspect.",
+    "outcome": "I also took part in an event interview. Field use would depend on trustworthy local data and human review of agriculture recommendations."
+  },
+  "ai-for-good-hyderabad-2026": {
+    "status": "Coordination prototype",
+    "problem": "I built Hemolytics around the Blood Warriors coordination brief. I wanted to help a coordinator make sense of scattered records and decide which potential contacts to review first.",
+    "approach": "The workflow places candidate review, outreach preparation and response tracking around the matching step. The coordinator retains control of decisions and follow-up.",
+    "outcome": "I demonstrated the approach using a simulated request. Real use would require authorized records, validation, and consent before any outreach."
+  },
+  "codex-hackathon-bengaluru-2026": {
+    "status": "Listed on the event showcase",
+    "problem": "I brought SchemeSeva to this Codex Community Hackathon because the format let builders improve existing work. I scoped a separate adaptation around what I could implement and review during the event.",
+    "approach": "I carried forward the civic eligibility workflow and used the build time to make progress on a defined slice. The briefing on parallel tasks reinforced the value of giving each task clear boundaries and dependencies.",
+    "outcome": "The public showcase lists the project. I left some planned scope unfinished. A service for real applicants would need verified scheme rules and review as eligibility criteria change."
+  },
+  "nasiko-buildathon-hyderabad-2026": {
+    "status": "Demo prepared · upstream proposals closed unmerged",
+    "problem": "I joined the compact tool schema track after the Nasiko repository briefing. The engineering task was to reduce the size of supported tool definitions while preserving enough information for valid calls.",
+    "approach": "I prepared a Rust implementation that converts supported schema definitions into a shared representation, assigns compact names and decodes calls against the same model. I also prepared a demo. The project includes parser, validator and example coverage.",
+    "outcome": "Both upstream pull requests closed without merging. A production integration would need agreement on compatibility and versioning across callers and the full supported schema surface."
+  },
+  "vibe-sprint-hyderabad-2026": {
+    "status": "Presented at the showcase",
+    "problem": "I signed up out of curiosity and adapted ReversePath from my earlier work at the Hyderabad event. The timed format pushed me to choose one workflow I could show and explain.",
+    "approach": "The demonstration turns observations about an application into organized, editable product requirements. I separated the event adaptation from my original, retired Retraza experiment.",
+    "outcome": "I presented the version I built and received feedback. The workflow could help a team document software it owns or has permission to assess, with manual review of any inferred requirements."
+  },
+  "paytm-build-for-india-bengaluru-2026-10": {
+    "status": "Pitched and presented",
+    "problem": "I pitched a merchant workflow and built the first Vishwas Khata prototype during the Bengaluru edition. The problem was making an entry easy to capture while keeping the merchant able to check the ledger.",
+    "approach": "The prototype uses a capture-and-review flow. I kept those steps separate so the merchant could inspect the information before relying on the entry.",
+    "outcome": "I presented the prototype and received constructive feedback. Bengaluru supplied the starting point for the separate Hyderabad build."
+  },
+  "paytm-build-for-india-hyderabad-2026-11": {
+    "status": "Presented at the Hyderabad final",
+    "problem": "I brought the Bengaluru prototype into a separate Hyderabad edition. This time I worked on what happens after a ledger entry exists, including commitments and what is due.",
+    "approach": "The adapted workflow adds due-state evidence and prepares reminder drafts. Reviewing a draft gives the merchant a chance to confirm details before any message goes out.",
+    "outcome": "I presented the adapted version at the final. The demonstration covers ledger review and unsent reminders. Real merchant use would need reliable source records and clear approval for outbound communication."
+  },
+  "outskill-ai-builders-2026": {
+    "status": "Solo build · submission candidate",
+    "problem": "I built the original AGROGUIA.AI dashboard solo for the OpenAI and Outskill event. Growers have to make decisions from crop history, soil and weather information that may be spread across different sources.",
+    "approach": "The prototype gathers those inputs into a farm profile and presents local weather alongside structured suggestions. I kept the scope on an inspectable dashboard for advice and follow-up decisions.",
+    "outcome": "The repository preserves a candidate prepared around the event. Practical deployment would require verified local conditions and agronomic review."
+  },
+  "ai-agent-builder-series-2026": {
+    "status": "Project association · participation unconfirmed",
+    "problem": "The Open Innovation track invited teams to develop agent prototypes. Kisaan-Niti-AI was prepared in that context as a separate iteration of the agricultural advisory idea.",
+    "approach": "The implementation brings field context and weather into a workflow for structured recommendations. It shares patterns with AGROGUIA.AI while keeping a separate repository and build history.",
+    "outcome": "The project association is documented. Registration, attendance, final entry and selection remain unconfirmed."
+  },
+  "gitagent-hackathon-2026": {
+    "status": "Final entry submitted · result unconfirmed",
+    "problem": "I took part individually in the GitAgent Open Innovation challenge. I used a weather-informed agricultural advisory scenario to make the repository-based agent description concrete.",
+    "approach": "Krishi Seva defines weather analysis, risk prediction and advisory generation as distinct skills. The Python workflow uses OpenWeather information and turns the resulting signals into guidance for the scenario.",
+    "outcome": "I submitted the project. The build demonstrates the skill sequence. Field use would require validation of local data, the risk rules and the advice."
+  },
+  "promptwars-virtual-1": {
+    "status": "Solo challenge prototype",
+    "problem": "I built a simulated temple visit for the Physical Event Experience brief. I wanted a visitor to see useful guidance about movement and venue updates in one place.",
+    "approach": "The implementation compares preset routes using estimated travel and crowd conditions, with optional AI explanations. I used simulation data to exercise the routing decisions.",
+    "outcome": "The prototype shows how navigation guidance could work. Live venue use would require current crowd observations, safe routes and organizer oversight."
+  },
+  "promptwars-virtual-2": {
+    "status": "Solo challenge prototype",
+    "problem": "I built Sistemaa Electoral for an election-process education brief. The audience was a first-time voter who needed to understand what to do next.",
+    "approach": "I organized the prototype around a five-stage instructional flow with follow-up questions. The interface keeps the current step visible while the visitor explores the process.",
+    "outcome": "The build shows a way to present a complicated civic procedure. Real use would need jurisdiction-specific review and current official guidance."
+  },
+  "promptwars-virtual-3": {
+    "status": "Solo challenge prototype",
+    "problem": "I built CarbonIQ to explore how a person could understand a footprint estimate and leave with a practical next action.",
+    "approach": "The browser app turns a short lifestyle questionnaire into category estimates and prioritizes one follow-up action. That makes the interaction easier to review than an open-ended prompt.",
+    "outcome": "It demonstrates personal awareness and prioritization. A formal emissions assessment would need verified inputs, factors and methodology."
+  },
+  "promptwars-virtual-4": {
+    "status": "Built from the brief · not submitted",
+    "problem": "I used the fourth PromptWars brief as the starting point for StadiumSense AI and continued it as a personal prototype. I did not submit it.",
+    "approach": "The fictional venue shows how a route changes when a link is closed or unsuitable for a visitor. The app also includes incident intake and an operations view to give the scenario context.",
+    "outcome": "Synthetic test cases exercise routing changes. A real venue would need verified layout and accessibility information, live operating procedures and safety review."
+  },
+  "promptwars-virtual-5": {
+    "status": "Original challenge build · final submission unconfirmed",
+    "problem": "UtsavOS grew from a celebration-planning brief. The problem was keeping guest, vendor, task and budget decisions visible when an event plan changes.",
+    "approach": "The original application takes a brief and generates editable suggestions alongside planning records. A later static showcase displays the product idea with a different release shape.",
+    "outcome": "The original build and the later showcase are two versions of one project. Final competition submission and evaluation remain unconfirmed."
+  },
+  "hidevs-mastra-agent-hackathon-2026": {
+    "status": "Presented among the top 10 · owner account",
+    "problem": "I took SchemeSeva through the architecture stage, traveled to Bengaluru for the build and presented during the finale. The project helps people discover public schemes they may be eligible for.",
+    "approach": "I used the architecture assistant to explain the design and prepare a diagram. The prototype uses location and profile context to narrow the scheme search and present an explanation a person can review.",
+    "outcome": "I reached the presentation stage and took questions from judges. This was the first SchemeSeva event build. The later Codex edition has a separate event and implementation history."
+  },
+  "inception-ii-world-models-2026": {
+    "status": "Demo submitted · owner account",
+    "problem": "I participated remotely with Criscris Inception. The warehouse emergency exercise needed a way for someone to move through a scenario while keeping choices measurable for a debrief.",
+    "approach": "The simulation records which actions the participant takes and when. A deterministic scoring layer uses those choices independently of the interactive world rendering.",
+    "outcome": "I submitted a demo. Operational training would require scenarios written and reviewed with domain experts and validation of the debrief criteria."
+  },
+  "webmcp-challenge-2026": {
+    "status": "Individual challenge entry",
+    "problem": "I built LoadGuard 3D to see how an agent and operator could collaborate on a truck-loading decision. A useful proposal has to respect physical constraints and leave the decision to apply it with the operator.",
+    "approach": "WebMCP exposes operations for proposing and validating a draft plan. The deterministic planner checks constraints and the approval flow controls when the draft becomes the applied load.",
+    "outcome": "I entered the challenge individually. A live logistics deployment would need validated dimensions and limits, real inventory integration and operator testing."
+  },
+  "hackerrank-orchestrate-2026-08": {
+    "status": "Solution and starter provenance documented",
+    "problem": "I worked on ShieldRouter for the individual Message Notification Router challenge. The solution needed to decide whether to notify, digest or mute a message using available context.",
+    "approach": "The Python pipeline applies routing and validation rules before writing results. I kept the starter fork and solution distinct so their roles in the build are easy to trace.",
+    "outcome": "The repository documents the implementation. Live use would require testing policy changes and invalid inputs against the notification service’s rules."
+  },
+  "hackerrank-orchestrate-2026-09": {
+    "status": "Local candidate documented",
+    "problem": "I worked on Buy or Wait? for a cash-flow decision brief. The challenge asked a practical question: can a person make a purchase at a particular time while meeting later obligations and staying above a balance floor?",
+    "approach": "The implementation simulates when money arrives and leaves, comparing payment paths against the same minimum-balance rule. That makes the decision reproducible from the inputs.",
+    "outcome": "The project preserves a local candidate and scenarios. A budgeting product would need verified input data and review of assumptions before users rely on the result."
+  },
+  "hackerrank-orchestrate-2026-10": {
+    "status": "Point-in-time solution documented",
+    "problem": "I worked on GhostTrace Guard for a data reconstruction problem. The challenge was determining what records should look like at a specified moment using historical inputs.",
+    "approach": "The solution orders changes by time and reconstructs an output that follows the challenge contract. Tests need to cover relevant ordering and boundary cases.",
+    "outcome": "The documented result is the project solution branch. A real audit or recovery workflow would also need source completeness checks and clear handling for missing history."
+  },
+  "flip-the-switch-2026": {
+    "status": "Built from the brief · submission unconfirmed",
+    "problem": "I built SwitchForge for the business workflow track using Codex. I wanted to see whether a release reviewer could make a decision from repeatable checks rather than isolated notes.",
+    "approach": "The CLI assembles results for contract changes, test evidence, accessibility and structured output from a synthetic release candidate. The reviewer makes the final decision.",
+    "outcome": "The local build demonstrates the checks. The submission record remains unresolved. Real release use would require policies and fixtures adapted to the organization’s checks."
+  },
+  "kaggle-vibe-coding-capstone": {
+    "status": "Final entry submitted · Kaggle badge reported",
+    "problem": "I worked on BuildSpec Agent for the Kaggle and Google capstone. I wanted an early software idea to become a set of requirements and design decisions someone could inspect before building.",
+    "approach": "Short inputs can trigger clarifying questions. An Express endpoint requests schema-shaped output from Gemini, and a React interface displays the blueprint and exports it as Markdown.",
+    "outcome": "I submitted the final entry and received an event-related badge in Kaggle. The output is a draft specification that still needs human review."
+  },
+  "unleash-llm-innovation-challenge": {
+    "status": "Solo challenge build",
+    "problem": "I participated individually in the UNLEASH context with VaaniPlan. The problem was turning an informal spoken task into a plan a person could review.",
+    "approach": "The prototype captures a spoken request, passes it to a language-model-backed service and displays organized planning data. The user can inspect the result before acting on it.",
+    "outcome": "The related engineering project documents the prototype. Reliable daily use would require testing transcription, dates and ambiguous instructions across more scenarios."
+  }
+}
