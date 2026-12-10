@@ -4,14 +4,14 @@
       "id": "background",
       "title": "Background",
       "paragraphs": [
-        "The builder wanted a consistent way to collect products from different stores, follow savings progress, and keep purchase decisions visible."
+        "I wanted a consistent way to collect products from different stores, follow savings progress and keep purchase decisions visible."
       ]
     },
     {
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "Kaushik built WishList for personal use to keep ideas in a consistent format and make progress visible. He used it for a period, retired the deployment and released the source."
+        "I built and used WishList to keep my ideas in one format and make progress visible. I later retired my deployment and released the source."
       ]
     },
     {
@@ -46,7 +46,7 @@
       "id": "contribution",
       "title": "Contribution",
       "paragraphs": [
-        "The builder describes it as a personal tool used for a period, then retired for personal use and released as source."
+        "I used the project personally for a period, then retired it and released the source."
       ]
     },
     {
