@@ -70,7 +70,7 @@ export default function HeroMedia() {
       <img ref={portraitImage} src={portrait} alt={started && hasReel ? "" : "Kaushik Yellanki"} width="412" height="530" {...{ fetchpriority: "high" }} />
       {hasReel && <>
         <video ref={video} muted={muted} loop playsInline preload="none"
-          aria-label="Kaushik Yellanki at technology meetups and hackathons"
+          aria-label="My technology meetups and hackathons"
           aria-hidden={!started}
           onLoadedMetadata={event => detectAudio(event.currentTarget)}
           onTimeUpdate={hasAudio ? undefined : event => detectAudio(event.currentTarget)}
