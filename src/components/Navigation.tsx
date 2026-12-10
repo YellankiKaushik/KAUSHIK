@@ -12,7 +12,7 @@ const sections = [
   { id: "experience", label: "Experience", navLabel: "Experience" },
   { id: "skills", label: "Skills & Expertise", navLabel: "Skills" },
   { id: "projects", label: "Selected Work", navLabel: "Projects" },
-  { id: "community", label: "Technology & Community", navLabel: "Events" },
+  { id: "community", label: eventSectionTitle, navLabel: "Events" },
   { id: "education", label: "Education", navLabel: "Education" },
   { id: "certifications", label: "Certificates & Credentials", navLabel: "Certificates" },
   { id: "achievements", label: "Achievements", navLabel: "Achievements" },
@@ -144,3 +144,4 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
   {pathname === "/" && <ScrollIndex sections={sections} active={active} onJump={jumpAgain} />}
   </>;
 }
+import { eventSectionTitle } from "@/data/eventTypes";
