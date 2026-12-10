@@ -237,7 +237,7 @@ test("experience and challenge records link to their maintained detail routes", 
     const detail = await renderRoute(path);
     assert.equal((detail.match(/<h1\b/g) ?? []).length, 1, path);
     if (experience.linktype === "challenge") {
-      assert.match(home, /Hackathons and challenges/);
+      assert.match(home, /Hackathons, buildathons and technical competitions/);
       assert.match(detail, /Challenges &amp; participation/);
     } else {
       assert.ok(detail.includes(experience.title.replaceAll("&", "&amp;")), path);
@@ -248,6 +248,69 @@ test("experience and challenge records link to their maintained detail routes", 
     const title = renderToStaticMarkup(createElement("h1", null, challenge.title)).slice(4, -5);
     assert.ok(detail.includes(title), challenge.slug);
     assert.doesNotMatch(detail, /Challenge not found/);
+  }
+});
+
+test("the professional journey reaches eight substantive records on both bases", async () => {
+  const { experienceDetails } = await vite.ssrLoadModule("/src/data/experiences.ts");
+  const { experienceNarratives } = await vite.ssrLoadModule("/src/data/experienceNarratives.ts");
+  assert.equal(experienceDetails.length, 8);
+  assert.deepEqual(Object.keys(experienceNarratives).sort(), experienceDetails.map(role => role.slug).sort());
+  for (const base of ["/", "/KAUSHIK/"]) {
+    const overview = await renderRoute("/experience", PortfolioPages, base);
+    assert.match(overview, /My professional journey/);
+    for (const role of experienceDetails) {
+      const path = "/experience/" + role.slug;
+      assert.ok(overview.includes('href="' + base.replace(/\/$/, "") + path + '"'), role.slug);
+      const detail = await renderRoute(path, PortfolioPages, base);
+      for (const chapter of experienceNarratives[role.slug].chapters) {
+        assert.ok(detail.includes('id="' + chapter.id + '"'), role.slug);
+      }
+    }
+    const internship = await renderRoute("/experience/uptoskills-ai-research", PortfolioPages, base);
+    assert.match(internship, /February–May 2026/);
+    assert.match(internship, /about every 15 days/);
+    const kaggle = await renderRoute("/experience/kaggle-ai-agents-intensive-2026", PortfolioPages, base);
+    assert.match(kaggle, /submitted the final BuildSpec Agent entry/);
+    assert.match(kaggle, /event-related badge/);
+    assert.doesNotMatch(overview, /completion-certificates|drive\.google\.com/);
+  }
+});
+
+test("each public competition has its own chapter narrative and preserved project and event wiring", async () => {
+  const { competitionJourney } = await vite.ssrLoadModule("/src/data/competitionJourney.ts");
+  const { default: narratives } = await vite.ssrLoadModule("/src/data/challengeNarratives.json");
+  assert.equal(competitionJourney.length, 24);
+  assert.equal(new Set(competitionJourney.map(entry => entry.path)).size, 24);
+  assert.equal(new Set(competitionJourney.map(entry => entry.project?.slug)).size, 22);
+  assert.deepEqual(Object.keys(narratives).sort(), competitionJourney.map(entry => entry.event.slug).sort());
+  const overview = await renderRoute("/experience/challenge-participation");
+  for (const { path, event, project } of competitionJourney) {
+    assert.ok(overview.includes('href="/KAUSHIK' + path + '"'), event.slug);
+    const detail = await renderRoute(path);
+    assert.match(detail, /id="problem-and-motivation"/, event.slug);
+    assert.match(detail, /id="approach-and-implementation"/, event.slug);
+    assert.match(detail, /id="outcome-and-applications"/, event.slug);
+    assert.ok(detail.includes('/event/' + event.slug), event.slug);
+    assert.ok(detail.includes('/project/' + project.slug), event.slug);
+  }
+  assert.match((await renderRoute("/challenges/promptwars-virtual-4")), /I did not submit it/);
+  assert.match((await renderRoute("/challenges/nasiko-buildathon-hyderabad-2026")), /closed without merging/);
+  assert.doesNotMatch(overview, /upgrad-aiverse/);
+});
+
+test("public story text uses first person without changing established anchor identifiers", async () => {
+  const main = await renderRoute("/");
+  assert.match(main, /Technology Events and Community Meetups/);
+  assert.doesNotMatch(main, /completion-certificates|drive\.google\.com/);
+  const event = await renderRoute("/event/codex-meetup-hyderabad-2026");
+  assert.match(event, /id="what-kaushik-took-away"[^>]*>What I took away/);
+  for (const project of projectCatalog) {
+    const { sections } = await caseStudyLoaders[project.slug]();
+    for (const chapter of sections) {
+      assert.doesNotMatch([chapter.title, ...(chapter.paragraphs ?? []), ...(chapter.items ?? [])].join(" "),
+        /\b(?:the builder|the owner|Kaushik(?:['’]s)? (?:built|developed|wanted|describes|documented))\b/i, project.slug);
+    }
   }
 });
 
