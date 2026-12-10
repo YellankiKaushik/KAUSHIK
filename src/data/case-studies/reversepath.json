@@ -11,7 +11,7 @@
       "id": "origin",
       "title": "Origin and motivation",
       "paragraphs": [
-        "The original Retraza experiment and its Vibe Sprint event implementation explore a related idea with distinct repositories and event records. Kaushik describes the original as a personal project that was later retired."
+        "I started with Retraza as a personal experiment and later retired it. The Vibe Sprint version explores a related idea with a separate implementation and event record."
       ]
     },
     {
