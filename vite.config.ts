@@ -9,6 +9,7 @@ const policy = "Content-Security-Policy-Report-Only";
 
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: { entries: ["index.html"] },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
