@@ -10,7 +10,7 @@ export default function WritingSection() {
       {publications.map(({ id, title, venue, summary, href, related }) => <article
         className="record-card publication-card golden-surface" key={id}>
         <span className="record-icon" aria-hidden="true"><PenLine size={20} /></span>
-        <div className="record-card-content">
+        <div className="publication-content">
           <p className="meta">{venue}</p>
           <h3 className="record-title">{title}</h3>
           {summary && <p className="copy">{summary}</p>}

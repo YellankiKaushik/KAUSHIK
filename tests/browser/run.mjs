@@ -186,6 +186,11 @@ async function checkHomepageRecords(page) {
   ]) {
     assert.equal(await page.locator(selector).count(), count, selector);
   }
+  const stackedPublicationTitle = await page.locator(".publication-card").first().evaluate(card => {
+    const title = card.querySelector(".record-title");
+    return title.getBoundingClientRect().width >= card.getBoundingClientRect().width * 0.6;
+  });
+  assert.ok(stackedPublicationTitle, "Publication titles need room to wrap as words");
   const profiles = page.locator(".hero .social-link");
   const profile = profiles.first();
   await profile.hover();

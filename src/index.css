@@ -475,7 +475,8 @@
 .record-meta span { display: inline-flex; align-items: center; gap: .35rem; }
 .record-meta svg { color: var(--gold); flex: none; }
 .record-meta .record-organization { color: var(--gold); font-weight: 620; }
-.record-card-content .copy { margin-block: .65rem .7rem; max-width: 77ch; }
+.record-card-content .copy, .publication-content .copy { margin-block: .65rem .7rem; max-width: 77ch; }
+.publication-content { min-width: 0; }
 .record-card .text-link { margin-block-start: .12rem; }
 .experience-card .text-link { margin-block-end: -.45rem; }
 .education-header { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: .45rem 1rem; }
