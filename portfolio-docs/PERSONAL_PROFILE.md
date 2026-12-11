@@ -1,7 +1,8 @@
 # Public profile
 
-I build AI applications for everyday decisions and workflows, from early prototypes to deployed software. My portfolio covers applied AI, full-stack engineering, analytics, technical training and community participation.
+I am an AI Software Engineer. I build AI-powered software for practical workflows, from reviewing assessment responses to helping people turn rough ideas into structured plans. My engineering case studies explain the implementation and validation behind this work. My experience and writing records provide the context around it.
 
 - [Engineering case studies](PROJECTS.md)
 - [Professional experience](EXPERIENCE.md)
 - [Technology events and community meetups](COMMUNITY_AND_EVENTS.md)
+- [Technical writing and reflections](https://kaaush.vercel.app/#writing)
