@@ -44,10 +44,16 @@
 | [Gemma 4 Local Project](projects/gemma-4-local-project.md) | Text case study |
 | [AI Free Tier Tracker](projects/ai-free-tier-tracker.md) | Text case study |
 | [Codebase Architect](projects/codebase-architect.md) | Existing workflow figure |
-| [Granular Git Commit Push](projects/granular-git-commit-push.md) | Text case study |
+| [Granular Git Commit Push](projects/granular-git-commit-push.md) | Source-grounded plan and execution workflow figure |
 | [Secure Inbox AI Agent](projects/secure-inbox-ai-agent.md) | Text case study |
 | [Hibernator](projects/hibernator.md) | Text case study |
 | [GhostTrace Guard](projects/ghosttrace-guard.md) | Existing workflow figure |
 | [Vishwas Khata](projects/vishwas-khata.md) | Source-grounded workflow figure |
 
 Workflow figures render as text and preserve reading order. Application screenshots and event photography require a known version, appropriate rights, accessible descriptions and review of the visible content.
+
+## Review and reuse
+
+Event and experience pages in this release use text and approved source links. An event photo or work sample needs an owner-confirmed source, permission for the people and content shown, and an accessible caption and alternative text. Keep private screenshots and credential documents outside the build. Where a capture is unavailable, use a source-grounded workflow figure or keep the case study text-first.
+
+The project media selection is driven by the catalog and the files present in the build. The approved Hazlo capture uses synthetic note text. The Granular Git Commit Push workflow figure documents the existing plan and execution contract.

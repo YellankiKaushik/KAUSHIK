@@ -2,6 +2,7 @@
 export const projectWorkflows: Readonly<Record<string, readonly string[]>> = {
   "ai-crowd-intelligence": ["Set simulated venue conditions", "Compare preset routes", "Rank routes by travel and crowd estimates", "Show guidance and optional explanation"],
   "sistemaa-electoral": ["Open a stage of the election process", "Read the next step", "Ask a follow-up question", "Review the response in context"],
+  "granular-git-commit-push": ["Inspect repository status and changed paths", "Propose and validate a commit plan", "Dry-run the approved operations", "Stage the listed paths and create commits", "Check remote ancestry before synchronization"],
   "buildspec-agent": ["Enter an idea and constraints", "Clarify short input if needed", "Generate a blueprint with Gemini", "Review the result and export Markdown"],
   "ai-diagnosis-prediction-system": ["Choose an educational condition form", "Enter the expected features", "Call the saved estimator", "Display the prediction in Streamlit"],
   "carbon-iq": ["Answer lifestyle questions", "Estimate categories", "Prioritize a follow-up action"],
