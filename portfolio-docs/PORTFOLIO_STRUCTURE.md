@@ -12,3 +12,18 @@ Vite builds the React application for Vercel at the root and the GitHub Pages ba
 | Signal Daily | /newsletter | [Newsletter architecture](NEWSLETTER_ARCHITECTURE.md) |
 
 [Design and implementation guides](../docs/portfolio-design/README.md)
+
+## Content ownership and public boundaries
+
+The canonical documents here describe the information approved for the public repository. Publish runtime fields from typed data only. Keep original research, internal evidence, consent decisions and unapproved media in local excluded storage. A public artifact can support a claim about implementation without establishing job affiliation, evaluation outcomes or authority to reuse a photo.
+
+| Record | Owner |
+| --- | --- |
+| Technical claims and evidence level | [Applied skills](SKILLS.md) |
+| Role, ownership and handover | [Professional experience](EXPERIENCE.md) |
+| Design and implemented project behavior | [Engineering project records](PROJECTS.md) |
+| Event participation and writing attribution | [Community and events](COMMUNITY_AND_EVENTS.md) |
+| Award, certification, training or simulation type | [Credentials](CREDENTIALS.md) |
+| Approved visual provenance | [Media inventory](MEDIA_ASSETS.md) |
+
+Technical writing lives on the homepage at [writing and reflections](https://kaaush.vercel.app/#writing). Each publication keeps its original venue and byline, and links to its associated event or project where available.
