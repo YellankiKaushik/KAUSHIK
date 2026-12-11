@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import HeroIntro from "@/components/HeroIntro";
+import { publicProfile } from "@/data/publicProfile";
 import HeroMedia from "@/components/HeroMedia";
 import { trackEvent } from "@/utils/analytics";
 
@@ -13,10 +14,10 @@ const profiles = [
 export default function HeroSection() {
   return <div className="wrap hero">
     <div className="hero-editorial">
-      <p className="hero-role">AI Systems Builder &amp; Software Developer</p>
+      <p className="hero-role">{publicProfile.title}</p>
       <h1>Kaushik <span>Yellanki</span></h1>
       <HeroIntro />
-      <p className="hero-intro">I build AI applications for everyday decisions and workflows, from early prototypes to deployed software.</p>
+      <p className="hero-intro">{publicProfile.introduction}</p>
       <div className="actions">
         <Link className="action golden-surface" to="/#projects">Explore my work <ArrowDown size={16} aria-hidden="true" /></Link>
         <Link className="quiet-action golden-surface" to="/#contact">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>

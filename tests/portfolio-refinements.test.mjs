@@ -109,12 +109,22 @@ test("homepage renders the restored records and the six aligned sibling sections
   }
   assert.equal((home.match(/class="record-card experience-card/g) ?? []).length, 5);
   const skills = home.match(/<section id="skills"[\s\S]*?<\/section>/)[0];
-  assert.equal((skills.match(/class="skills-category golden-surface/g) ?? []).length, 9);
-  assert.equal((skills.match(/<li>/g) ?? []).length, 65);
-  assert.equal((skills.match(/<li>Streamlit<\/li>/g) ?? []).length, 2);
+  assert.equal((skills.match(/class="skills-category golden-surface/g) ?? []).length, 8);
+  for (const kind of ["Implemented", "Professional use", "Training and simulation", "Experimentation", "Community practice", "Event exposure"]) {
+    assert.ok(skills.includes(kind), kind);
+  }
+  const evidenceRoutes = [...skills.matchAll(/href="\/KAUSHIK\/(project|experience|event)\/([^"]+)"/g)];
+  assert.equal(evidenceRoutes.length, 16);
+  for (const [, kind, slug] of evidenceRoutes) {
+    const detail = await renderRoute("/" + kind + "/" + slug);
+    assert.doesNotMatch(detail, />[^<]*(?:not found|Page unavailable)<\/h1>/i);
+  }
   assert.equal((home.match(/class="record-card education-card/g) ?? []).length, 3);
   assert.equal((home.match(/aria-label="Show certifications page [1-4]"/g) ?? []).length, 4);
-  assert.equal((home.match(/class="record-card achievement-card/g) ?? []).length, 5);
+  assert.equal((home.match(/class="record-card achievement-card/g) ?? []).length, 3);
+  assert.equal((home.match(/class="record-card publication-card/g) ?? []).length, 9);
+  assert.equal((home.match(/href="https:\/\/www\.linkedin\.com\/posts\/yellankikaushik_[^"]+"/g) ?? []).length, 6);
+  assert.doesNotMatch(home, /href="https:\/\/www\.linkedin\.com\/posts\/hackculture_/);
   assert.match(home, /class="wrap contact-content"/);
 });
 
@@ -382,4 +392,16 @@ test("the existing Pages fallback reconstructs the archive path on direct load",
   runInNewContext(script(index, "window.history.replaceState"), { window: { location: redirected, history: { replaceState: (_, __, path) => { restored = path; } } } });
   assert.equal(restored, "/KAUSHIK/projects");
   assert.match(await renderRoute("/projects", PortfolioPages, "/"), /All Projects/);
+});
+
+test("assistant answers from the public experience, event, project and writing catalogs", () => {
+  const answer = question => getPortfolioAnswer(question);
+  assert.match(answer("List the projects").content, /45 public case studies/);
+  assert.match(answer("Tell me about BuildSpec Agent").content, /\/project\/buildspec-agent/);
+  assert.match(answer("What was the UptoSkills internship?").content, /\/experience\/uptoskills-ai-research/);
+  assert.match(answer("Tell me about n8n Meetup Hyderabad").content, /Participation unconfirmed/);
+  assert.match(answer("What technology events are listed?").content, /34 event records/);
+  assert.match(answer("What are his technical skills?").content, /Event exposure/);
+  assert.match(answer("Where can I read his writing?").content, /Hemolytics/);
+  assert.doesNotMatch(answer("Show the event archive").content, /upgrad|registration receipt/i);
 });

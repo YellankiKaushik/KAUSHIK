@@ -8,12 +8,15 @@ import CertificationsSection from "@/components/CertificationsSection";
 import SkillsSection from "@/components/SkillsSection";
 import AchievementsSection from "@/components/AchievementsSection";
 import { setPageSeo } from "@/utils/seo";
+import WritingSection from "@/components/WritingSection";
+import { publicProfile } from "@/data/publicProfile";
+import { eventSectionTitle } from "@/data/eventTypes";
 
 const Index = () => {
   useEffect(() => {
     setPageSeo(
-      "Kaushik Yellanki | AI Systems Builder & Software Developer",
-      "I build AI applications, full-stack products, dashboards and workflow automation tools. Explore my projects, experience and technology events."
+      publicProfile.homepageTitle,
+      publicProfile.description
     );
   }, []);
 
@@ -46,8 +49,8 @@ const Index = () => {
     <section id="education" tabIndex={-1} aria-label="Education"><EducationSection /></section>
     <section id="certifications" tabIndex={-1} aria-label="Certifications"><CertificationsSection /></section>
     <section id="achievements" tabIndex={-1} aria-label="Achievements"><AchievementsSection /></section>
+    <section id="writing" tabIndex={-1} aria-labelledby="writing-title"><WritingSection /></section>
   </>;
 };
 
 export default Index;
-import { eventSectionTitle } from "@/data/eventTypes";

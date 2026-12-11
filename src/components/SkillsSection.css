@@ -29,7 +29,6 @@
 .skills-category-content h3 {
   display: flex;
   align-items: center;
-  min-height: 2.25rem;
   margin-block-end: .45rem;
   font-size: clamp(1.125rem, 1.025rem + .35vw, 1.3rem);
 }
@@ -59,4 +58,30 @@
     border-color: var(--amber);
     background: var(--skill-hover);
   }
+}
+
+@media (min-width: 55rem) {
+  .skills-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.skill-evidence-kind {
+  margin: 0;
+  color: var(--gold);
+}
+
+.skill-evidence-summary { margin-block: 0 .65rem; }
+
+.skill-evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1rem;
+  margin-block: .55rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-evidence-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
 }

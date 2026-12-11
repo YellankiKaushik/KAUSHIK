@@ -3,7 +3,7 @@ import { repository, type ProjectSummary } from "./projectTaxonomy.js";
 
 const promptWars = "https://promptwars.in/promptwarsVirtual.html";
 
-// Only presentation-safe data belongs here. The assistant uses its existing knowledge snapshot.
+// Presentation-safe summaries shared by the archive and the on-demand assistant.
 export const projectCatalog: readonly ProjectSummary[] = [
   ...featuredProjects,
   {

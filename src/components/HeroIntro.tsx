@@ -1,10 +1,10 @@
 import { useState } from "react";
 
 const statements = [
-  "Turning difficult ideas into working software.",
-  "I build complete AI products, from architecture to deployment.",
-  "Agentic AI · Generative AI · Local AI · Developer Tools.",
-  "Models, APIs, data, interfaces and infrastructure.",
+  "I turn practical problems into working software.",
+  "I connect AI models to workflows people can review.",
+  "I build with local models, agents, and developer tools.",
+  "I work across APIs, data, interfaces, and deployment.",
 ];
 
 const trackStatements = [...statements, statements[0]];

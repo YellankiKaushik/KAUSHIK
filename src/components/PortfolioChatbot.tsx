@@ -14,7 +14,7 @@ type QuestionSource = "starter" | "manual";
 type AnswerSource = "openrouter" | "local_fallback" | "local_only";
 
 const initialAssistantMessage =
-  "Hi, I'm Kaushik's portfolio assistant. I help recruiters review verified portfolio information about his AI systems, projects, skills, experience, challenge participation, writing, and contact links.";
+  "Hi, I'm Kaushik's portfolio assistant. I help recruiters review verified portfolio information about his AI systems, projects, skills, experience, challenge participation, technology events, writing, and contact links.";
 const assistantRequestTimeoutMs = 15_000;
 const loadAnswers = () => import("@/utils/portfolioChatbotEngine");
 

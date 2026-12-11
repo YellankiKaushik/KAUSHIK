@@ -1,5 +1,4 @@
 import { portfolioKnowledge } from "../data/portfolioKnowledge.js";
-import { getAvailableProjectDemo } from "../data/projects.js";
 import { getChallengeProofLink } from "../data/challenges.js";
 
 export type ChatbotAnswer = {
@@ -14,6 +13,7 @@ export type ChatbotAnswer = {
     | "education"
     | "certifications"
     | "achievements"
+    | "events"
     | "writing"
     | "contact"
     | "refusal"
@@ -21,7 +21,7 @@ export type ChatbotAnswer = {
 };
 
 const refusalResponse =
-  "I can answer questions about Kaushik's portfolio, projects, skills, experience, challenge participation, writing, and contact links. That information is not listed in the portfolio, so I do not want to guess.";
+  "I can answer questions about Kaushik's portfolio, projects, skills, experience, challenge participation, events, writing, and contact links. That information is not listed in the portfolio, so I do not want to guess.";
 
 const fallbackResponse =
   'I can help with Kaushik\'s projects, skills, experience, challenge participation, education, certifications, achievements, writing, and contact links. Try asking "Recruiter summary of Kaushik" or "Can he build under deadlines?"';
@@ -87,11 +87,15 @@ const projectAliases = [
 ] as const;
 
 const findNamedProject = (question: string) => {
-  const match = projectAliases.find(({ aliases }) =>
-    aliases.some((alias) => question.includes(alias))
+  const name = (value: string) => normalizeQuestion(value.replace(/-/g, " "));
+  const input = " " + name(question) + " ";
+  const matches = (value: string) => input.includes(" " + name(value) + " ");
+  const direct = portfolioKnowledge.projects.find(({ title, slug, aliases }) =>
+    [title, slug, ...(aliases ?? [])].some(matches)
   );
-
-  return match ? getProjectBySlug(match.slug) : undefined;
+  if (direct) return direct;
+  const legacy = projectAliases.find(({ aliases }) => aliases.some(matches));
+  return legacy ? getProjectBySlug(legacy.slug) : undefined;
 };
 
 const challengeAliases = portfolioKnowledge.challenges.map((challenge) => ({
@@ -112,44 +116,20 @@ const findNamedChallenge = (question: string) => {
   return match ? getChallengeBySlug(match.slug) : undefined;
 };
 
-const formatProjectLinks = (
-  project: NonNullable<ReturnType<typeof getProjectBySlug>>
-) => {
-  const demo = getAvailableProjectDemo(project);
-  const links = [
-    project.github
-      ? `GitHub: ${project.github}`
-      : "GitHub link: That link is not currently listed in the portfolio.",
-    demo
-      ? `Live link: ${demo}`
-      : project.demoUnavailable
-        ? "Live link: The hosted demo is currently unavailable."
-        : "Live link: That link is not currently listed in the portfolio.",
-    project.medium
-      ? `Medium write-up: ${project.medium}`
-      : "Medium link: That link is not currently listed in the portfolio.",
-  ];
-
-  return links.join(" ");
-};
-
 const answerProjectDetail = (
   project: NonNullable<ReturnType<typeof getProjectBySlug>>
-): ChatbotAnswer => ({
-  category: "project_detail",
-  content: `${project.title}: ${project.description} Tech stack: ${joinList(
-    project.techStack
-  )}. ${formatProjectLinks(project)}`,
-});
+): ChatbotAnswer => {
+  const references = (project.references ?? []).map(reference => reference.label + ": " + reference.url);
+  const links = project.unavailableDemo ? ["The hosted demo is currently unavailable.", ...references] : references;
+  return {
+    category: "project_detail",
+    content: project.title + ": " + project.description + " Technologies: " + joinList(project.technologies) +
+      ". Read /project/" + project.slug + ". " + links.join(" "),
+  };
+};
 
 const answerProjects = (question: string): ChatbotAnswer => {
-  const visibleProjects = portfolioKnowledge.projectMetadata.visibleHomepageProjectSlugs
-    .map(getProjectBySlug)
-    .filter((project): project is NonNullable<typeof project> => Boolean(project));
-
-  const hiddenProjects = portfolioKnowledge.projectMetadata.hiddenPreservedProjectSlugs
-    .map(getProjectBySlug)
-    .filter((project): project is NonNullable<typeof project> => Boolean(project));
+  const visibleProjects = portfolioKnowledge.featuredProjects;
 
   const isAiFocused = hasAny(question, ["strongest", "ai project", "ai roles"]);
   const isFullStackFocused = hasAny(question, ["full stack", "full-stack"]);
@@ -181,11 +161,8 @@ const answerProjects = (question: string): ChatbotAnswer => {
 
   return {
     category: "projects",
-    content: `Visible homepage projects: ${visibleProjects
-      .map((project) => project.title)
-      .join("; ")}. Hidden/preserved project routes also exist for: ${hiddenProjects
-      .map((project) => project.title)
-      .join("; ")}.`,
+    content: "Featured projects: " + visibleProjects.map(project => project.title).join("; ") +
+      ". Explore all " + portfolioKnowledge.projects.length + " public case studies at /projects.",
   };
 };
 
@@ -262,36 +239,25 @@ const answerChallenges = (question: string): ChatbotAnswer => {
 
 const answerIdentity = (): ChatbotAnswer => ({
   category: "identity",
-  content: `${portfolioKnowledge.identity.fullName} is an ${portfolioKnowledge.identity.currentPositioning}. ${portfolioKnowledge.identity.summary} He works across ${portfolioKnowledge.positioning.aboutHighlights[1].description}`,
+  content: "Kaushik Yellanki is an " + portfolioKnowledge.identity.title +
+    ". His portfolio documents work on AI-powered software, assessment workflows, and structured planning. See /experience and /projects.",
 });
 
 const answerSkills = (): ChatbotAnswer => ({
   category: "skills",
-  content: `Kaushik's verified skills include languages: ${joinList(
-    portfolioKnowledge.skills.languages
-  )}. AI/ML: ${joinList(
-    portfolioKnowledge.skills.aiMachineLearning
-  )}. Web: ${joinList(
-    portfolioKnowledge.skills.webDevelopment
-  )}. Backend/APIs: ${joinList(
-    portfolioKnowledge.skills.backendApis
-  )}. Tools/deployment: ${joinList(
-    portfolioKnowledge.skills.toolsDeployment
-  )}. Platforms: ${joinList(
-    portfolioKnowledge.skills.deploymentPlatforms
-  )}. Visualization: ${joinList(portfolioKnowledge.skills.visualization)}.`,
+  content: portfolioKnowledge.skills.map(item =>
+    item.kind + " — " + item.title + " (" + joinList(item.tools) + ")"
+  ).join("; ") + ". See /#skills for the work supporting each skill group.",
 });
 
-const answerExperience = (): ChatbotAnswer => ({
+const answerExperience = (
+  entry?: (typeof portfolioKnowledge.experiences)[number]
+): ChatbotAnswer => ({
   category: "experience",
-  content: portfolioKnowledge.experiences
-    .map((experience) => {
-      const linkText = experience.projectLink
-        ? ` Proof/work link: ${experience.projectLink}`
-        : "";
-      return `${experience.title} at ${experience.company} (${experience.period}): ${experience.description}${linkText}`;
-    })
-    .join("\n\n"),
+  content: entry
+    ? [entry.company, entry.title, entry.engagement, entry.period, entry.description, "/experience/" + entry.slug].filter(Boolean).join(" · ")
+    : "Explore all " + portfolioKnowledge.experiences.length + " role and learning records at /experience. " +
+      portfolioKnowledge.experiences.map(item => item.company + " (" + item.engagement + ")").join("; ") + ".",
 });
 
 const answerEducation = (): ChatbotAnswer => ({
@@ -299,7 +265,7 @@ const answerEducation = (): ChatbotAnswer => ({
   content: portfolioKnowledge.education
     .map(
       (item) =>
-        `${item.degree}, ${item.school}, ${item.period}, score: ${item.score}.`
+        `${item.degree}, ${item.school}, ${item.period}, score: ${item.gpa.trim()}.`
     )
     .join(" "),
 });
@@ -315,22 +281,33 @@ const answerCertifications = (question: string): ChatbotAnswer => {
 
   return {
     category: "certifications",
-    content: `Verified certifications include: ${certifications
-      .map((certification) => `${certification.title} (${certification.issuer})`)
+    content: `Credentials and learning records include: ${certifications
+      .map((certification) => `${certification.title} (${certification.issuer}, ${certification.kind})`)
       .join("; ")}.${suffix}`,
   };
 };
 
 const answerAchievements = (): ChatbotAnswer => ({
   category: "achievements",
-  content: `Verified achievements include: ${portfolioKnowledge.achievements
+  content: `The portfolio records these achievements and contributions: ${portfolioKnowledge.achievements
     .map((achievement) => `${achievement.title} (${achievement.year})`)
     .join("; ")}.`,
 });
 
 const answerWriting = (): ChatbotAnswer => ({
   category: "writing",
-  content: `Kaushik writes on Medium and Dev.to. Medium: ${portfolioKnowledge.writing.mediumProfile}. Dev.to: ${portfolioKnowledge.writing.devToProfile}. Project-level Medium article links are only shown when added; the current project Medium fields are empty. Verified achievement-level Medium article: ${portfolioKnowledge.writing.achievementLevelMediumArticle}.`,
+  content: "Read Kaushik's authored work at /#writing. Selected publications include " +
+    portfolioKnowledge.publications.slice(0, 4).map(item => item.title + " (" + item.venue + ")").join("; ") + ".",
+});
+
+const answerEvents = (event?: (typeof portfolioKnowledge.events)[number]): ChatbotAnswer => ({
+  category: "events",
+  content: event
+    ? event.title + " (" + event.organizer + "): " + event.description +
+      " Participation: " + event.role.join(", ") + ". Read /event/" + event.slug + "."
+    : "Explore " + portfolioKnowledge.events.length + " event records at /events. " +
+      "Each entry labels participation or organizer context. Featured records include " +
+      portfolioKnowledge.events.filter(item => item.featured).map(item => item.title).join("; ") + ".",
 });
 
 const answerContact = (): ChatbotAnswer => ({
@@ -431,6 +408,20 @@ export const getPortfolioAnswer = (question: string): ChatbotAnswer => {
     return answerChallengeDetail(namedChallenge);
   }
 
+  const namedEvent = portfolioKnowledge.events.find(event =>
+    normalizedQuestion.includes(normalizeQuestion(event.title.split(" — ")[0])) ||
+    normalizedQuestion.includes(event.slug.replace(/-/g, " "))
+  );
+  if (namedEvent) return answerEvents(namedEvent);
+
+  const namedExperience = portfolioKnowledge.experiences.find(entry =>
+    normalizedQuestion.includes(normalizeQuestion(entry.company.split(" (")[0])) ||
+    normalizedQuestion.includes(entry.slug.replace(/-/g, " "))
+  );
+  if (namedExperience && !hasAny(normalizedQuestion, ["hackathon", "challenge"])) {
+    return answerExperience(namedExperience);
+  }
+
   const namedProject = findNamedProject(normalizedQuestion);
   if (namedProject) {
     return answerProjectDetail(namedProject);
@@ -519,6 +510,10 @@ export const getPortfolioAnswer = (question: string): ChatbotAnswer => {
     ])
   ) {
     return answerSkills();
+  }
+
+  if (hasAny(normalizedQuestion, ["technology events", "community meetups", "event archive", "meetups", "conferences"])) {
+    return answerEvents();
   }
 
   if (

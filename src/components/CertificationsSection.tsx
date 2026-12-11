@@ -1,102 +1,10 @@
 import { AnimatePresence, LazyMotion, domAnimation, m, useInView, useIsPresent, useReducedMotion } from "framer-motion";
+import { certifications } from "@/data/careerRecords";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import SectionHeading from "@/components/SectionHeading";
 import "./CertificationsSection.css";
-
-const certifications = [
-  {
-    title: "Alteryx Auto Insights Micro-Credential",
-    issuer: "Alteryx",
-    topic: "Building measures and breakdowns, interpreting results, and sharing insights.",
-    link: "https://www.credly.com/badges/4cd6ee80-176b-426c-827f-eb434696c22c/public_url",
-  },
-  {
-    title: "Alteryx Designer Core Certification",
-    issuer: "Alteryx",
-    topic: "Cleaning, blending, and transforming data with Alteryx Designer workflows.",
-    link: "https://www.credly.com/badges/de36773d-5970-4088-9964-4aded97fa808/public_url",
-  },
-  {
-    title: "Alteryx Foundational Micro-Credential",
-    issuer: "Alteryx",
-    topic: "Core Designer tools, data types, and common analytics tasks.",
-    link: "https://www.credly.com/badges/20c52c2f-9b0d-44d9-8d5e-1da28e1b2bfd/public_url",
-  },
-  {
-    title: "Full-stack application development training",
-    issuer: "College-based training",
-    topic: "Full-stack application development with .NET.",
-    link: "/experience/wipro-talentnext-dotnet",
-  },
-  {
-    title: "Machine Learning Fundamentals Micro-Credential",
-    issuer: "Alteryx",
-    topic: "Choosing machine learning techniques, preparing data, and evaluating models.",
-    link: "https://www.credly.com/badges/9758c6ff-ab67-48e5-83bf-2589da4605b6/public_url",
-  },
-  {
-    title: "Make Agentic AI Work for You",
-    issuer: "IBM SkillsBuild",
-    topic: "AI agents, retrieval-augmented generation, and multi-agent systems.",
-    link: "https://www.credly.com/badges/fecb2723-c3f4-4e1a-813a-76f402ff80ff/public_url",
-  },
-  {
-    title: "AWS Academy Graduate - Cloud Architecting",
-    issuer: "AWS Training & Certification",
-    topic: "Designing cloud infrastructure and applying AWS architecture best practices.",
-    link: "https://www.credly.com/badges/1e618cad-5474-4023-8cca-2c4e61d99c04/public_url",
-  },
-  {
-    title: "AWS Academy Graduate - ML Foundations",
-    issuer: "AWS Training & Certification",
-    topic: "Machine learning fundamentals in the AWS cloud.",
-    link: "https://www.credly.com/badges/0f908261-53e5-4532-9892-0d92a0992081/public_url",
-  },
-  {
-    title: "CCNA: Enterprise Networking, Security & Automation",
-    issuer: "Cisco",
-    topic: "Enterprise networking, network security, and automation.",
-    link: "https://www.credly.com/badges/15f81fc6-b7a7-40da-be09-6e4e42a1a67c/public_url",
-  },
-  {
-    title: "CCNA: Switching, Routing & Wireless Essentials",
-    issuer: "Cisco",
-    topic: "Network switching, routing, and wireless connectivity.",
-    link: "https://www.credly.com/badges/e5ce3b74-89e1-47e8-bce9-68c0906571e0/public_url",
-  },
-  {
-    title: "Machine Learning for All",
-    issuer: "University of London",
-    topic: "How training data shapes machine learning models and their predictions.",
-    link: "https://coursera.org/share/0e5760685e18a9a003ee4b8c8251e1a7",
-  },
-  {
-    title: "Tata - Data Visualisation Job Simulation",
-    issuer: "Forage",
-    topic: "Choosing visuals and presenting data insights for a business audience.",
-    link: "/experience/forage-tata-data-visualisation",
-  },
-  {
-    title: "Deloitte Australia - Data Analytics Simulation",
-    issuer: "Forage",
-    topic: "Analyzing data and communicating findings in a simulated client scenario.",
-    link: "/experience/forage-deloitte-data-analytics",
-  },
-  {
-    title: "Tech Saksham program certificate",
-    issuer: "Tech Saksham Program",
-    topic: "I contributed to and tested an educational prediction prototype.",
-    link: "/experience/edunet-ai-engineer",
-  },
-  {
-    title: "AI Agents Intensive capstone badge",
-    issuer: "Kaggle with Google",
-    topic: "I received an event-related badge in my Kaggle account.",
-    link: "/experience/kaggle-ai-agents-intensive-2026",
-  },
-];
 
 const pageSize = 4;
 const pageCount = Math.ceil(certifications.length / pageSize);
@@ -134,7 +42,7 @@ function CredentialLink({ credential, index, reducedMotion }: {
   };
   const content = <>
     <h3 className="professional-heading">{credential.title}</h3>
-    <p className="credential-issuer">{credential.issuer}</p>
+    <p className="credential-issuer">{credential.issuer} · {credential.kind}</p>
     <span className="credential-action">{isExternal ? "View Credential" : "Read about the program"} <ArrowUpRight size={13} aria-hidden="true" /></span>
   </>;
 

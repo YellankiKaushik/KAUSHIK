@@ -180,9 +180,9 @@ async function checkMobileNavigation(browser, device, viewport, base, theme, { r
 async function checkHomepageRecords(page) {
   for (const [selector, count] of [
     [".hero .social-link", 3], ["#experience .experience-card", 5],
-    ["#skills .skills-category", 9], ["#skills .skills-pills li", 65],
+    ["#skills .skills-category", 8], ["#skills .skill-evidence-links a", 16],
     ["#projects .project-feature", 6], ["#education .education-card", 3],
-    ["#achievements .achievement-card", 5], ["#contact.contact-ending-expanded .contact-panel", 1],
+    ["#achievements .achievement-card", 3], ["#writing .publication-card", 9], ["#contact.contact-ending-expanded .contact-panel", 1],
   ]) {
     assert.equal(await page.locator(selector).count(), count, selector);
   }
