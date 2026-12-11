@@ -34,3 +34,19 @@ I explore technology through developer meetups, technical discussions and buildi
 | event:flip-the-switch-2026 | [Flip the Switch Hackathon](events/flip-the-switch-2026.md) | [switchforge](projects/switchforge.md) | Built from event brief | [Challenge](https://kaaush.vercel.app/challenges/flip-the-switch-2026) |
 | event:kaggle-vibe-coding-capstone | [Kaggle 5-Day AI Agents Intensive — Vibe Coding capstone](events/kaggle-vibe-coding-capstone.md) | [buildspec-agent](projects/buildspec-agent.md) | Builder | [Challenge](https://kaaush.vercel.app/challenges/kaggle-vibe-coding-capstone) |
 | event:unleash-llm-innovation-challenge | [UNLEASH LLM Innovation Challenge](events/unleash-llm-innovation-challenge.md) | [vaaniplan](projects/vaaniplan.md) | Builder | [Challenge](https://kaaush.vercel.app/challenges/vaaniplan-unleash-llm-innovation-challenge) |
+
+## Authored writing and event reflections
+
+[Technical writing and reflections](https://kaaush.vercel.app/#writing) collects my publications. The references below preserve bylines and link to the associated engineering or event record where available. Exact publication dates are omitted where the reviewed source has no reliable date.
+
+| Publication | Platform | Associated work |
+| --- | --- | --- |
+| [From Messy Donor Data to Smart Coordination](https://medium.com/@kaushikyellanki/from-messy-donor-data-to-smart-coordination-built-hemolytics-on-aws-955285c402a8) | Medium | [Project](projects/hemolytics.md) |
+| [AI Project Documentation Guide](https://topmate.io/kaushik_yellanki/2033727) | Topmate | — |
+| [The Abundance of Space Theory](https://medium.com/@kaushikyellanki/the-abundance-of-space-theory-bbc8a5314615) | Medium | — |
+| [Codex Community Meetup in Hyderabad](https://www.linkedin.com/posts/yellankikaushik_codex-openai-aiengineering-ugcPost-7471980631518838784-bvya/) | LinkedIn | [Event](events/codex-meetup-hyderabad-2026.md) |
+| [Cursor India Roadshow in Hyderabad](https://www.linkedin.com/posts/yellankikaushik_cursor-cursorai-softwareengineering-ugcPost-7490046249358819328-2ZXu/) | LinkedIn | [Event](events/cursor-india-roadshow-hyderabad-2026.md) |
+| [CCCL BLR6 — Securing AI Agents](https://www.linkedin.com/posts/yellankikaushik_cccl-claudecode-aiagents-ugcPost-7484166262021840898-uuQb/) | LinkedIn | [Event](events/cccl-blr6-securing-ai-agents.md) |
+| [IIT Hyderabad E-Summit](https://www.linkedin.com/posts/yellankikaushik_esummit2026-iithyderabad-startups-ugcPost-7441788694417805312-YASF/) | LinkedIn | [Event](events/iith-esummit-2026.md) |
+| [Building Farmer OS at the Lyzr Agentathon](https://www.linkedin.com/posts/yellankikaushik_agenticai-agritech-lyzragentathon-activity-7454718037196414977-kyDk) | LinkedIn | [Event](events/lyzr-agentathon-2026.md) |
+| [OpenAI Codex Community Hackathon in Bengaluru](https://www.linkedin.com/posts/yellankikaushik_openai-codex-hackathon-ugcPost-7495411864303149057-50Q_/) | LinkedIn | [Event](events/codex-hackathon-bengaluru-2026.md) |
