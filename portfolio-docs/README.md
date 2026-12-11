@@ -61,8 +61,20 @@ The 31 task identifiers and definitions below are preserved from the original ro
 | 06C | Canonical experience, training, event and project records reconciled in the candidate |
 | 06D | Professional journey, role pages and the challenge journey implemented in the candidate |
 | 06E | Application, editorial, media and publication checks recorded in the release review |
-| 06F | GitHub synchronization and production verification pending |
+| 06F | Published. GitHub Actions and Vercel production verified for [9d5bb3d](https://github.com/YellankiKaushik/KAUSHIK/commit/9d5bb3d52e5f13d0bfd47fbf5a5f568a0e7b22ca). |
 
-## Next information phase
+## Remaining portfolio milestones
 
-Technical Skills and Competencies. Future phases cover credentials, publications, positioning, media, knowledge-base cleanup, website follow-up, assistant synchronization and final testing.
+| Phase | Repository outcome |
+| --- | --- |
+| 07 · Technical skills | Homepage links competencies to implementation, professional work, training, experimentation and community evidence. |
+| 08 · Education and credentials | Education, credential and achievement presentation share the reviewed public records. Credential cards identify their record type. |
+| 09 · Writing | The homepage links nine authored publications and guides to their original venues. Event and project relationships are recorded where supported. |
+| 10 · Profile | The homepage, canonical metadata and profile documentation use the AI Software Engineer title and a first-person introduction. |
+| 11 · Media | Existing visuals are preserved. The Granular Git Commit Push case study has a source-grounded workflow figure. New photos and sensitive captures require clearance. |
+| 12 · Knowledge base | Skills, credentials, writing and site structure records document content ownership and reuse. Public documentation remains separate from local source research. |
+| 13 · Website completion | Writing is reachable from Achievements, proof links are available from Skills, and development dependency scanning is limited to the site entry point. |
+| 14 · Assistant | Deterministic answers use current public catalog summaries and role records. Existing provider policy, fallback and limits remain in place. |
+| 15 · Final acceptance | Verify this batch against the release commit in GitHub Actions, Vercel and the production site. |
+
+Historical affiliation, official outcome and media permissions remain open where the owning record lacks acceptable evidence.
