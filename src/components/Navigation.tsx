@@ -6,6 +6,7 @@ import ThemeSelector from "@/components/ThemeSelector";
 import { trackEvent } from "@/utils/analytics";
 import { focusAnchor } from "@/utils/anchorScroll";
 import type { CometMotion } from "@/hooks/useCometMotion";
+import { eventSectionTitle } from "@/data/eventTypes";
 
 const sections = [
   { id: "home", label: "Home", navLabel: "Home" },
@@ -18,15 +19,12 @@ const sections = [
   { id: "achievements", label: "Achievements", navLabel: "Achievements" },
   { id: "contact", label: "Get in Touch", navLabel: "Contact" },
 ];
-const primary = sections.filter(({ id }) => id !== "education");
-
 export default function Navigation({ cometMotion }: { cometMotion: CometMotion }) {
   const { pathname, hash } = useLocation();
   const menu = useRef<HTMLDetailsElement>(null);
   const header = useRef<HTMLElement>(null);
   const capsule = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState("home");
-  const activePrimary = active === "education" ? "projects" : active;
   const close = () => { if (menu.current) menu.current.open = false; };
 
   useLayoutEffect(() => {
@@ -47,7 +45,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
     observer.observe(list);
     for (const item of list.children) observer.observe(item);
     return () => observer.disconnect();
-  }, [activePrimary, pathname]);
+  }, [active, pathname]);
 
   useEffect(() => close(), [pathname, hash]);
   useEffect(() => {
@@ -57,7 +55,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
     };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
-    const desktop = window.matchMedia("(min-width: 68.01rem)");
+    const desktop = window.matchMedia("(min-width: 79rem)");
     desktop.addEventListener("change", close);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
@@ -81,7 +79,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
       const section = targets.find(item => item.getBoundingClientRect().bottom > activationLine);
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const atBottom = maxScroll > 0 && window.scrollY >= maxScroll - 2;
-      const id = window.scrollY <= 2 ? "home" : atBottom ? "contact" : section?.id ?? "home";
+      const id = window.scrollY <= 2 ? "home" : atBottom ? "contact" : section?.id ?? "contact";
       setActive(id);
     };
     const schedule = () => { frame ??= requestAnimationFrame(update); };
@@ -121,7 +119,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
         onClick={event => { jumpAgain("home", event); trackEvent("nav_logo_click", { label: "KY" }); }}>
         <span className="monogram" aria-hidden="true">KY</span><span className="brand-name">Kaushik Yellanki</span>
       </Link>
-      <ul className="nav-links golden-surface" ref={capsule}>{primary.map(item => <li key={item.id}>{sectionLink(item, activePrimary)}</li>)}</ul>
+      <ul className="nav-links golden-surface" ref={capsule}>{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
       <details className="nav-menu" ref={menu} onKeyDown={e => {
         if (e.key === "Escape" && menu.current?.open) {
           e.preventDefault();
@@ -144,4 +142,3 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
   {pathname === "/" && <ScrollIndex sections={sections} active={active} onJump={jumpAgain} />}
   </>;
 }
-import { eventSectionTitle } from "@/data/eventTypes";

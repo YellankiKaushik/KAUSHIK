@@ -6,7 +6,7 @@ import { BrowserRouter, Link, Routes, Route, useMatch } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Navigation from "@/components/Navigation";
-import GetInTouchSection from "@/components/GetInTouchSection";
+import SiteFooter from "@/components/SiteFooter";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
 import GoldenCometBackground from "@/components/GoldenCometBackground";
 import { useCometMotion } from "@/hooks/useCometMotion";
@@ -37,6 +37,7 @@ const ExperienceDetail = deferred("experience");
 const ChallengeOverview = deferred("challengeOverview");
 const ChallengeDetail = deferred("challenge");
 const NewsletterPage = deferred("newsletter");
+const WritingPage = deferred("writing");
 
 const MiniMe = lazy(() => import("@/components/MiniMeCursorTracker").catch(() => ({ default: () => null })));
 
@@ -88,6 +89,7 @@ export function PortfolioPages() {
   const newsletter = useMatch("/newsletter/*");
   const archive = useMatch("/projects");
   const eventsArchive = useMatch("/events");
+  const writing = useMatch("/writing");
 
   return <>
     <main id="main-content" tabIndex={-1}>
@@ -96,6 +98,7 @@ export function PortfolioPages() {
         <Route path="/" element={<Index />} />
         <Route path="/newsletter" element={<NewsletterPage />} />
         <Route path="/newsletter/:slug" element={<NewsletterPage />} />
+        <Route path="/writing" element={<WritingPage />} />
         <Route path="/projects" element={<ProjectsArchive />} />
         <Route path="/project/:slug" element={<ProjectDetail />} />
         <Route path="/events" element={<EventsArchive />} />
@@ -109,7 +112,7 @@ export function PortfolioPages() {
       <ScrollToTop />
       </Suspense>
     </main>
-    {!newsletter && !archive && !eventsArchive && <GetInTouchSection expanded={Boolean(home)} />}
+    <SiteFooter contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
   </>;
 }
 

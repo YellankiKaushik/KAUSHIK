@@ -128,7 +128,7 @@
 }
 .golden-comet-background { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .golden-comet-background:not([data-running]) { visibility: hidden; }
-#root > :is(#main-content, .contact-ending) { position: relative; z-index: 1; }
+#root > #main-content { position: relative; z-index: 1; }
 .golden-comet-background[data-running] ~ #main-content .hero-intro {
   text-shadow: 0 1px var(--paper), 0 -1px var(--paper), 1px 0 var(--paper), -1px 0 var(--paper);
 }
@@ -178,13 +178,13 @@
   text-wrap: pretty;
 }
 /* Keep the anchor focus cue near the title and clear of section boundaries. */
-:where(main > section[tabindex="-1"], .contact-ending):focus-visible { outline: none; }
-:where(main > section[tabindex="-1"], .contact-ending):focus-visible :is(.section-heading .section-title, .hero h1) {
+:where(main > section[tabindex="-1"]):focus-visible { outline: none; }
+:where(main > section[tabindex="-1"]):focus-visible :is(.section-heading .section-title, .hero h1) {
   outline: 3px solid var(--focus);
   outline-offset: .35rem;
   border-radius: .2rem;
 }
-:where(main > section[tabindex="-1"], .contact-ending):focus-visible .section-heading .section-title {
+:where(main > section[tabindex="-1"]):focus-visible .section-heading .section-title {
   width: fit-content;
   margin-inline: auto;
 }
@@ -240,7 +240,7 @@
 }
 .nav-links[data-selected]::before { opacity: 1; }
 .nav-links a,.pub-link,.menu-trigger { font-size: var(--type-meta); font-weight: 575; min-height: 44px; white-space: nowrap; }
-.nav-links a { position: relative; display: flex; align-items: center; padding-inline: clamp(.65rem,.95vw,.95rem); border-radius: 999px; }
+.nav-links a { position: relative; display: flex; align-items: center; padding-inline: .56rem; border-radius: 999px; }
 .nav-links a:hover,.menu-list a:hover { color: var(--gold); background: var(--soft); }
 .nav-links [aria-current],.nav-links [aria-current]:hover { color: var(--on-accent); background: transparent; }
 .menu-list [aria-current] { color: var(--on-accent); background: var(--amber); }
@@ -396,10 +396,7 @@
 .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.25rem,2vw,1.75rem); }
 .project-feature { min-width: 0; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; }
 .project-media { aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: var(--soft); border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; border-bottom: 1px solid var(--line); }
-.project-media img,.project-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; }
-.project-media img { object-fit: contain; }
-.project-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
-.project-placeholder svg { color: var(--gold); }
+.project-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .project-body { padding: clamp(1rem,1.75vw,1.45rem); display: flex; flex-direction: column; flex: 1; }
 .project-name,.record-title { font-size: var(--type-card); }
 .project-name a:hover,.record-title a:hover { text-decoration: underline; text-underline-offset: .14em; }
@@ -475,8 +472,7 @@
 .record-meta span { display: inline-flex; align-items: center; gap: .35rem; }
 .record-meta svg { color: var(--gold); flex: none; }
 .record-meta .record-organization { color: var(--gold); font-weight: 620; }
-.record-card-content .copy, .publication-content .copy { margin-block: .65rem .7rem; max-width: 77ch; }
-.publication-content { min-width: 0; }
+.record-card-content .copy { margin-block: .65rem .7rem; max-width: 77ch; }
 .record-card .text-link { margin-block-start: .12rem; }
 .experience-card .text-link { margin-block-end: -.45rem; }
 .education-header { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: .45rem 1rem; }
@@ -491,67 +487,30 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.achievement-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.2rem); }
-.achievement-card { display: flex; flex-direction: column; gap: .65rem; grid-column: span 2; align-items: stretch; }
-.achievement-card:nth-child(-n+2) { grid-column: span 3; }
-.achievement-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.achievement-meta .record-icon { width: 2.5rem; }
-.achievement-card .text-link { align-self: flex-start; margin-block: auto -.45rem; }
-.contact-ending {
-  scroll-margin-top: .25rem;
-}
-.contact-content {
-  padding-block: clamp(2.5rem,5vw,4.25rem);
-  padding-bottom: max(4.75rem, calc(3.5rem + env(safe-area-inset-bottom)));
-}
-.contact-links {
+.achievement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.2rem); }
+.achievement-card { display: flex; min-width: 0; flex-direction: column; gap: .45rem; overflow-wrap: anywhere; }
+.achievement-meta { display: flex; align-items: center; gap: .65rem; margin-block-end: .2rem; }
+.achievement-meta .record-icon { width: 2.5rem; flex: none; }
+.achievement-organizer { color: var(--gold); font-weight: 650; }
+.achievement-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: auto; }
+.achievement-card .text-link { margin: 0; }
+.achievement-more { margin-block-start: .9rem; }
+.achievement-more summary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: .2rem 1rem;
-}
-.contact-links a {
-  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
   align-items: center;
   gap: .45rem;
-  min-height: 44px;
-  font-size: .9rem;
-  font-weight: 570;
-}
-.contact-links a:hover,.contact-links a:focus-visible {
+  padding-inline: .15rem;
   color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: .22em;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
 }
-.contact-links svg { flex-shrink: 0; color: var(--gold); }
-.contact-links .contact-email { color: var(--gold); }
-.contact-links span { overflow-wrap: anywhere; }
-.contact-ending-expanded .contact-content { padding-block-start: var(--section-space); }
-.contact-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
-  align-items: center;
-  gap: clamp(1.25rem, 4vw, 4rem);
-  padding: clamp(1.2rem, 4vw, 3rem);
-  border: 1px solid var(--gold-border);
-  border-radius: calc(var(--radius) + 6px);
-  background: radial-gradient(ellipse at 0 100%, var(--warm), transparent 73%), var(--paper);
-}
-.contact-primary { min-width: 0; }
-.contact-primary .action { min-height: 3.2rem; max-width: 100%; overflow-wrap: anywhere; }
-.contact-primary svg { flex: none; }
-.contact-primary p { margin-block-end: .6rem; font-size: var(--type-meta); font-weight: 600; }
-.contact-panel .contact-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-.contact-panel .contact-links a {
-  min-height: 48px;
-  padding: .45rem .7rem;
-  border: 1px solid var(--gold-border);
-  border-radius: .55rem;
-  background: var(--paper);
-}
-.contact-arrow { margin-inline-start: auto; }
-
+.achievement-more summary::-webkit-details-marker { display: none; }
+.achievement-more summary:hover { text-decoration: underline; }
+.achievement-more[open] summary { margin-block-end: .45rem; }
+.achievement-more[open] summary svg { transform: rotate(180deg); }
 .reading-page { padding-block: clamp(2rem,4vw,3.5rem) var(--section-space); min-height:62vh; }
 .reading-width { max-width: 790px; }
 .detail-heading { margin:1.4rem 0 2rem; padding-bottom:0; }
@@ -674,10 +633,7 @@
   .brand-name { display: none; }
   .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media (min-width: 68.01rem) and (max-width: 78rem) {
-  .nav-links a { padding-inline: .56rem; }
-}
-@media (max-width: 68rem) {
+@media (width < 79rem) {
   .site-nav { grid-template-columns: 1fr auto auto; }
   .nav-links { display: none; }
   .nav-menu { display: block; }
@@ -687,12 +643,6 @@
   .menu-list a { display: flex; align-items: center; min-height: 44px; padding: .45rem .85rem; border-radius: 8px; }
 }
 @media (max-width: 58rem) {
-  .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .achievement-grid .achievement-card { grid-column: auto; }
-  .achievement-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-@media (max-width: 52rem) {
-  .contact-panel { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 660px) {
   .hero,.project-grid,.achievement-grid { grid-template-columns: minmax(0,1fr); }
@@ -716,7 +666,6 @@
   .nav-utilities,.site-nav { gap: .4rem; }
   .pub-link { padding-inline: .2rem; }
   .chat-input { font-size: 1rem; }
-  .contact-content { padding-bottom: max(5.25rem, calc(4.25rem + env(safe-area-inset-bottom))); }
 }
 @media (max-width: 25rem) {
   .record-card-content > :is(.copy, .skills-pills, .text-link) { grid-column: 1 / -1; }
@@ -725,7 +674,6 @@
   .record-card-content > .record-meta { margin-top: -.42rem; }
   .record-card-content > .copy { margin-block: 0; }
   .record-card-content > .text-link { justify-self: start; }
-  .contact-panel .contact-arrow { display: none; }
 }
 @media (max-width: 21rem) {
   .site-nav,.nav-utilities { gap: .25rem; }
@@ -772,7 +720,7 @@
   padding-inline: clamp(.65rem, 1.3vw, 1rem);
   border-radius: var(--radius);
 }
-:where(.contact-links a, .pub-link, .menu-trigger).golden-surface {
+:where(.pub-link, .menu-trigger).golden-surface {
   padding-inline: .5rem;
   border-radius: .5rem;
 }
@@ -797,7 +745,7 @@
     transition: box-shadow .24s ease, border-color .22s ease, color .18s ease, background-color .22s ease, translate .23s cubic-bezier(.2,.7,.25,1);
   }
   @media (hover: hover) and (pointer: fine) {
-    :is(.record-card, .skills-category, .project-feature, .edition-card, .hero .social-link, .contact-panel a, .action, .quiet-action, .chat-trigger, .credential-link).golden-surface:hover {
+    :is(.record-card, .skills-category, .project-feature, .edition-card, .hero .social-link, .action, .quiet-action, .chat-trigger, .credential-link).golden-surface:hover {
       translate: 0 -3px;
     }
   }
