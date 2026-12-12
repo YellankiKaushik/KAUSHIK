@@ -1,15 +1,16 @@
-import { lazy, useEffect, useState } from "react";
+import { lazy, useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { eventCatalog } from "@/data/eventCatalog";
 import { projectCatalog } from "@/data/projectCatalog";
+import { publications } from "@/data/publications";
 import { caseStudyLoaders, type CaseStudySection } from "@/data/projectCaseStudies";
 import { projectTaxonomy } from "@/data/projectTaxonomy";
 import { DetailLayout } from "@/components/DetailContent";
 import EngineeringWorkflow from "@/components/EngineeringWorkflow";
+import ProjectScreenshotFigure from "@/components/ProjectScreenshotFigure";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
-import { getProjectImageUrl, isProjectImageAvailable } from "@/utils/projectMedia";
 import NotFound from "./NotFound";
 import "./projects.css";
 
@@ -60,17 +61,6 @@ const narratives = new Map(Object.entries(caseStudyLoaders).map(([slug, load]) =
   }),
 ]));
 
-function ProjectFigure({ url, alt, caption, width, height }: {
-  url: string; alt: string; caption?: string; width: number; height: number;
-}) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return <figure className="project-figure">
-    <img src={url} alt={alt} width={width} height={height} loading="lazy" decoding="async" onError={() => setFailed(true)} />
-    {caption && <figcaption className="muted">{caption}</figcaption>}
-  </figure>;
-}
-
 export default function ProjectDetail() {
   const { slug } = useParams();
   const { state } = useLocation();
@@ -87,11 +77,10 @@ export default function ProjectDetail() {
   const { classification } = project;
   const context = [...classification.origin.map(value => projectTaxonomy.origin[value]),
     ...classification.status.filter(value => value !== "unspecified").map(value => projectTaxonomy.status[value])];
-  const images = (project.media ?? []).map(item => ({ ...item, url: getProjectImageUrl(item.file) }))
-    .filter(item => isProjectImageAvailable(item.url));
   const related = (project.related ?? []).map(id => bySlug.get(id)).filter(entry => entry !== undefined);
   const backToArchive = fromArchive || !project.featured;
   const relatedEvents = eventCatalog.filter(event => event.project === project.slug);
+  const writing = publications.filter(item => item.related === `/project/${project.slug}`);
 
   return <DetailLayout back={backToArchive ? `/projects${archiveSearch}` : "/#projects"} label={backToArchive ? "Back to All Projects" : "Selected work"}
     onBack={fromArchive ? event => {
@@ -115,8 +104,7 @@ export default function ProjectDetail() {
       </div>}
       {project.unavailableDemo && <p className="muted mt-2">The hosted demo is currently unavailable.</p>}
     </header>
-    {images.map(item => <ProjectFigure key={item.url} url={item.url} alt={item.alt}
-      caption={item.caption} width={item.width} height={item.height} />)}
+    {project.media?.map(screenshot => <ProjectScreenshotFigure key={screenshot.file} screenshot={screenshot} />)}
     <EngineeringWorkflow slug={project.slug} />
     {Narrative ? <Narrative events={Boolean(project.events?.length)} related={related.length > 0} archiveState={state} /> : <StudyUnavailable />}
     {project.events?.length ? <section className="project-study-section" aria-labelledby="event-context">
@@ -132,6 +120,12 @@ export default function ProjectDetail() {
       <h2 className="record-title professional-subheading" id="related-events" tabIndex={-1}>Related events</h2>
       <ul className="project-context-list">{relatedEvents.map(event => <li key={event.id}>
         <Link className="text-link" to={"/event/" + event.slug}>{event.title}</Link>
+      </li>)}</ul>
+    </section>}
+    {writing.length > 0 && <section className="project-study-section" aria-labelledby="related-writing">
+      <h2 className="record-title professional-subheading" id="related-writing">Related writing</h2>
+      <ul className="project-context-list">{writing.map(item => <li key={item.id}>
+        <Link className="text-link" to={`/writing#${item.id}`}>{item.title}</Link>
       </li>)}</ul>
     </section>}
     {related.length > 0 && <section className="project-study-section" aria-labelledby="related-work">
