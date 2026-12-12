@@ -1,0 +1,12 @@
+.writing-page { max-width: 940px; }
+.writing-heading { padding-block: clamp(.6rem, 2vw, 1.75rem) clamp(1.6rem, 4vw, 2.8rem); }
+.writing-heading .copy { margin-block-start: 1rem; font-size: var(--type-lead); }
+.writing-group { padding-block-start: clamp(1.2rem, 3vw, 2rem); border-block-start: 1px solid var(--line); }
+.writing-group + .writing-group { margin-block-start: clamp(1.15rem, 3vw, 2.5rem); }
+.writing-group > h2 { width: fit-content; padding-inline-start: .7rem; border-inline-start: 2px solid var(--amber); }
+.writing-list { list-style: none; margin: .65rem 0 0; padding: 0; }
+.publication-card { padding: 1.15rem 0 .7rem; scroll-margin-top: .75rem; }
+.publication-card + .publication-card { border-block-start: 1px solid var(--line); }
+.publication-card h3 { margin-block: .25rem .38rem; line-height: 1.25; overflow-wrap: anywhere; }
+.publication-card .actions { column-gap: 1.15rem; margin-block-start: .2rem; }
+.publication-card .actions svg { flex: none; }
