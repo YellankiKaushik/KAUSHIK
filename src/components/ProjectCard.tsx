@@ -23,7 +23,7 @@ export default function ProjectCard({ project, archiveSearch }: { project: Proje
 
   return (
     <article className="project-feature golden-surface">
-      <ProjectMedia project={project} compact={archive} />
+      <ProjectMedia project={project} />
       <div className="project-body">
         {metadata.length > 0 && <p className="project-context">{metadata.join(" · ")}</p>}
         <Heading className="project-name">{project.title}</Heading>
