@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
+import { useCometMotion } from "@/hooks/useCometMotion";
 import type { createCometAnimation } from "@/utils/goldenCometAnimation";
 
-type Props = { enabled: boolean; setUnavailable: (value: boolean) => void };
-
-export default function GoldenCometBackground({ enabled, setUnavailable }: Props) {
+export default function GoldenCometBackground() {
+  const { enabled, setUnavailable } = useCometMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const animation = useRef<ReturnType<typeof createCometAnimation>>();
 

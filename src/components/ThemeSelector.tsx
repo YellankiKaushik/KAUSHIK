@@ -1,15 +1,17 @@
 import { Moon, Pause, Play, Sun } from "lucide-react";
 import { useTheme } from "@/theme";
-import type { CometMotion } from "@/hooks/useCometMotion";
+import type { MiniMeTracking } from "@/hooks/useMiniMeTracking";
 
-export default function ThemeSelector({ cometMotion }: { cometMotion: CometMotion }) {
+export default function ThemeSelector({ miniMeTracking }: { miniMeTracking: MiniMeTracking }) {
   const { appearance, chooseAppearance } = useTheme();
   const dark = appearance === "dark";
   const ThemeIcon = dark ? Sun : Moon;
-  const MotionIcon = cometMotion.enabled ? Pause : Play;
-  const motionLabel = cometMotion.unavailable ? "Comet animation unavailable" :
-    cometMotion.reduced ? "Comet animation off (reduced motion)" :
-    cometMotion.enabled ? "Pause comet animation" : "Resume comet animation";
+  const { paused, reduced, finePointer, toggle } = miniMeTracking;
+  const unavailable = reduced || !finePointer;
+  const MotionIcon = paused || unavailable ? Play : Pause;
+  const motionLabel = reduced ? "MiniMe mouse tracking unavailable with reduced motion" :
+    !finePointer ? "MiniMe mouse tracking requires a mouse" :
+    paused ? "Resume MiniMe mouse tracking" : "Pause MiniMe mouse tracking";
 
   return (
     <>
@@ -18,8 +20,8 @@ export default function ThemeSelector({ cometMotion }: { cometMotion: CometMotio
         onClick={() => chooseAppearance(dark ? "light" : "dark")}>
         <ThemeIcon size={18} aria-hidden="true" />
       </button>
-      <button type="button" className="comet-control golden-surface" aria-label={motionLabel} title={motionLabel}
-        disabled={cometMotion.reduced || cometMotion.unavailable} onClick={cometMotion.toggle}>
+      <button type="button" className="minime-control golden-surface" aria-label={motionLabel} title={motionLabel}
+        aria-disabled={unavailable || undefined} onClick={toggle}>
         <MotionIcon size={16} aria-hidden="true" />
       </button>
     </>

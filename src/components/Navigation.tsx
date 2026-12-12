@@ -5,7 +5,7 @@ import ScrollIndex from "@/components/ScrollIndex";
 import ThemeSelector from "@/components/ThemeSelector";
 import { trackEvent } from "@/utils/analytics";
 import { focusAnchor } from "@/utils/anchorScroll";
-import type { CometMotion } from "@/hooks/useCometMotion";
+import type { MiniMeTracking } from "@/hooks/useMiniMeTracking";
 import { eventSectionTitle } from "@/data/eventTypes";
 
 const sections = [
@@ -19,7 +19,7 @@ const sections = [
   { id: "achievements", label: "Achievements", navLabel: "Achievements" },
   { id: "contact", label: "Get in Touch", navLabel: "Contact" },
 ];
-export default function Navigation({ cometMotion }: { cometMotion: CometMotion }) {
+export default function Navigation({ miniMeTracking }: { miniMeTracking: MiniMeTracking }) {
   const { pathname, hash } = useLocation();
   const menu = useRef<HTMLDetailsElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -131,7 +131,7 @@ export default function Navigation({ cometMotion }: { cometMotion: CometMotion }
         <ul className="menu-list">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
       </details>
       <div className="nav-utilities">
-        <ThemeSelector cometMotion={cometMotion} />
+        <ThemeSelector miniMeTracking={miniMeTracking} />
         <Link className="pub-link golden-surface" to="/newsletter" onClick={close} aria-label="Signal Daily"
           aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
           <Newspaper size={16} aria-hidden="true" /> <span>Signal Daily</span>

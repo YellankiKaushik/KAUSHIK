@@ -9,7 +9,7 @@ import Navigation from "@/components/Navigation";
 import SiteFooter from "@/components/SiteFooter";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
 import GoldenCometBackground from "@/components/GoldenCometBackground";
-import { useCometMotion } from "@/hooks/useCometMotion";
+import { useMiniMeTracking } from "@/hooks/useMiniMeTracking";
 import ScrollToTop from "./components/ScrollToTop";
 import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
 import { setPageSeo } from "@/utils/seo";
@@ -42,24 +42,13 @@ const WritingPage = deferred("writing");
 const MiniMe = lazy(() => import("@/components/MiniMeCursorTracker").catch(() => ({ default: () => null })));
 
 function MiniMeAfterLoad() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(() => document.readyState === "complete");
   useEffect(() => {
-    if (ready) return;
-    const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const enable = () => {
-      if (document.readyState === "complete" && finePointer.matches && !reduced.matches) setReady(true);
-    };
-    window.addEventListener("load", enable, { once: true });
-    finePointer.addEventListener("change", enable);
-    reduced.addEventListener("change", enable);
-    enable();
-    return () => {
-      window.removeEventListener("load", enable);
-      finePointer.removeEventListener("change", enable);
-      reduced.removeEventListener("change", enable);
-    };
-  }, [ready]);
+    const enable = () => setReady(true);
+    if (document.readyState === "complete") enable();
+    else window.addEventListener("load", enable, { once: true });
+    return () => window.removeEventListener("load", enable);
+  }, []);
 
   return ready ? <Suspense fallback={null}><MiniMe /></Suspense> : null;
 }
@@ -117,16 +106,16 @@ export function PortfolioPages() {
 }
 
 const App = () => {
-  const cometMotion = useCometMotion();
+  const miniMeTracking = useMiniMeTracking();
   return <>
-      <GoldenCometBackground enabled={cometMotion.enabled} setUnavailable={cometMotion.setUnavailable} />
-      <MiniMeAfterLoad />
+      <GoldenCometBackground />
+      {miniMeTracking.enabled && <MiniMeAfterLoad />}
       <Toaster />
       <Sonner />
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <RoutePrefetch />
-        <Navigation cometMotion={cometMotion} />
+        <Navigation miniMeTracking={miniMeTracking} />
         <PortfolioPages />
         <PortfolioChatbot />
       </BrowserRouter>

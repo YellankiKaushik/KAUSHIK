@@ -248,7 +248,7 @@
 .pub-link { gap: .42rem; padding-inline: .35rem; color: var(--gold); }
 .pub-link:hover,.pub-link[aria-current] { text-decoration: underline; text-underline-offset: .35em; }
 .nav-menu { display: none; }
-.theme-trigger, .comet-control {
+.theme-trigger, .minime-control {
   display: grid;
   place-items: center;
   width: 44px;
@@ -259,12 +259,12 @@
   color: var(--gold);
   background: var(--surface);
 }
-.comet-control { color: var(--muted); }
-.theme-trigger[aria-checked="true"], .theme-trigger:hover, .comet-control:hover:not(:disabled) {
+.minime-control { color: var(--muted); }
+.theme-trigger[aria-checked="true"], .theme-trigger:hover, .minime-control:hover:not([aria-disabled="true"]) {
   background: var(--warm);
   border-color: var(--gold-active-border);
 }
-.comet-control:disabled { cursor: default; }
+.minime-control[aria-disabled="true"] { cursor: default; }
 
 .hero {
   display: grid;
