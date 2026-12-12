@@ -44,7 +44,9 @@ Run `node --test tests/portfolio-theme.test.mjs tests/portfolio-deployment.test.
 
 The Golden Comet Rain layer sits between the white or black page canvas and foreground content. Keep it viewport-fixed, decorative, and outside hit testing. The same palette and simulation apply to Light and Dark. Keep cards, menus, media, the assistant, and the Signal Daily reading column opaque.
 
-The header's adjacent Pause or Resume comet animation button works by keyboard and touch. The browser stores a pause under `kaushik:comet-motion`. Reduced motion takes priority. When the tab becomes hidden, the simulation stops until visibility returns. Route changes and theme changes preserve the existing canvas and simulation.
+Golden Comet starts automatically in eligible browsing and ignores the retired `kaushik:comet-motion` preference. Reduced motion and canvas availability still apply. Hidden tabs stop rendering and resume automatically when visible. Route and theme changes preserve the existing canvas and simulation.
+
+The adjacent header button pauses or resumes MiniMe mouse tracking. Pausing hides the character, removes the tracker’s listeners and cancels its frames and timers. A pause is stored independently under `kaushik:minime-motion`. Eligible devices enable MiniMe by default. Reduced motion and the lack of a fine, hover-capable pointer make the control unavailable without changing the stored preference.
 
 Tune density, speed, and color in `src/utils/goldenCometSimulation.ts`. The engine caches a warm tapered trail and a luminous amber-rimmed head in one sprite atlas. Keep case-study reading sections backed by the page color so movement stays in the open areas. Keep one engine instance and defer its chunk until after the window load event. Check actual composited visibility in both themes at the same viewport, verify keyboard and touch controls, and compare active and paused performance on the rendered portfolio.
 
