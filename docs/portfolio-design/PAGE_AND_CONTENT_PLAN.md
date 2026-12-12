@@ -2,7 +2,7 @@
 
 `src/App.tsx` owns React Router routes. `Navigation` keeps the KY home link, a centered desktop capsule, a compact disclosure and a Signal Daily link. Both menus follow Home, Experience, Skills, Projects, Events, Education, Certificates, Achievements and Contact. Education shares its active state with the homepage Scroll Index. The capsule uses the disclosure below 79rem to fit the labels. The assistant floats at the lower-right.
 
-The same header provides the Light/Dark switch and independent comet pause button on all routes. Light is the default and an explicit selection carries across routes and refreshes. [Appearance and motion controls](KAUSHIK_DESIGN_SYSTEM.md#appearance-preference)
+The same header provides the Light/Dark switch and MiniMe mouse-tracking control on all routes. Appearance and MiniMe preferences persist independently. Golden Comet starts automatically when eligible. [Appearance and motion controls](KAUSHIK_DESIGN_SYSTEM.md#appearance-preference)
 
 | Destination | Component and content |
 | --- | --- |
