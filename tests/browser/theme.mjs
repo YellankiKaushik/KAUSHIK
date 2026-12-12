@@ -101,7 +101,7 @@ export async function checkThemeBehavior(browser, root, pages) {
     assert.equal(await trigger(page).evaluate(el => getComputedStyle(el).outlineStyle), "solid");
     await page.emulateMedia({ colorScheme: "light" });
     assert.equal(await page.evaluate(() => matchMedia("(prefers-color-scheme: light)").matches), true);
-    await page.getByRole("link", { name: "Signal Daily", exact: true }).click();
+    await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).click();
     await page.waitForURL(new URL("newsletter", root).href);
     await verifyTheme(page, "dark");
     for (const appearance of ["dark", "light"]) {
@@ -161,7 +161,7 @@ export async function checkThemeBehavior(browser, root, pages) {
     assert.equal(await message.isVisible(), true);
     assert.equal(await carousel.isVisible(), true);
     assert.equal(await page.evaluate(() => scrollY), scroll);
-    await page.getByRole("link", { name: "Signal Daily", exact: true }).click();
+    await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).click();
     await page.waitForURL(new URL("newsletter", pages).href);
     await trigger(page).tap();
     await verifyTheme(page, "dark");
