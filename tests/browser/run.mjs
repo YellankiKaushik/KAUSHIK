@@ -180,17 +180,12 @@ async function checkMobileNavigation(browser, device, viewport, base, theme, { r
 async function checkHomepageRecords(page) {
   for (const [selector, count] of [
     [".hero .social-link", 3], ["#experience .experience-card", 5],
-    ["#skills .skills-category", 8], ["#skills .skill-evidence-links a", 16],
+    ["#skills .skills-category", 9], ["#skills .skills-pills li", 71],
     ["#projects .project-feature", 6], ["#education .education-card", 3],
-    ["#achievements .achievement-card", 3], ["#writing .publication-card", 9], ["#contact.contact-ending-expanded .contact-panel", 1],
+    ["#achievements .achievement-card:visible", 4], ["#writing", 0], [".site-footer #contact.footer-contact-expanded a[href^='mailto:']", 1],
   ]) {
     assert.equal(await page.locator(selector).count(), count, selector);
   }
-  const stackedPublicationTitle = await page.locator(".publication-card").first().evaluate(card => {
-    const title = card.querySelector(".record-title");
-    return title.getBoundingClientRect().width >= card.getBoundingClientRect().width * 0.6;
-  });
-  assert.ok(stackedPublicationTitle, "Publication titles need room to wrap as words");
   const profiles = page.locator(".hero .social-link");
   const profile = profiles.first();
   await profile.hover();
@@ -199,6 +194,75 @@ async function checkHomepageRecords(page) {
   await profile.press("Tab");
   assert.equal(await profiles.nth(1).evaluate(link => link.matches(":focus-visible")), true);
   assert.notEqual(await profiles.nth(1).evaluate(link => getComputedStyle(link).boxShadow), "none");
+}
+
+async function checkWritingAndFooter(page, base) {
+  await goto(page, "projects", base);
+  await goto(page, "#writing", base);
+  await page.waitForURL(new URL("writing", base).href);
+  const title = heading(page, "Technical Writing and Reflections");
+  await title.waitFor();
+  assert.equal(await page.locator(".publication-card").count(), 9);
+  const publication = page.locator(".publication-card").first();
+  assert.ok(await publication.evaluate(card => card.querySelector(".record-title").getBoundingClientRect().width >= card.getBoundingClientRect().width * .6));
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://kaaush.vercel.app/writing");
+  await page.reload();
+  await title.waitFor();
+  const footer = page.getByRole("navigation", { name: "Footer navigation" });
+  assert.equal(await footer.getByRole("link").count(), 15);
+  await checkA11y(page, `${base.pathname} writing and footer`);
+  await footer.getByRole("link", { name: "Get in Touch" }).click();
+  await page.waitForURL(new URL("#contact", base).href);
+  await page.waitForFunction(() => document.activeElement?.id === "contact");
+  assert.equal(await page.locator(".site-footer #contact").count(), 1);
+  assert.ok(await page.locator("#contact h2").evaluate(el => el.getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom));
+  await footer.getByRole("link", { name: "Technical Writing" }).click();
+  await title.waitFor();
+  await page.waitForFunction(() => document.activeElement?.hasAttribute("data-route-heading"));
+  await page.goBack();
+  await page.waitForURL(new URL("#contact", base).href);
+  await page.goForward();
+  await title.waitFor();
+  await page.getByRole("button", { name: "Back to Top" }).press("Enter");
+  await page.waitForFunction(() => scrollY === 0 && document.activeElement?.hasAttribute("data-route-heading"));
+  await goto(page, "project/carbon-iq", base);
+  const capture = page.locator(".project-figure img");
+  await capture.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector(".project-figure img")?.naturalWidth > 0);
+  assert.equal(await capture.getAttribute("src"), new URL("projects/carbon-iq/live.webp", base).pathname);
+}
+
+async function checkEducationLinks(page, base) {
+  const header = page.locator(".site-header");
+  const desktop = await page.locator(".nav-links").isVisible();
+  const menu = header.locator(".nav-menu summary");
+  const links = header.locator(desktop ? ".nav-links a" : ".menu-list a");
+  const education = links.filter({ hasText: /^Education$/ });
+  const order = ["Home", "Experience", "Skills", "Projects", "Events", "Education", "Certificates", "Achievements", "Contact"];
+  for (const route of ["", "project/carbon-iq", "event/codex-meetup-hyderabad-2026", "writing", "experience",
+    "experience/uptoskills-ai-research", "newsletter"]) {
+    await goto(page, route, base);
+    await page.locator("[data-route-heading]").waitFor();
+    if (!desktop) await menu.press("Enter");
+    assert.deepEqual(await links.allTextContents(), order);
+    assert.equal(await education.getAttribute("href"), new URL("#education", base).pathname + "#education");
+    await education.press("Enter");
+    await page.waitForURL(new URL("#education", base).href);
+    await page.waitForFunction(() => document.activeElement?.id === "education");
+    await page.waitForFunction(selector => document.querySelector(`${selector} a[href$="#education"]`)?.getAttribute("aria-current") === "location",
+      desktop ? ".nav-links" : ".menu-list");
+    assert.ok(await page.locator("#education h2").evaluate(el => el.getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom));
+    if (desktop) await page.locator('.scroll-index-link[aria-current][href$="#education"]').waitFor();
+    if (route) {
+      await page.goBack();
+      await page.waitForURL(new URL(route, base).href);
+      await page.goForward();
+      await page.waitForURL(new URL("#education", base).href);
+      await page.waitForFunction(() => document.activeElement?.id === "education");
+    }
+    await header.getByRole("link", { name: "Kaushik Yellanki home" }).click();
+    await page.waitForURL(new URL("#home", base).href);
+  }
 }
 
 async function checkLayout(page, width, height) {
@@ -215,7 +279,7 @@ async function checkLayout(page, width, height) {
       heroCopyBottom: rect(".hero-utilities").bottom,
       reelBottom: rect(".hero-media-frame").bottom,
       edges: sections.map(section => {
-        const { left, right } = rect(`${section} > .wrap`);
+        const { left, right } = rect(section === "#contact" ? section : `${section} > .wrap`);
         return [left, right];
       }),
       domContentLoadedMs: timing.domContentLoadedEventEnd,
@@ -466,7 +530,7 @@ async function checkProjectDiscovery(page, base) {
     ["google-product-analysis", "Public Interest Analysis of Google Products"], ["vishwas-khata", "Vishwas Khata"]]) {
     await goto(page, `project/${path}`, base);
     await heading(page, title).waitFor();
-    assert.equal(await page.locator("main img").count(), 0);
+    assert.equal(await page.locator("main img").count(), path === "kisaan-niti-ai" ? 1 : 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     if (path === "vishwas-khata") {
       await page.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === "noindex");
@@ -744,7 +808,7 @@ async function checkNavigationAndLoading(browser) {
     await page.waitForFunction(() => window.qaEducationWheelFinished &&
       scrollY < document.querySelector("#education").offsetTop - 150);
     await education.press("Enter");
-    await page.waitForFunction(() => document.querySelector(".nav-links [aria-current]")?.textContent === "Projects" &&
+    await page.waitForFunction(() => document.querySelector(".nav-links [aria-current]")?.textContent === "Education" &&
       document.querySelector(".scroll-index-link[aria-current]")?.getAttribute("aria-label") === "Education");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "education");
 
@@ -756,7 +820,7 @@ async function checkNavigationAndLoading(browser) {
     await page.waitForURL(new URL("#home", root).href);
     await page.waitForFunction(() => window.qaScrollBehaviors.some(([id, behavior]) => id === "home" && behavior === "instant"));
     assert.deepEqual(await page.evaluate(() => window.qaPolicyViolations), []);
-    console.log("Navigation intent, repeated anchors, Education mapping, keyboard rail, save-data and Report-Only CSP passed.");
+    console.log("Navigation intent, repeated anchors, Education active state, keyboard rail, save-data and Report-Only CSP passed.");
   } finally {
     await context.close();
   }
@@ -802,6 +866,7 @@ async function checkMaintainedSuite(browser) {
         await checkNavigationAndRoutes(page);
         await checkProjectDiscovery(page, root);
         await checkDirectRoutes(page, root);
+        await checkWritingAndFooter(page, root);
         await checkAssistant(page, root);
         await checkPortraitFallback(page);
       } else if (width === 390) {
@@ -827,6 +892,7 @@ async function checkMaintainedSuite(browser) {
         await page.waitForURL(new URL("#experience", pages).href);
         await page.waitForFunction(() => document.activeElement?.id === "experience");
         await checkDirectRoutes(page, pages);
+        await checkWritingAndFooter(page, pages);
       }
       assert.deepEqual(pageErrors, [], `Unexpected JavaScript errors at ${width}px`);
     } finally {
@@ -845,7 +911,27 @@ async function checkMaintainedSuite(browser) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  if (process.argv.includes("--project-showcase")) {
+  if (process.argv.includes("--writing-footer")) {
+    const safari = existsSync(webkit.executablePath()) ? await webkit.launch() : null;
+    try {
+      for (const engine of [browser, ...(safari ? [safari] : [])]) {
+        for (const [base, width, theme] of [[root, 1440, "light"], [pages, 320, "dark"]]) {
+          const context = await engine.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+          try {
+            await context.addInitScript(mode => localStorage.setItem("kaushik:appearance", mode), theme);
+            const page = await context.newPage();
+            await checkWritingAndFooter(page, base);
+            await checkEducationLinks(page, base);
+            console.log(`Writing, footer and Education passed in ${engine.browserType().name()} at ${width}px, ${theme}, ${base.pathname}.`);
+          } finally {
+            await context.close();
+          }
+        }
+      }
+    } finally {
+      await safari?.close();
+    }
+  } else if (process.argv.includes("--project-showcase")) {
     for (const [base, appearance, viewport] of [[root, "light", { width: 1440, height: 900 }], [pages, "dark", { width: 390, height: 844 }]]) {
       const context = await browser.newContext({ viewport, hasTouch: viewport.width < 600, reducedMotion: "reduce" });
       try {
