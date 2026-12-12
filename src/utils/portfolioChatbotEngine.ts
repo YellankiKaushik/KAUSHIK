@@ -290,13 +290,14 @@ const answerCertifications = (question: string): ChatbotAnswer => {
 const answerAchievements = (): ChatbotAnswer => ({
   category: "achievements",
   content: `The portfolio records these achievements and contributions: ${portfolioKnowledge.achievements
+    .filter((achievement) => achievement.featured)
     .map((achievement) => `${achievement.title} (${achievement.year})`)
-    .join("; ")}.`,
+    .join("; ")}. See /#achievements for more milestones and their supporting work.`,
 });
 
 const answerWriting = (): ChatbotAnswer => ({
   category: "writing",
-  content: "Read Kaushik's authored work at /#writing. Selected publications include " +
+  content: "Read Kaushik's authored work at /writing. Selected publications include " +
     portfolioKnowledge.publications.slice(0, 4).map(item => item.title + " (" + item.venue + ")").join("; ") + ".",
 });
 
