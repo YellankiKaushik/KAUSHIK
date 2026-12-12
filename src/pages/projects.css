@@ -53,8 +53,9 @@ details[open] > summary > .filter-chevron { transform: rotate(180deg); }
 .project-study-links a { min-height: 40px; }
 .project-study-media-note { display: flex; align-items: center; gap: .45rem; margin-block: .8rem 1.25rem; }
 .project-figure { margin-block: 1.25rem; }
-.project-figure img { width: 100%; height: auto; border-radius: var(--radius); background: var(--soft); }
-.project-figure figcaption { margin-top: .5rem; }
+.project-figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.project-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; margin-top: .5rem; }
+.project-figure figcaption span { max-width: 60ch; }
 .project-context-list { display: grid; gap: 1rem; }
 .project-context-list h3 { font-weight: 670; }
 .project-archive-return { margin-block-start: 1rem; min-height: 44px; }
