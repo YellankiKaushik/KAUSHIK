@@ -143,25 +143,119 @@ export const education = [
   },
 ];
 
-export const achievements = [
+type AchievementLink = {
+  label: string;
+  to: `/event/${string}` | `/experience/${string}` | `/project/${string}`;
+};
+
+export type Achievement = {
+  id: string;
+  title: string;
+  organizer: string;
+  year: string;
+  category: "Showcase" | "Presentation" | "Community organizing" | "Project submission" | "Open-source contribution" | "Delivery";
+  description: string;
+  featured?: boolean;
+  related: AchievementLink;
+  evidence?: { label: string; url: `https://${string}` };
+};
+
+export const achievements: readonly Achievement[] = [
   {
-    title: "Farmer OS at the Lyzr Agentathon showcase",
+    id: "farmer-os-showcase",
+    title: "Farmer OS featured in the Agentathon showcase",
+    organizer: "Lyzr",
     year: "2026",
-    description:
-      "I worked solo on Farmer OS, an agricultural advisory prototype for crop planning and farm decisions. The organizer’s showcase featured the project.",
-    link: "https://www.lyzr.ai/agentathon/",
+    category: "Showcase",
+    description: "I built Farmer OS solo during the timed Agentathon. Lyzr featured the agricultural advisory prototype in its project showcase.",
+    featured: true,
+    related: { label: "Farmer OS case study", to: "/project/farmer-os" },
+    evidence: { label: "Organizer’s showcase", url: "https://www.lyzr.ai/agentathon/" },
   },
   {
-    title: "1M1B Open-Source LLM Project Recognition",
+    id: "hidevs-schemeseva-presentation",
+    title: "SchemeSeva presentation at the Bengaluru finale",
+    organizer: "HiDevs × Mastra AI Agent Hackathon",
     year: "2026",
-    description:
-      "I received recognition for contributing to an open-source LLM project that turns unstructured thoughts into plans and practical actions.",
+    category: "Presentation",
+    description: "I advanced through the architecture stage, built a prototype for discovering government schemes and presented the workflow to judges in Bengaluru.",
+    featured: true,
+    related: { label: "HiDevs × Mastra event", to: "/event/hidevs-mastra-agent-hackathon-2026" },
   },
   {
-    title: "Hackathon Organizer - Google Crowdsource VBIT",
+    id: "codex-schemeseva-showcase",
+    title: "SchemeSeva on the Bengaluru Codex showcase",
+    organizer: "OpenAI Codex Community Hackathon",
+    year: "2026",
+    category: "Showcase",
+    description: "I adapted SchemeSeva for a separate timed build. The Bengaluru event showcase listed the project and linked to my event repository.",
+    featured: true,
+    related: { label: "Bengaluru Codex event", to: "/event/codex-hackathon-bengaluru-2026" },
+    evidence: { label: "Event showcase", url: "https://codex-community-hackathon-bengaluru.hello429616.chatgpt.site/" },
+  },
+  {
+    id: "vbit-buildathon-outreach",
+    title: "Student outreach for a 24-hour buildathon",
+    organizer: "Google Crowdsource VBIT",
     year: "2023",
-    description:
-      "I helped promote and organize a 24-hour college buildathon through Google Crowdsource VBIT, with a focus on student outreach and workshop support.",
-    link: "https://www.instagram.com/p/Cxx1J4HvS7Z/?hl=en&img_index=10",
+    category: "Community organizing",
+    description: "I helped organize and promote the campus buildathon. My main responsibility was student outreach, and I supported workshops that introduced students to hands-on building.",
+    featured: true,
+    related: { label: "Campus community role", to: "/experience/crowdsource-marketing" },
+  },
+  {
+    id: "reversepath-vibe-sprint-demo",
+    title: "ReversePath showcase presentation",
+    organizer: "The Product Folks and Scaler",
+    year: "2026",
+    category: "Presentation",
+    description: "I adapted an existing ReversePath prototype during Vibe Sprint Hyderabad and was selected to explain the revised workflow in the live showcase.",
+    related: { label: "Vibe Sprint event", to: "/event/vibe-sprint-hyderabad-2026" },
+  },
+  {
+    id: "paytm-bengaluru-presentation",
+    title: "Vishwas Khata pitch and prototype in Bengaluru",
+    organizer: "Paytm Build for India AI Hackathon",
+    year: "2026",
+    category: "Presentation",
+    description: "I pitched the merchant-workflow idea, built the initial prototype solo and presented it for feedback during the Bengaluru edition.",
+    related: { label: "Paytm Bengaluru event", to: "/event/paytm-build-for-india-bengaluru-2026-10" },
+  },
+  {
+    id: "paytm-hyderabad-presentation",
+    title: "Vishwas Khata presentation in Hyderabad",
+    organizer: "Paytm Build for India AI Hackathon",
+    year: "2026",
+    category: "Presentation",
+    description: "I adapted the earlier merchant workflow for the Hyderabad edition and presented the revised capture and review flow at the final.",
+    related: { label: "Paytm Hyderabad event", to: "/event/paytm-build-for-india-hyderabad-2026-11" },
+  },
+  {
+    id: "buildspec-kaggle-submission",
+    title: "BuildSpec Agent capstone submission",
+    organizer: "Kaggle with Google",
+    year: "2026",
+    category: "Project submission",
+    description: "I built and submitted BuildSpec Agent for the capstone. It turns an early software idea into a structured plan that a builder can review before implementation.",
+    related: { label: "Kaggle capstone event", to: "/event/kaggle-vibe-coding-capstone" },
+  },
+  {
+    id: "nasiko-upstream-proposal",
+    title: "Tool schema optimization proposed upstream",
+    organizer: "Nasiko Labs",
+    year: "2026",
+    category: "Open-source contribution",
+    description: "I opened an upstream pull request for adaptive tool-context optimization during the Nasiko buildathon. The pull request closed without merging.",
+    related: { label: "Nasiko ToolZip case study", to: "/project/nasiko-toolzip" },
+    evidence: { label: "Pull request #228", url: "https://github.com/Nasiko-Labs/nasiko/pull/228" },
+  },
+  {
+    id: "uptoskills-assessment-handoff",
+    title: "Assessment component completed and handed over",
+    organizer: "UptoSkills",
+    year: "2026",
+    category: "Delivery",
+    description: "I implemented and tested my assigned answer-validation component, revised it through review and submitted the implementation at handover.",
+    related: { label: "UptoSkills internship", to: "/experience/uptoskills-ai-research" },
   },
 ];
