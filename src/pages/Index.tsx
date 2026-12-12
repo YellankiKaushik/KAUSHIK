@@ -8,7 +8,6 @@ import CertificationsSection from "@/components/CertificationsSection";
 import SkillsSection from "@/components/SkillsSection";
 import AchievementsSection from "@/components/AchievementsSection";
 import { setPageSeo } from "@/utils/seo";
-import WritingSection from "@/components/WritingSection";
 import { publicProfile } from "@/data/publicProfile";
 import { eventSectionTitle } from "@/data/eventTypes";
 
@@ -49,7 +48,6 @@ const Index = () => {
     <section id="education" tabIndex={-1} aria-label="Education"><EducationSection /></section>
     <section id="certifications" tabIndex={-1} aria-label="Certifications"><CertificationsSection /></section>
     <section id="achievements" tabIndex={-1} aria-label="Achievements"><AchievementsSection /></section>
-    <section id="writing" tabIndex={-1} aria-labelledby="writing-title"><WritingSection /></section>
   </>;
 };
 
