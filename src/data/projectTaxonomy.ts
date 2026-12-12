@@ -37,6 +37,15 @@ export type ProjectReference = {
   license?: string;
 };
 
+export type ProjectScreenshot = {
+  file: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  eventSlug?: string;
+};
+
 export type ProjectSummary = {
   slug: string;
   title: string;
@@ -51,7 +60,7 @@ export type ProjectSummary = {
   references?: readonly ProjectReference[];
   related?: readonly string[];
   events?: readonly { name: string; context: string; url?: string }[];
-  media?: readonly { file: string; alt: string; caption?: string; width: number; height: number }[];
+  media?: readonly ProjectScreenshot[];
 };
 
 export const projectId = (slug: string) => `project:${slug}`;
