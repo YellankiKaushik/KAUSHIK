@@ -17,7 +17,7 @@ See the [project inventory](PROJECTS.md) for the recorded tooling and constraint
 
 ## How to interpret the evidence
 
-[Skills and expertise](https://kaaush.vercel.app/#skills) links each group to the work that supports it. Implementation means a project demonstrates the workflow. Professional use refers to the documented UptoSkills assignment. Training and simulations show scoped practice. Experimentation covers exploratory builds. Community practice and event exposure are identified separately. A tool mention or an event agenda alone does not establish proficiency.
+[Skills and Expertise](https://kaaush.vercel.app/#skills) presents nine compact categories. The table below links the evidence records and distinguishes implementation, professional use, training, experimentation, community practice and event exposure. Implementation means a project demonstrates the workflow. Professional use refers to the documented UptoSkills assignment. Training and simulations show scoped practice. Experimentation covers exploratory builds.
 
 | Evidence category | Examples |
 | --- | --- |
@@ -27,3 +27,10 @@ See the [project inventory](PROJECTS.md) for the recorded tooling and constraint
 | Experimentation | [Local AI Side Panel](projects/local-ai-side-panel.md), [Gemma 4](projects/gemma-4-local-project.md) |
 | Community practice | [Google Crowdsource VBIT](experience/crowdsource-marketing.md), [Aashay VBIT](experience/aashay-social-media.md) |
 | Event exposure | [PgHyd](events/pghyd-meetup-13.md), [CCCL BLR6](events/cccl-blr6-securing-ai-agents.md) |
+
+| Added to the homepage | Category | Demonstration |
+| --- | --- | --- |
+| Agent Workflows and Structured Outputs | AI & Machine Learning | [BuildSpec Agent](projects/buildspec-agent.md) and [SchemeSeva](projects/schemeseva.md) |
+| Ollama | AI & Machine Learning | [Local AI Side Panel](projects/local-ai-side-panel.md) uses local inference and streaming |
+| WebMCP | Backend / APIs | [LoadGuard 3D](projects/loadguard-3d.md) exposes a browser tool interface with an operator approval step |
+| Playwright and GitHub Actions | Tools & Development Workflow | [Portfolio browser suites](../tests/browser/run.mjs) and [verification workflow](../.github/workflows/newsletter-check.yml) |
