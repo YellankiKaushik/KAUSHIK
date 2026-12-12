@@ -10,6 +10,7 @@ Vite builds the React application for Vercel at the root and the GitHub Pages ba
 | Professional journey | /experience | [Experience inventory](EXPERIENCE.md) |
 | Challenges and participation | /experience/challenge-participation | [Competition relationships](COMMUNITY_AND_EVENTS.md) |
 | Signal Daily | /newsletter | [Newsletter architecture](NEWSLETTER_ARCHITECTURE.md) |
+| Technical Writing and Reflections | /writing | [Community and events](COMMUNITY_AND_EVENTS.md) |
 
 [Design and implementation guides](../docs/portfolio-design/README.md)
 
@@ -26,4 +27,6 @@ The canonical documents here describe the information approved for the public re
 | Award, certification, training or simulation type | [Credentials](CREDENTIALS.md) |
 | Approved visual provenance | [Media inventory](MEDIA_ASSETS.md) |
 
-Technical writing lives on the homepage at [writing and reflections](https://kaaush.vercel.app/#writing). Each publication keeps its original venue and byline, and links to its associated event or project where available.
+The local implementation moves technical writing to `/writing`, with a redirect from the earlier `/#writing` address. Each publication keeps its original venue and byline, and links to its associated event or project where available. The global footer provides entry points to writing, Signal Daily, professional records and public profiles.
+
+The desktop and compact header menus link to `/#education`. The homepage `/#contact` anchor lands on the email invitation within the footer. Detail pages with contact keep a compact email row, and all public routes share one Connect group for GitHub, LinkedIn, Medium and Dev.to.
