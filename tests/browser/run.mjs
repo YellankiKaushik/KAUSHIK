@@ -911,7 +911,19 @@ async function checkMaintainedSuite(browser) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  if (process.argv.includes("--writing-footer")) {
+  if (process.argv.includes("--motion-controls")) {
+    await checkCometBehavior(browser, root, pages);
+    if (existsSync(webkit.executablePath())) {
+      const safari = await webkit.launch();
+      try {
+        await checkCometBehavior(safari, root, pages);
+      } finally {
+        await safari.close();
+      }
+    } else {
+      console.log("WebKit motion-control verification unavailable.");
+    }
+  } else if (process.argv.includes("--writing-footer")) {
     const safari = existsSync(webkit.executablePath()) ? await webkit.launch() : null;
     try {
       for (const engine of [browser, ...(safari ? [safari] : [])]) {
