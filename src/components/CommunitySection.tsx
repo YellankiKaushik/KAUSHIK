@@ -9,7 +9,7 @@ import "@/pages/community.css";
 export default function CommunitySection() {
   return <div className="wrap band">
     <SectionHeading title={eventSectionTitle}
-      description="I explore AI and software engineering through developer meetups, technical discussions and building challenges. I use these opportunities to test my skills on unfamiliar problems and bring relevant ideas back to my own projects." />
+      description="I explore how developers build software and work with AI through community meetups, demos and conversations." />
     <div className="event-grid event-featured">
       {featuredEvents.map(event => <EventCard key={event.id} event={event} />)}
     </div>
