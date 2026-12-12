@@ -155,7 +155,7 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
     await page.getByRole("button", { name: "Resume comet animation" }).press("Enter");
     await page.locator(".golden-comet-background[data-running]").waitFor();
 
-    await page.locator("a[href$='/projects']").first().click();
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Engineering Projects" }).click();
     await page.waitForURL("**/projects");
     await page.locator(".archive-grid a[href$='/project/hazlo']").first().click();
     await page.waitForURL("**/project/hazlo");
