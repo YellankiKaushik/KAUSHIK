@@ -5,4 +5,4 @@ I am an AI Software Engineer. I build AI-powered software for practical workflow
 - [Engineering case studies](PROJECTS.md)
 - [Professional experience](EXPERIENCE.md)
 - [Technology events and community meetups](COMMUNITY_AND_EVENTS.md)
-- [Technical writing and reflections](https://kaaush.vercel.app/#writing)
+- Technical Writing and Reflections (`/writing` in the local implementation, with `/#writing` retained for older links)
