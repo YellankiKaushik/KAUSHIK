@@ -67,14 +67,14 @@ The 31 task identifiers and definitions below are preserved from the original ro
 
 | Phase | Repository outcome |
 | --- | --- |
-| 07 · Technical skills | Homepage links competencies to implementation, professional work, training, experimentation and community evidence. |
+| 07 · Technical skills | The homepage uses the original nine skill categories. The skills record owns the links to demonstrated work, training and community exposure. |
 | 08 · Education and credentials | Education, credential and achievement presentation share the reviewed public records. Credential cards identify their record type. |
 | 09 · Writing | The homepage links nine authored publications and guides to their original venues. Event and project relationships are recorded where supported. |
 | 10 · Profile | The homepage, canonical metadata and profile documentation use the AI Software Engineer title and a first-person introduction. |
 | 11 · Media | Existing visuals are preserved. The Granular Git Commit Push case study has a source-grounded workflow figure. New photos and sensitive captures require clearance. |
 | 12 · Knowledge base | Skills, credentials, writing and site structure records document content ownership and reuse. Public documentation remains separate from local source research. |
-| 13 · Website completion | Writing is reachable from Achievements, proof links are available from Skills, and development dependency scanning is limited to the site entry point. |
+| 13 · Website refinement | The local owner-review candidate restores the Skills layout and refines the event and achievement presentation. Writing remains reachable from Achievements. |
 | 14 · Assistant | Deterministic answers use current public catalog summaries and role records. Existing provider policy, fallback and limits remain in place. |
-| 15 · Final acceptance | Verify this batch against the release commit in GitHub Actions, Vercel and the production site. |
+| 15 · Final acceptance | The current design refinements are for local owner review. A future publication requires separate authorization and production verification. |
 
 Historical affiliation, official outcome and media permissions remain open where the owning record lacks acceptable evidence.
