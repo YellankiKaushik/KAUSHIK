@@ -3,6 +3,11 @@ import { repository, type ProjectSummary } from "./projectTaxonomy.js";
 export const featuredProjects: readonly ProjectSummary[] = [
   {
     slug: "agroguia-ai", title: "AGROGUIA.AI", featured: 1,
+    media: [{
+      file: "agroguia-ai/live.webp", width: 1248, height: 468,
+      alt: "AGROGUIA.AI landing screen with the farm dashboard entry and navigation links",
+      caption: "Public AGROGUIA.AI landing page, captured before entering the dashboard.",
+    }],
     description: "A farm advisory dashboard that combines crop and soil profiles, local weather and structured AI suggestions in one workflow.",
     classification: { specialty: ["fullstack", "generative", "integration"], origin: ["hackathon"], contribution: ["original", "open"], domain: ["agriculture"], status: ["prototype"] },
     technologies: ["Next.js", "MongoDB", "OpenWeather", "OpenRouter", "TypeScript"],
@@ -30,6 +35,10 @@ export const featuredProjects: readonly ProjectSummary[] = [
       caption: "Hazlo Open Source in local-only mode. The typed note uses synthetic example data.",
       width: 1440,
       height: 810,
+    }, {
+      file: "hazlo/live.webp", width: 1248, height: 702,
+      alt: "Hazlo’s initial inbox with language selection and voice and typed entry controls",
+      caption: "Public Hazlo home screen in an empty browser session.",
     }],
   },
   {
@@ -49,7 +58,12 @@ export const featuredProjects: readonly ProjectSummary[] = [
     related: ["schemeseva"], events: [{ name: "PromptWars Virtual Challenge 2", context: "A solo civic education build focused on election-process guidance.", url: "https://promptwars.in/promptwarsVirtual.html" }],
   },
   {
-    slug: "gym-membership", title: "FitZone Gym Membership Management System", featured: 6, limited: true, unavailableDemo: true,
+    slug: "gym-membership", title: "FitZone Gym Membership Management System", featured: 6, limited: true,
+    media: [{
+      file: "gym-membership/live.webp", width: 1248, height: 702,
+      alt: "FitZone’s public-facing membership lookup form with an empty member ID field",
+      caption: "FitZone prototype lookup screen. No member ID was entered.",
+    }],
     description: "A single-gym membership prototype for keeping a roster, handling renewals and checking membership expiry.",
     classification: { specialty: ["fullstack", "integration"], origin: ["personal"], contribution: ["original"], domain: ["wellness", "operations"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "Google Apps Script", "Google Sheets"], aliases: ["FitZone"], related: ["fitness-os"],
