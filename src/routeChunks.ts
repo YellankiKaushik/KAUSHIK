@@ -7,6 +7,7 @@ export const routeChunks = {
   experience: () => import("./pages/ExperienceDetail"),
   challengeOverview: () => import("./pages/ChallengeOverview"),
   challenge: () => import("./pages/ChallengeDetail"),
+  writing: () => import("./pages/WritingPage"),
   newsletter: () => import("./components/SignalDaily").then(({ NewsletterPage }) => ({ default: NewsletterPage })),
 };
 
@@ -37,6 +38,7 @@ export function prefetchRoute(path: string) {
     : path.startsWith("/event/") ? "event"
     : path.startsWith("/experience/") ? "experience"
     : path.startsWith("/challenges/") ? "challenge"
+    : path === "/writing" ? "writing"
     : path === "/newsletter" || path.startsWith("/newsletter/") ? "newsletter" : undefined;
   if (!name || imports.has(name)) return;
   speculativeLoads++;
