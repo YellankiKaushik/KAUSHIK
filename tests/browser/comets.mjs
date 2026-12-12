@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 
 const selector = ".golden-comet-background";
-const motionKey = "kaushik:comet-motion";
+const legacyKey = "kaushik:comet-motion";
+const miniMeKey = "kaushik:minime-motion";
 const trigger = page => page.getByRole("switch", { name: "Dark mode" });
 const motion = (page, name) => page.getByRole("button", { name, exact: true });
 
@@ -88,22 +89,31 @@ export async function checkCometBehavior(browser, root, pages) {
 
     await trigger(page).focus();
     await page.keyboard.press("Tab");
-    const pause = motion(page, "Pause comet animation");
+    const pause = motion(page, "Pause MiniMe mouse tracking");
     await pause.and(page.locator(":focus")).waitFor();
     assert.equal(await pause.evaluate(el => el === document.activeElement), true);
+    assert.equal(await pause.getAttribute("title"), "Pause MiniMe mouse tracking");
+    await page.evaluate(key => localStorage.setItem(key, "paused"), legacyKey);
     await page.keyboard.press("Enter");
-    await motion(page, "Resume comet animation").and(page.locator(":focus")).waitFor();
-    await expectStopped(page);
-    assert.equal(await canvas.evaluate(el => getComputedStyle(el).visibility), "hidden");
-    assert.equal(await page.evaluate(key => localStorage.getItem(key), motionKey), "paused");
-    await theme(page, "Dark");
-    await expectStopped(page);
-    await page.reload();
-    await canvas.waitFor({ state: "attached" });
-    assert.equal(await canvas.getAttribute("width"), "1");
-    await expectStopped(page);
-    await motion(page, "Resume comet animation").click();
+    const resume = motion(page, "Resume MiniMe mouse tracking");
+    await resume.and(page.locator(":focus")).waitFor();
+    assert.equal(await resume.getAttribute("title"), "Resume MiniMe mouse tracking");
+    const pausedImage = await canvas.evaluate(el => el.toDataURL());
     await watchProgress(page);
+    assert.notEqual(await canvas.evaluate(el => el.toDataURL()), pausedImage);
+    await theme(page, "Dark");
+    await watchProgress(page);
+    await resume.click();
+    await pause.waitFor();
+    await watchProgress(page);
+    assert.equal(await canvas.evaluate(el => el === window.qaCometCanvas), true);
+    assert.equal(await page.evaluate(() => window.qaComets.contexts), 1);
+    assert.deepEqual(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)),
+      [legacyKey, miniMeKey, "kaushik:appearance"]), ["paused", null, "dark"]);
+    await page.reload();
+    await watchProgress(page);
+    await pause.waitFor();
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), legacyKey), "paused");
 
     // A reduced-motion change in the background must also hide the last drawn frame.
     const retained = await canvas.evaluate(el => {
@@ -112,7 +122,8 @@ export async function checkCometBehavior(browser, root, pages) {
       return el.toDataURL();
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await motion(page, "Comet animation off (reduced motion)").isDisabled(), true);
+    await motion(page, "MiniMe mouse tracking unavailable with reduced motion").waitFor();
+    assert.equal(await motion(page, "MiniMe mouse tracking unavailable with reduced motion").isDisabled(), true);
     assert.equal(await canvas.evaluate(el => el.toDataURL()), retained);
     await page.evaluate(() => {
       Reflect.deleteProperty(document, "hidden");
@@ -127,17 +138,12 @@ export async function checkCometBehavior(browser, root, pages) {
     await context.close();
   }
 
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true });
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
   try {
     await observeComets(mobile);
     await mobile.addInitScript(key => {
-      localStorage.setItem(key, "malformed");
-      const store = Storage.prototype.setItem;
-      Storage.prototype.setItem = function (name, value) {
-        if (name === key) throw new Error("Storage blocked in fixture");
-        return store.call(this, name, value);
-      };
-    }, motionKey);
+      localStorage.setItem(key, "paused");
+    }, legacyKey);
     const page = await mobile.newPage();
     await page.goto(new URL("project/hazlo", pages).href);
     await page.getByRole("heading", { level: 1, name: "Hazlo" }).waitFor();
@@ -146,15 +152,16 @@ export async function checkCometBehavior(browser, root, pages) {
     assert.deepEqual(await canvas.evaluate(el => [el.width, el.height]), [585, 1266]);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => document.querySelector(".golden-comet-background")?.width === 1266);
-    await motion(page, "Pause comet animation").tap();
-    await expectStopped(page);
-    await motion(page, "Resume comet animation").tap();
+    const touchControl = motion(page, "MiniMe mouse tracking requires a mouse");
+    assert.equal(await touchControl.isDisabled(), true);
+    await touchControl.press("Enter");
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), miniMeKey), null);
     await watchProgress(page);
   } finally {
     await mobile.close();
   }
 
-  const unsupported = await browser.newContext();
+  const unsupported = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     await unsupported.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
@@ -166,12 +173,17 @@ export async function checkCometBehavior(browser, root, pages) {
     const page = await unsupported.newPage();
     await page.goto(root.href);
     await page.getByRole("heading", { level: 1, name: "Kaushik Yellanki" }).waitFor();
-    await motion(page, "Comet animation unavailable").waitFor();
-    assert.equal(await motion(page, "Comet animation unavailable").isDisabled(), true);
+    await page.waitForFunction(() => document.readyState === "complete");
+    const control = motion(page, "Pause MiniMe mouse tracking");
+    await control.waitFor();
+    assert.equal(await control.isDisabled(), false);
+    assert.equal(await page.locator(selector).getAttribute("data-running"), null);
+    await control.press("Space");
+    await motion(page, "Resume MiniMe mouse tracking").waitFor();
     await page.locator(".pub-link").click();
     await page.getByRole("heading", { level: 1, name: "Signal Daily" }).waitFor();
   } finally {
     await unsupported.close();
   }
-  console.log("Comet coverage passed: shared canvas, appearance/history, hidden and reduced motion, pause, storage, canvas failure, and mobile rotation.");
+  console.log("Comet coverage passed: frame progress during MiniMe pause/resume, stable canvas, legacy storage, themes, routes, hidden and reduced motion, canvas failure, and mobile rotation.");
 }
