@@ -12,6 +12,8 @@ const viewport = { width: 1440, height: 900 };
 const pages = process.env.PORTFOLIO_PAGES_PREVIEW ?? "http://127.0.0.1:4173/KAUSHIK/";
 const root = process.env.PORTFOLIO_ROOT_PREVIEW ?? "http://127.0.0.1:4174/";
 const namedHost = process.env.MINIME_NON_LOOPBACK_PREVIEW;
+const pauseTracking = page => page.getByRole("button", { name: "Pause MiniMe mouse tracking", exact: true });
+const resumeTracking = page => page.getByRole("button", { name: "Resume MiniMe mouse tracking", exact: true });
 const isMiniMe = request => /minime.*\.(js|css|webp)(\?|$)/i.test(request.url());
 const go = async (page, url) => assert.ok((await page.goto(url))?.ok(), url);
 const waitMotion = (page, mode) => page.locator(`${spriteSelector}[data-motion='${mode}']`).waitFor();
@@ -36,13 +38,18 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
     await observeComets(context);
     await context.addInitScript(() => {
       const tracker = /MiniMeCursorTracker/i;
-      const qa = window.qaMiniMeWork = { pending: new Set(), peak: 0, pointerListeners: 0 };
+      const qa = window.qaMiniMeWork = { pending: new Set(), timers: new Set(), peak: 0, pointerListeners: 0 };
       const addListener = window.addEventListener;
       const requestFrame = window.requestAnimationFrame;
       const cancelFrame = window.cancelAnimationFrame;
-      window.addEventListener = function (type, ...args) {
-        if (type === "pointermove" && tracker.test(new Error().stack)) qa.pointerListeners++;
-        return addListener.call(this, type, ...args);
+      const setTimer = window.setTimeout;
+      const clearTimer = window.clearTimeout;
+      window.addEventListener = function (type, listener, options) {
+        if (type === "pointermove" && tracker.test(new Error().stack)) {
+          qa.pointerListeners++;
+          options?.signal?.addEventListener("abort", () => qa.pointerListeners--, { once: true });
+        }
+        return addListener.call(this, type, listener, options);
       };
       window.requestAnimationFrame = function (callback) {
         if (!tracker.test(new Error().stack)) return requestFrame.call(this, callback);
@@ -57,6 +64,19 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
       window.cancelAnimationFrame = function (id) {
         qa.pending.delete(id);
         return cancelFrame.call(this, id);
+      };
+      window.setTimeout = function (callback, delay, ...args) {
+        if (!tracker.test(new Error().stack)) return setTimer.call(this, callback, delay, ...args);
+        const id = setTimer.call(this, (...values) => {
+          qa.timers.delete(id);
+          callback(...values);
+        }, delay, ...args);
+        qa.timers.add(id);
+        return id;
+      };
+      window.clearTimeout = function (id) {
+        qa.timers.delete(id);
+        return clearTimer.call(this, id);
       };
     });
     await context.route("**/api/portfolio-chat", route => route.fulfill({ status: 503, json: { error: "QA fixture" } }));
@@ -148,13 +168,6 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
       }
     }
 
-    const frames = await page.evaluate(() => window.qaComets.frames);
-    await page.waitForFunction(before => window.qaComets.frames > before + 3, frames);
-    await page.getByRole("button", { name: "Pause comet animation" }).press("Enter");
-    assert.equal(await page.locator(".golden-comet-background").getAttribute("data-running"), null);
-    await page.getByRole("button", { name: "Resume comet animation" }).press("Enter");
-    await page.locator(".golden-comet-background[data-running]").waitFor();
-
     await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Engineering Projects" }).click();
     await page.waitForURL("**/projects");
     await page.locator(".archive-grid a[href$='/project/hazlo']").first().click();
@@ -231,11 +244,11 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
       await page.mouse.move(260, 310);
       await sprite.waitFor();
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await sprite.waitFor({ state: "hidden" });
+      await sprite.waitFor({ state: "detached" });
       await page.mouse.move(280, 320);
       assert.equal(await sprite.isVisible(), false);
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+      await sprite.waitFor({ state: "attached" });
       await page.mouse.move(300, 340);
       await sprite.waitFor();
 
@@ -247,7 +260,41 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
       await sprite.waitFor();
       await compareAxe(page, baseline);
     }
-    assert.deepEqual(await page.evaluate(() => [window.qaMiniMeWork.peak, window.qaMiniMeWork.pointerListeners]), [1, 1]);
+    const work = () => page.evaluate(() => {
+      const { pointerListeners, pending, timers } = window.qaMiniMeWork;
+      return [pointerListeners, pending.size, timers.size];
+    });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.mouse.move(250, 350);
+    await waitMotion(page, "idle");
+    assert.equal((await work())[0], 1);
+    await page.waitForFunction(() => window.qaMiniMeWork.timers.size === 1);
+    const frames = await page.evaluate(() => window.qaComets.frames);
+    await pauseTracking(page).press("Enter");
+    assert.equal(await sprite.count(), 0);
+    assert.deepEqual(await work(), [0, 0, 0]);
+    await page.mouse.move(900, 480, { steps: 6 });
+    await page.waitForFunction(before => window.qaComets.frames > before + 3, frames);
+    assert.equal(await sprite.count(), 0);
+    assert.deepEqual(await work(), [0, 0, 0]);
+    if (process.env.MINIME_SCREENSHOTS && extensive) {
+      await page.screenshot({ path: join(process.env.MINIME_SCREENSHOTS, "minime-paused.png") });
+    }
+    for (let i = 0; i < 6; i++) {
+      await resumeTracking(page).press("Space");
+      await sprite.waitFor({ state: "attached" });
+      assert.equal(await sprite.count(), 1);
+      assert.equal((await work())[0], 1);
+      await pauseTracking(page).press("Space");
+      await sprite.waitFor({ state: "detached" });
+      assert.deepEqual(await work(), [0, 0, 0]);
+    }
+    await resumeTracking(page).click();
+    await sprite.waitFor({ state: "attached" });
+    await page.mouse.move(360, 440);
+    await waitMotion(page, "idle");
+    await moving(820, 480, 1);
+    assert.deepEqual(await page.evaluate(() => [window.qaMiniMeWork.peak, window.qaMiniMeWork.pointerListeners, window.qaComets.contexts]), [1, 1, 1]);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     console.log(`MiniMe motion, overlays, routes, themes and Comet Rain passed at ${new URL(url).pathname}`);
@@ -329,8 +376,121 @@ async function checkHybrid(browser) {
       window.qaFine.matches = true;
       window.qaFine.dispatchEvent(new Event("change"));
     });
+    await sprite.waitFor({ state: "attached" });
     await page.mouse.move(280, 370);
     await sprite.waitFor();
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkPreference(browser) {
+  const context = await browser.newContext({ viewport });
+  try {
+    const page = await context.newPage();
+    const sibling = await context.newPage();
+    await go(page, root);
+    await go(sibling, root);
+    await page.evaluate(() => {
+      localStorage.setItem("kaushik:minime-motion", "unexpected");
+      localStorage.setItem("kaushik:comet-motion", "paused");
+    });
+    await page.reload();
+    await pauseTracking(page).waitFor();
+    await pauseTracking(page).click();
+    await resumeTracking(sibling).waitFor();
+    for (const [label, path] of [
+      ["Engineering Projects", "projects"], ["Technology Events", "events"],
+      ["Professional Experience", "experience"], ["Challenges & Participation", "experience/challenge-participation"],
+      ["Technical Writing", "writing"], ["Signal Daily", "newsletter"], ["Get in Touch", "#contact"],
+    ]) {
+      await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: label, exact: true }).click();
+      await page.waitForURL(new URL(path, root).href);
+      assert.equal(await page.locator(spriteSelector).count(), 0);
+      await resumeTracking(page).waitFor();
+    }
+    await page.goBack();
+    await resumeTracking(page).waitFor();
+    await page.goForward();
+    await page.reload();
+    await resumeTracking(page).waitFor();
+    await page.getByRole("switch", { name: "Dark mode" }).click();
+    await resumeTracking(page).waitFor();
+    assert.deepEqual(await page.evaluate(() => [localStorage.getItem("kaushik:minime-motion"),
+      localStorage.getItem("kaushik:comet-motion"), localStorage.getItem("kaushik:appearance")]), ["paused", "paused", "dark"]);
+    await resumeTracking(page).press("Space");
+    await pauseTracking(sibling).waitFor();
+    await page.reload();
+    await page.locator(spriteSelector).waitFor({ state: "attached" });
+  } finally {
+    await context.close();
+  }
+
+  const blocked = await browser.newContext({ viewport });
+  try {
+    await blocked.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Storage blocked", "SecurityError"); } });
+    });
+    const page = await blocked.newPage();
+    await go(page, root);
+    await pauseTracking(page).click();
+    await resumeTracking(page).click();
+    await page.locator(spriteSelector).waitFor({ state: "attached" });
+  } finally {
+    await blocked.close();
+  }
+  console.log("MiniMe preference passed across routes, reload, themes, tabs and blocked storage.");
+}
+
+async function checkPauseDuringLoad(browser) {
+  const context = await browser.newContext({ viewport });
+  try {
+    const page = await context.newPage();
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route("**/MiniMeCursorTracker-*.js", async route => {
+      await gate;
+      await route.fallback();
+    });
+    const request = page.waitForRequest(request => /MiniMeCursorTracker-.*\.js$/.test(request.url()));
+    await page.goto(root, { waitUntil: "domcontentloaded" });
+    await request;
+    for (let i = 0; i < 4; i++) {
+      await pauseTracking(page).press("Enter");
+      await resumeTracking(page).press("Space");
+    }
+    await pauseTracking(page).press("Enter");
+    const finished = page.waitForEvent("requestfinished", { predicate: request => /MiniMeCursorTracker-.*\.js$/.test(request.url()) });
+    release();
+    await finished;
+    await betweenFrames(page);
+    assert.equal(await page.locator(spriteSelector).count(), 0);
+    await resumeTracking(page).press("Enter");
+    const sprite = page.locator(spriteSelector);
+    await sprite.waitFor({ state: "attached" });
+    console.log("MiniMe remains unmounted when its deferred import completes while paused.");
+
+    const atlasPattern = "**/minime-idle-walk-*.webp";
+    let releaseAtlas;
+    const atlasGate = new Promise(resolve => { releaseAtlas = resolve; });
+    await page.route(atlasPattern, async route => {
+      await atlasGate;
+      await route.fallback();
+    });
+    const atlasRequest = page.waitForRequest(request => /minime-idle-walk-.*\.webp$/.test(request.url()));
+    await page.mouse.move(250, 410);
+    await atlasRequest;
+    await pauseTracking(page).press("Enter");
+    await sprite.waitFor({ state: "detached" });
+    releaseAtlas();
+    await page.unroute(atlasPattern, undefined, { behavior: "wait" });
+    await betweenFrames(page);
+    assert.equal(await sprite.count(), 0);
+    await resumeTracking(page).press("Enter");
+    await sprite.waitFor({ state: "attached" });
+    await page.mouse.move(290, 410);
+    await sprite.waitFor();
+    console.log("MiniMe safely resumes after pausing during sprite loading.");
   } finally {
     await context.close();
   }
@@ -345,6 +505,8 @@ try {
   await checkMounted(browser, pages);
   await checkHybrid(browser);
   await checkFailedAtlas(browser);
+  await checkPreference(browser);
+  await checkPauseDuringLoad(browser);
   console.log("MiniMe exclusion, accessibility and recovery checks passed.");
 } finally {
   await browser.close();
