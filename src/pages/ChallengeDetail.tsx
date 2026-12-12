@@ -7,6 +7,7 @@ import { ChallengeEvidence, ChallengeMetadata } from "@/components/ChallengeEvid
 import { DetailLayout } from "@/components/DetailContent";
 import ReadingChapters from "@/components/ReadingChapters";
 import EngineeringWorkflow from "@/components/EngineeringWorkflow";
+import ProjectScreenshotFigure from "@/components/ProjectScreenshotFigure";
 import { sortedChallenges } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
 import { setPageSeo } from "@/utils/seo";
@@ -43,6 +44,7 @@ export default function ChallengeDetail() {
   </DetailLayout>;
 
   const { event, project } = entry;
+  const screenshot = project?.media?.find(item => item.eventSlug === event.slug);
   const narrative = narratives[event.slug];
   const chapters = narrative ? [
     { id: "problem-and-motivation", title: "Problem and motivation", paragraphs: [narrative.problem] },
@@ -60,6 +62,7 @@ export default function ChallengeDetail() {
       <p className="prose-lead">{intro}</p>
       {narrative && <p className="challenge-status">{narrative.status}</p>}
     </header>
+    {screenshot && <ProjectScreenshotFigure key={screenshot.file} screenshot={screenshot} />}
     {project && event.slug !== "paytm-build-for-india-bengaluru-2026-10" && <EngineeringWorkflow slug={project.slug} />}
     <ReadingChapters chapters={chapters} />
     <section className="project-study-section" aria-labelledby="challenge-links">
