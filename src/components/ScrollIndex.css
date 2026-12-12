@@ -23,7 +23,7 @@
 
   /* Reserve the rail and its labels in the homepage canvas, including the footer. */
   .scroll-index ~ main > section > .wrap,
-  .scroll-index ~ #contact > .wrap {
+  .scroll-index ~ .site-footer > .wrap {
     width: auto;
     margin-inline-start: max(var(--gutter), calc((100% - var(--content-width)) / 2));
     margin-inline-end: max(var(--gutter), calc((100% - var(--content-width)) / 2), var(--rail-gutter));
