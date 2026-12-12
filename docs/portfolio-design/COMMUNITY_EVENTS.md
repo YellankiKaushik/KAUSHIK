@@ -6,6 +6,8 @@ The event archive at `/events` searches public descriptions, organizers, locatio
 
 Each `/event/:slug` page uses plain text chapters with stable links, event context, participation, project references and public writing links where supported. The archive keeps search and filter state in the URL and restores the last position and link focus from browser history. Existing challenge profiles keep their URLs and link to compatible event narratives. Project detail pages derive related events from the same catalog. Event pages link shared project editions and explicitly related programs by stable slug.
 
+Homepage and archive cards use an event-type icon, date and location, organizer, topics and participation. The title is the single keyboard stop for the card. The footer repeats the participation role and gives sighted readers a visible action. Detail pages group the date, location, organizer and participation in a definition list above the chapters. Organizer-only and project-association entries retain their qualifying labels.
+
 Add future events by following this workflow.
 
 1. Reconcile the identity, edition and relationships in the canonical event inventory.
