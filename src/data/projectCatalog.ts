@@ -1,4 +1,5 @@
 import { featuredProjects } from "./featuredProjects.js";
+import { projectScreenshots } from "./projectScreenshots.js";
 import { repository, type ProjectSummary } from "./projectTaxonomy.js";
 
 const promptWars = "https://promptwars.in/promptwarsVirtual.html";
@@ -8,6 +9,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   ...featuredProjects,
   {
     slug: "kisaan-niti-ai", title: "Kisaan-Niti-AI",
+    media: projectScreenshots["kisaan-niti-ai"],
     description: "A farm operations adviser that delegates requests to a weather-aware specialist and saves validated advice to the farmer’s history.",
     classification: { specialty: ["agents", "fullstack", "integration"], origin: ["event"], contribution: ["adapted", "open"], domain: ["agriculture"], status: ["prototype"] },
     technologies: ["Google ADK", "FastAPI", "Next.js", "MongoDB", "OpenWeather", "Gemini API"],
@@ -32,6 +34,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "schemeseva", title: "SchemeSeva",
+    media: projectScreenshots.schemeseva,
     description: "A guided discovery tool that compares visitor profiles against structured rules for public benefit schemes.",
     classification: { specialty: ["fullstack", "ai", "data"], origin: ["hackathon"], contribution: ["original", "adapted", "open"], domain: ["civic"], status: ["prototype"] },
     technologies: ["TypeScript", "Gemini API", "Qdrant", "Mastra"], related: ["sistemaa-electoral"],
@@ -55,6 +58,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "carbon-iq", title: "CarbonIQ",
+    media: projectScreenshots["carbon-iq"],
     description: "A browser-based footprint estimator that turns a lifestyle questionnaire into category estimates and one prioritized action.",
     classification: { specialty: ["frontend", "analytics", "generative"], origin: ["hackathon"], contribution: ["original", "open"], domain: ["consumer"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "Vitest"], references: [repository("Carbon-IQ", "Source", "MIT")],
@@ -71,6 +75,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "utsavos", title: "UtsavOS",
+    media: projectScreenshots.utsavos,
     description: "An event-planning prototype that turns a brief into editable suggestions alongside a budget, tasks, vendors, and guest planning.",
     classification: { specialty: ["fullstack", "generative", "automation"], origin: ["hackathon"], contribution: ["original", "public"], domain: ["consumer", "operations"], status: ["prototype"] },
     technologies: ["Next.js", "TypeScript"], date: { order: "2026-10-01", label: "October 2026 · original build period" },
@@ -78,6 +83,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "criscris-inception", title: "Criscris Inception",
+    media: projectScreenshots["criscris-inception"],
     description: "A warehouse emergency-response simulation that records participant choices and generates a deterministic score and debrief.",
     classification: { specialty: ["frontend", "integration", "generative"], origin: ["hackathon"], contribution: ["original", "public"], domain: ["education", "operations"], status: ["prototype"] },
     technologies: ["React", "TypeScript", "TanStack Start", "Reactor"], date: { order: "2026-08-01", label: "August 2026 · event build" },
@@ -86,6 +92,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "loadguard-3d", title: "LoadGuard 3D",
+    media: projectScreenshots["loadguard-3d"],
     description: "A truck-loading workspace where agents can propose and validate a load while a human controls whether the plan is applied.",
     classification: { specialty: ["agents", "fullstack", "architecture"], origin: ["hackathon"], contribution: ["original", "public"], domain: ["logistics"], status: ["prototype"] },
     technologies: ["WebMCP", "TypeScript", "React"], date: { order: "2026-08-01", label: "August–September 2026 · challenge window" },
@@ -131,6 +138,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "vaaniplan", title: "VaaniPlan - Voice-First AI Daily Planning Assistant",
+    media: projectScreenshots.vaaniplan,
     description: "A planning prototype that captures spoken tasks and uses a language-model-backed service to organize them into a daily plan.",
     classification: { specialty: ["fullstack", "generative", "integration"], origin: ["event"], contribution: ["original", "public"], domain: ["consumer", "knowledge"], status: ["prototype"] },
     technologies: ["FastAPI", "Python", "Web Speech API", "JavaScript"], date: { order: "2026-01-01", label: "January 2026 · repository history" },
@@ -150,6 +158,7 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "reversepath", title: "Retraza / ReversePath",
+    media: projectScreenshots.reversepath,
     description: "A pair of goal-planning implementations that convert strategies into dependency graphs so users can find and revise their next actions.",
     classification: { specialty: ["fullstack", "generative", "architecture"], origin: ["personal", "event"], contribution: ["original", "adapted", "public"], domain: ["knowledge", "consumer"], status: ["prototype"] },
     technologies: ["React", "TanStack Start", "TypeScript", "Supabase", "PostgreSQL"], date: { order: "2026-08-01", label: "August–October 2026 · two version histories" },
@@ -158,12 +167,14 @@ export const projectCatalog: readonly ProjectSummary[] = [
   },
   {
     slug: "signal-daily", title: "Signal Daily",
+    media: projectScreenshots["signal-daily"],
     description: "A human-reviewed newsletter workflow that collects source material, drafts locally, and exports approved editions to a public reader.",
     classification: { specialty: ["local", "generative", "data", "automation"], origin: ["personal"], contribution: ["original"], domain: ["media", "knowledge"], status: ["prototype"] },
     technologies: ["Python", "SQLite", "Ollama", "RSS"], date: { order: "2026-10-01", label: "October 2026 · engineering history" }, related: ["kaushik-portfolio"],
   },
   {
     slug: "kaushik-portfolio", title: "KAUSHIK Portfolio",
+    media: projectScreenshots["kaushik-portfolio"],
     description: "A dual-hosted portfolio with engineering case studies, a newsletter reader, and a local-first assistant with optional server-side enhancement.",
     classification: { specialty: ["frontend", "fullstack", "architecture"], origin: ["personal"], contribution: ["original", "public"], domain: ["media", "developer"], status: ["active"] },
     technologies: ["React", "TypeScript", "Vite", "Vercel", "GitHub Pages"], references: [repository("KAUSHIK")], related: ["minime-kaushik", "signal-daily"],
