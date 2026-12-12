@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { DetailLayout } from "@/components/DetailContent";
 import { eventBySlug, eventCatalog } from "@/data/eventCatalog";
+import { publications } from "@/data/publications";
 import { projectCatalog } from "@/data/projectCatalog";
 import { challengePath, type EventChapter, type EventPhoto } from "@/data/eventTypes";
 import { getEventPhotoFile } from "@/utils/eventMedia";
@@ -22,7 +23,7 @@ function NarrativeContent({ chapters }: { chapters: readonly EventChapter[] }) {
   }, [hash]);
 
   return <>
-    {chapters.length > 2 && <nav className="project-study-nav" aria-label="On this page">
+    {chapters.length > 2 && <nav className="project-study-nav event-chapter-nav" aria-label="On this page">
       <h2>On this page</h2>
       <ul>{chapters.map(chapter => <li key={chapter.id}>
         <Link className="text-link" to={{ hash: "#" + chapter.id }} state={state} replace>{chapter.title}</Link>
@@ -83,6 +84,7 @@ export default function EventDetail() {
   const Article = articles.get(event.slug);
   const challenge = challengePath(event);
   const project = projectCatalog.find(project => project.slug === event.project);
+  const writing = publications.find(item => item.related === `/event/${event.slug}`);
   const related = eventCatalog.filter(item => item.id !== event.id &&
     (event.relatedEvents?.includes(item.slug) || (event.project && item.project === event.project)));
   const photos = (event.photos ?? []).filter(photo => {
@@ -96,20 +98,25 @@ export default function EventDetail() {
       click.preventDefault();
       navigate(-1);
     } : undefined}>
-    <header className="detail-heading project-study-heading">
-      <p className="eyebrow">{event.kind}</p>
+    <header className="detail-heading project-study-heading event-detail-heading">
+      <p className="eyebrow">{event.type.join(" · ")}</p>
       <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>{event.title}</h1>
       <p className="prose-lead">{event.description}</p>
-      <p className="project-study-meta">{[event.dateLabel, event.venue, event.city, event.format].filter(Boolean).join(" · ")}</p>
-      <p className="copy">Organized by {event.organizer}</p>
-      <p className="event-card-role">{event.role.join(" · ")} <span>· {event.evidence}</span></p>
+      <dl className="event-detail-meta">
+        {event.dateLabel && <div><dt>When</dt><dd><time dateTime={event.date}>{event.dateLabel}</time></dd></div>}
+        {(event.city || event.venue || event.format !== "Unspecified") && <div><dt>Where</dt>
+          <dd>{[event.venue, event.city, event.format === "Unspecified" ? undefined : event.format].filter(Boolean).join(" · ")}</dd>
+        </div>}
+        <div><dt>Organizer</dt><dd>{event.organizer}</dd></div>
+        <div><dt>Participation</dt><dd>{event.role.join(" · ")} <span>{event.evidence}</span></dd></div>
+      </dl>
       <ul className="project-tech-tags" aria-label="Topics and technologies">
-        {[...event.topic, ...event.technology].map(label => <li key={label}>{label}</li>)}
+        {[...new Set([...event.topic, ...event.technology])].map(label => <li key={label}>{label}</li>)}
       </ul>
     </header>
     {Article && <Suspense fallback={<p className="meta" role="status">Loading event narrative…</p>}><Article /></Suspense>}
     {photos.length > 0 && <EventPhotoGallery key={event.id} photos={photos} />}
-    {(project || related.length > 0 || event.source || event.references?.length || event.publication || challenge) &&
+    {(project || related.length > 0 || event.source || event.references?.length || event.publication || writing || challenge) &&
       <section className="project-study-section" aria-labelledby="references">
         <h2 className="record-title professional-subheading" id="references" tabIndex={-1}>Related work and references</h2>
         <ul className="event-context-links">
@@ -123,6 +130,7 @@ export default function EventDetail() {
             </a>
           </li>)}
           {event.publication && <li><a className="text-link" href={event.publication} target="_blank" rel="noopener noreferrer">My LinkedIn recap <ArrowUpRight size={15} aria-hidden="true" /></a></li>}
+          {writing && <li><Link className="text-link" to={`/writing#${writing.id}`}>Find this recap in Technical Writing</Link></li>}
         </ul>
       </section>}
   </DetailLayout>;
