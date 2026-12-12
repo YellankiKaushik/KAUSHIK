@@ -27,6 +27,10 @@ export default function ScrollToTop() {
   const archivePositions = useRef(new Map<string, ArchivePosition>());
 
   useEffect(() => {
+    if (pathname === "/" && hash === "#writing") {
+      navigate({ pathname: "/writing", search }, { replace: true, state });
+      return;
+    }
     if (pathname === "/" && (hash === "#about" || hash === "#FeaturedInSection")) {
       legacyRedirect.current = true;
       navigate({ pathname, search, hash: "#home" }, { replace: true, state });
