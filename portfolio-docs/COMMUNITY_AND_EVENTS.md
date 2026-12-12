@@ -4,7 +4,7 @@ I explore technology through developer meetups, technical discussions and buildi
 
 ## Event presentation
 
-[Public event register](events/presentation-matrix.md)
+[Public event register](events/presentation-matrix.md) · [Event presentation guide](../docs/portfolio-design/COMMUNITY_EVENTS.md) · [Achievements and milestones](CREDENTIALS.md#achievements-and-milestones)
 
 ## Competitive builds and capstones
 
@@ -37,7 +37,7 @@ I explore technology through developer meetups, technical discussions and buildi
 
 ## Authored writing and event reflections
 
-[Technical writing and reflections](https://kaaush.vercel.app/#writing) collects my publications. The references below preserve bylines and link to the associated engineering or event record where available. Exact publication dates are omitted where the reviewed source has no reliable date.
+The Technical Writing and Reflections archive at `/writing` collects my publications in the current local implementation. The references below preserve bylines and link to the associated engineering or event record where available. Exact publication dates appear when documented by the publisher.
 
 | Publication | Platform | Associated work |
 | --- | --- | --- |
