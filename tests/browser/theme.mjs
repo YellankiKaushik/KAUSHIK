@@ -20,10 +20,10 @@ export async function checkThemeGeometry(page, width, height, theme) {
       const { left, right, top, bottom, width, height } = node.getBoundingClientRect();
       return { left, right, top, bottom, width, height };
     };
-    return [...document.querySelectorAll(".brand, .nav-links, .menu-trigger, .theme-trigger, .comet-control, .pub-link, .scroll-index, .chat-trigger")]
+    return [...document.querySelectorAll(".brand, .nav-links, .menu-trigger, .theme-trigger, .minime-control, .pub-link, .scroll-index, .chat-trigger")]
       .map(node => [node.className, bounds(node)]).filter(([, box]) => box.width > 0);
   });
-  for (const name of ["theme-trigger", "comet-control"]) {
+  for (const name of ["theme-trigger", "minime-control"]) {
     const [control, box] = controls.find(([className]) => className.includes(name));
     assert.ok(box.width >= 44 && box.height >= 44, name);
     assert.ok(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height, name);
