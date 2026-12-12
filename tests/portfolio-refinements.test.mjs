@@ -21,6 +21,7 @@ let projects;
 let experiences;
 let challenges;
 let getPortfolioAnswer;
+let skillEvidence;
 
 const publishedFixture = {
   id: "test-edition",
@@ -68,6 +69,7 @@ before(async () => {
   ({ experiences } = await vite.ssrLoadModule("/src/data/experiences.ts"));
   ({ challenges } = await vite.ssrLoadModule("/src/data/challenges.ts"));
   ({ getPortfolioAnswer } = await vite.ssrLoadModule("/src/utils/portfolioChatbotEngine.ts"));
+  ({ skillEvidence } = await vite.ssrLoadModule("/src/data/skillEvidence.ts"));
 });
 
 after(async () => {
@@ -109,23 +111,112 @@ test("homepage renders the restored records and the six aligned sibling sections
   }
   assert.equal((home.match(/class="record-card experience-card/g) ?? []).length, 5);
   const skills = home.match(/<section id="skills"[\s\S]*?<\/section>/)[0];
-  assert.equal((skills.match(/class="skills-category golden-surface/g) ?? []).length, 8);
-  for (const kind of ["Implemented", "Professional use", "Training and simulation", "Experimentation", "Community practice", "Event exposure"]) {
-    assert.ok(skills.includes(kind), kind);
+  assert.deepEqual([...skills.matchAll(/<h3 class="professional-heading">([^<]+)<\/h3>/g)].map(match => match[1]),
+    ["Languages", "AI &amp; Machine Learning", "Web Development", "Backend / APIs", "Data &amp; Visualization",
+      "Tools &amp; Development Workflow", "Deployment &amp; Platforms", "Product / Builder Skills", "Professional Skills"]);
+  assert.equal((skills.match(/<li>/g) ?? []).length, 71);
+  assert.equal((skills.match(/<li>Streamlit<\/li>/g) ?? []).length, 2);
+  for (const pill of ["Agent Workflows", "Structured Outputs", "Ollama", "WebMCP", "Playwright", "GitHub Actions"]) {
+    assert.ok(skills.includes(`<li>${pill}</li>`), pill);
   }
-  const evidenceRoutes = [...skills.matchAll(/href="\/KAUSHIK\/(project|experience|event)\/([^"]+)"/g)];
-  assert.equal(evidenceRoutes.length, 16);
-  for (const [, kind, slug] of evidenceRoutes) {
+  assert.doesNotMatch(skills, /skill-evidence-links|<li>pgvector<\/li>/);
+  assert.equal((home.match(/class="record-card education-card/g) ?? []).length, 3);
+  assert.equal((home.match(/aria-label="Show certifications page [1-4]"/g) ?? []).length, 4);
+  const accomplishments = home.match(/<section id="achievements"[\s\S]*?<\/section>/)[0];
+  const [featured, additional] = accomplishments.split('<details class="achievement-more">');
+  assert.equal((featured.match(/class="record-card achievement-card/g) ?? []).length, 4);
+  assert.equal((additional.match(/class="record-card achievement-card/g) ?? []).length, 6);
+  assert.match(additional, /closed without merging/);
+  assert.doesNotMatch(accomplishments, /Top (5|10|50)|1M1B/);
+  const relatedRoutes = [...accomplishments.matchAll(/href="\/KAUSHIK\/(project|experience|event)\/([^"]+)"/g)];
+  assert.equal(relatedRoutes.length, 10);
+  for (const [, kind, slug] of relatedRoutes) {
     const detail = await renderRoute("/" + kind + "/" + slug);
     assert.doesNotMatch(detail, />[^<]*(?:not found|Page unavailable)<\/h1>/i);
   }
-  assert.equal((home.match(/class="record-card education-card/g) ?? []).length, 3);
-  assert.equal((home.match(/aria-label="Show certifications page [1-4]"/g) ?? []).length, 4);
-  assert.equal((home.match(/class="record-card achievement-card/g) ?? []).length, 3);
-  assert.equal((home.match(/class="record-card publication-card/g) ?? []).length, 9);
-  assert.equal((home.match(/href="https:\/\/www\.linkedin\.com\/posts\/yellankikaushik_[^"]+"/g) ?? []).length, 6);
-  assert.doesNotMatch(home, /href="https:\/\/www\.linkedin\.com\/posts\/hackculture_/);
-  assert.match(home, /class="wrap contact-content"/);
+  assert.doesNotMatch(home, /id="writing"|class="publication-card"/);
+  assert.match(home, /href="\/KAUSHIK\/writing"[^>]*>Read my technical writing/);
+  assert.match(home, /id="achievements"[\s\S]+<footer class="site-footer">[\s\S]+id="contact"[^>]*class="footer-contact footer-contact-expanded"/);
+});
+
+test("public routes share one footer and retain the appropriate contact invitation on both bases", async () => {
+  const routes = [
+    ["/", "full"], ["/projects", null], ["/project/carbon-iq", "compact"],
+    ["/events", null], ["/event/codex-meetup-hyderabad-2026", "compact"],
+    ["/experience", "compact"], ["/experience/uptoskills-ai-research", "compact"],
+    ["/experience/challenge-participation", "compact"], ["/challenges/promptwars-virtual-3", "compact"],
+    ["/writing", null], ["/newsletter", null],
+  ];
+  const profiles = ["https://github.com/YellankiKaushik", "https://www.linkedin.com/in/yellankikaushik/",
+    "https://medium.com/@kaushikyellanki", "https://dev.to/kaushikyellanki"];
+  for (const basename of ["/", "/KAUSHIK/"]) {
+    for (const [route, contact] of routes) {
+      const html = await renderRoute(route, PortfolioPages, basename);
+      const [body, footer, extra] = html.split('<footer class="site-footer">');
+      assert.ok(footer && extra === undefined, route);
+      assert.doesNotMatch(body, /id="contact"/);
+      assert.equal((footer.match(/id="contact"/g) ?? []).length, Number(Boolean(contact)), route);
+      assert.equal((footer.match(/mailto:kaushikyellanki@gmail\.com/g) ?? []).length, Number(Boolean(contact)), route);
+      assert.equal(footer.includes("footer-contact-expanded"), contact === "full", route);
+      assert.ok(footer.includes(`href="${basename}#contact"`), route);
+      for (const href of profiles) assert.equal(footer.split(`href="${href}"`).length - 1, 1, `${route} ${href}`);
+    }
+  }
+});
+
+test("writing keeps all authored publications and footer destinations on both bases", async () => {
+  const { publications } = await vite.ssrLoadModule("/src/data/publications.ts");
+  assert.equal(publications.length, 9);
+  assert.equal(new Set(publications.map(item => item.id)).size, publications.length);
+  for (const basename of ["/", "/KAUSHIK/"]) {
+    const writing = await renderRoute("/writing", PortfolioPages, basename);
+    const footer = writing.split('<footer class="site-footer">')[1];
+    assert.match(writing, /<h1[^>]*>Technical Writing and Reflections<\/h1>/);
+    assert.equal((writing.match(/class="publication-card"/g) ?? []).length, publications.length);
+    assert.equal((writing.match(/href="https:\/\/www\.linkedin\.com\/posts\/yellankikaushik_[^"]+"/g) ?? []).length, 6);
+    assert.doesNotMatch(writing, /href="https:\/\/www\.linkedin\.com\/posts\/hackculture_/);
+    for (const item of publications) {
+      assert.ok(writing.includes(`id="${item.id}"`));
+      assert.ok(writing.includes(`href="${item.href}"`));
+      if (item.related) assert.ok(writing.includes(`href="${basename}${item.related.slice(1)}"`));
+    }
+    assert.match(footer, /<nav[^>]*aria-label="Footer navigation"/);
+    for (const path of ["projects", "experience", "#skills", "#achievements", "events", "experience/challenge-participation",
+      "writing", "newsletter", "#education", "#certifications", "#contact"]) {
+      assert.ok(footer.includes(`href="${basename}${path}"`), `${basename}${path}`);
+    }
+    assert.ok(footer.includes('href="https://medium.com/@kaushikyellanki"'));
+  }
+});
+
+test("project screenshots are local, attributed and shared by the archive, cases and challenges", async () => {
+  const media = projectCatalog.flatMap(project => (project.media ?? []).map(screenshot => [project.slug, screenshot]));
+  assert.ok(media.length >= 8);
+  assert.equal(new Set(media.map(([, screenshot]) => screenshot.file)).size, media.length);
+  for (const [slug, screenshot] of media) {
+    assert.match(screenshot.file, /^[\w-]+\/[\w-]+\.(?:jpg|webp)$/);
+    assert.ok(screenshot.alt && screenshot.caption && screenshot.width > 0 && screenshot.height > 0, slug);
+    const bytes = await readFile(new URL(`../public/projects/${screenshot.file}`, import.meta.url));
+    assert.ok(bytes.length > 0 && bytes.length < 150_000, screenshot.file);
+  }
+  for (const route of ["/projects", "/project/carbon-iq", "/challenges/promptwars-virtual-3"]) {
+    const html = await renderRoute(route);
+    assert.ok(html.includes('src="/KAUSHIK/projects/carbon-iq/live.webp"'), route);
+  }
+});
+
+test("retained skill evidence still resolves and the assistant uses the reviewed accomplishments", async () => {
+  const links = skillEvidence.flatMap(entry => entry.links);
+  assert.equal(links.length, 16);
+  for (const [, route] of links) {
+    const detail = await renderRoute(route);
+    assert.doesNotMatch(detail, />[^<]*(?:not found|Page unavailable)<\/h1>/i, route);
+  }
+  const answer = getPortfolioAnswer("What are Kaushik's achievements?");
+  assert.equal(answer.category, "achievements");
+  assert.match(answer.content, /Farmer OS featured/);
+  assert.match(answer.content, /\/#achievements/);
+  assert.doesNotMatch(answer.content, /1M1B|Top (5|10|50)/);
 });
 
 test("the archive maps the complete runtime catalog, and all engineering details render", async () => {
@@ -230,7 +321,12 @@ test("unavailable demos stay hidden while cleared public source remains availabl
     assert.ok(!summary.references?.some(reference => reference.kind === "demo"));
     if (summary.limited) assert.equal(project.github, "");
     else assert.ok(detail.includes(`href="${summary.references.find(reference => reference.kind === "source").url}"`));
-    assert.match(detail, /The hosted demo is currently unavailable/);
+    if (project.slug === "gym-membership") {
+      assert.match(detail, /gym-membership\/live\.webp/);
+      assert.match(detail, /No member ID was entered/);
+    } else {
+      assert.match(detail, /The hosted demo is currently unavailable/);
+    }
   }
   const challenge = challenges.find(entry => entry.relatedProjectSlug === "ai-crowd-intelligence");
   const detail = await renderRoute(`/challenges/${challenge.slug}`);
@@ -368,6 +464,7 @@ test("the sitemap lists the archive and each public case study", async () => {
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   const paths = [...sitemap.matchAll(/<loc>https:\/\/kaaush\.vercel\.app([^<]*)<\/loc>/g)].map(match => match[1]);
   assert.ok(paths.includes("/projects"));
+  assert.ok(paths.includes("/writing"));
   assert.ok(paths.includes("/experience/challenge-participation"));
   for (const challenge of challenges) {
     assert.equal(paths.includes("/challenges/" + challenge.slug), challenge.dataStatus === "verified", challenge.slug);
