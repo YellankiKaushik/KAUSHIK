@@ -1,4 +1,5 @@
 import { assistantEntities, findAssistantEntity, isPublicEvidence, type AssistantEntity } from "../data/assistantEvidence.js";
+import { projectTaxonomy } from "../data/projectTaxonomy.js";
 import { portfolioKnowledge } from "../data/portfolioKnowledge.js";
 
 export function normalizeRetrievalText(input: string) {
@@ -25,6 +26,9 @@ const questions = {
   outcome: /\b(?:awards?|prizes?|won|win|winner|rank|finalists?|placement|outcomes?|result|selected|status)\b/,
   technical: /\b(?:architecture|structured|system design|database|schema|frontend|backend|integrations?|api|algorithm|workflow|agent|machine learning|models?|stack|implemented|implementation|security|authentication|authorization|test\w*|deploy\w*|decisions?|limitations?|contribut\w*|kubernetes|k8s)\b/,
 };
+
+const explicitArchitecture = /\b(?:architectures?|architecturally|architectural|system design|system structure|components?|service boundaries)\b/;
+const oversight = /\b(?:oversight|automation controls?|human (?:review|approval|control)|policy checks?)\b/;
 
 const topics = [
   ["limitations", /\b(?:missing from|limitations?|constraints?)\b/],
@@ -180,12 +184,13 @@ function weightedMatch(query: readonly string[], label: string, excerpt: string)
 export function selectDetail(entity: AssistantEntity, question: string, compare = false) {
   if (entity.kind === "project" && (question.match(unknownTechnology) ?? []).some(term =>
     !entity.evidence.some(record => (" " + normalizeRetrievalText(record.approvedExcerpt) + " ").includes(" " + term + " ")))) return [];
-  const detail = requestedDetails.find(([pattern]) => pattern.test(question))?.[1];
+  const compareArchitecture = compare && (explicitArchitecture.test(question) || oversight.test(question));
+  const detail = compareArchitecture ? undefined : requestedDetails.find(([pattern]) => pattern.test(question))?.[1];
   const records = entity.evidence.filter(record => isPublicEvidence(record) && !record.id.endsWith(":summary") &&
     (!detail || detail.test(normalizeRetrievalText(record.approvedExcerpt))));
   const entityWords = new Set(words([entity.title, entity.slug, ...entity.aliases].join(" ")));
   const query = words(question).filter(word => !entityWords.has(word));
-  const topic = projectTopic(question);
+  const topic = compareArchitecture ? "architecture" : projectTopic(question);
   const rank = (record: (typeof records)[number]) => {
     const id = record.id.split(":").at(-1) ?? "";
     const score = weightedMatch(query, record.knowledgeCategory ?? "", record.approvedExcerpt);
@@ -203,6 +208,12 @@ export function selectDetail(entity: AssistantEntity, question: string, compare 
     return sorted.filter(entry => entry.record.id.endsWith(":architecture")).slice(0, 1).map(({ record }) => record);
   }
   if (!topic && !questions.technical.test(question)) return [];
+  const primary = meaningful[0]?.record;
+  if (topic === "workflow" && primary && !detail && !compare && !/\b(?:workflow steps?|step by step)\b/.test(question)) {
+    // A system boundary complements implicitly phrased questions about this workflow.
+    const architecture = records.find(record => record.id.endsWith(":architecture"));
+    if (architecture && architecture !== primary) return [primary, architecture];
+  }
   return meaningful.slice(0, 2).map(({ record }) => record);
 }
 
@@ -248,12 +259,23 @@ const capabilities = [
   { match: /\b(?:security|authorization|access control|secure coding)\b/, examples: ["loadguard-3d:decisions", "secure-inbox-ai-agent:decisions"] },
   { match: /\b(?:human|oversight|review gates?|approval)\b/, examples: ["secure-inbox-ai-agent:architecture", "secure-inbox-ai-agent:decisions", "loadguard-3d:decisions"] },
   { match: /\b(?:prototypes?|hosted demos?|production readiness)\b/, examples: ["farmer-os:validation", "hemolytics:validation"], scope: "A demonstration does not establish current production operation." },
+  { match: /\b(?:workflow automation|automated workflows?)\b/, examples: ["secure-inbox-ai-agent:architecture", "hazlo:architecture", "vishwas-khata:validation"] },
   { match: /\b(?:agriculture|agricultural|farming|farmers?)\b/, examples: ["agroguia-ai:architecture", "kisaan-niti-ai:architecture"] },
   { match: /\b(?:civic|benefits?|government schemes?)\b/, examples: ["schemeseva:architecture"] },
   { match: /\b(?:full stack|apis?|front ?end|back ?end)\b/, examples: ["vishwas-khata:architecture", "buildspec-agent:architecture", "hazlo:architecture"] },
   { match: /\b(?:ai engineering|ai work|ai builder|ai roles?|artificial intelligence)\b/, examples: ["agroguia-ai:architecture", "buildspec-agent:architecture"] },
   { match: /\b(?:software engineering|software developer|software roles?|recruiter|role fit|suitable|hiring|candidacy)\b/, examples: ["agroguia-ai:architecture", "hazlo:architecture"] },
 ];
+
+export const asksAboutMaturity = (question: string) =>
+  /\b(?:maturity|production|regulated|prototypes?|experimental|training|capstone|hosted demos?|deployment(?: guidance| status)?|commercial adoption)\b/.test(question);
+
+export function projectMaturity(project: (typeof portfolioKnowledge.projects)[number]) {
+  const status = project.classification.status.map(key => projectTaxonomy.status[key]);
+  const origin = project.classification.origin.filter(key => key === "training" || key === "experiment")
+    .map(key => projectTaxonomy.origin[key]);
+  return " Published classification: " + [...status, ...origin].join(", ") + ".";
+}
 
 export function portfolioExamples(question: string) {
   const groups = capabilities.filter(group => group.match.test(question));
@@ -272,14 +294,17 @@ export function portfolioExamples(question: string) {
     const entity = findAssistantEntity("project:" + slug);
     const record = entity?.evidence.find(r => r.id === "project:" + key && isPublicEvidence(r));
     if (!record || !entity) return [];
-    return [{ id: record.id, text: entity.title + " — " + record.approvedExcerpt + " Source: " + record.publicRoute + "." }];
+    const project = portfolioKnowledge.projects.find(item => item.slug === slug);
+    const maturity = asksAboutMaturity(question) && project ? projectMaturity(project) : "";
+    return [{ id: record.id, text: entity.title + " — " + record.approvedExcerpt + maturity + " Source: " + record.publicRoute + "." }];
   });
   if (!selected.length) return;
   const profile = /\b(?:recruiter|role|hiring|candidacy|suitable|engineering position)\b/.test(question);
   const intro = profile ? "Kaushik Yellanki · " + portfolioKnowledge.identity.title + ". Examples of his software work" : "Published examples";
   return {
     category: "projects" as const,
-    content: [intro, ...selected.map(row => row.text), primary.scope].filter(Boolean).join("\n"),
+    content: [intro, ...selected.map(row => row.text), primary.scope, asksAboutMaturity(question) && !primary.scope
+      ? "A prototype or hosted demonstration does not establish production use or adoption." : undefined].filter(Boolean).join("\n"),
     evidenceIds: selected.map(row => row.id),
   };
 }

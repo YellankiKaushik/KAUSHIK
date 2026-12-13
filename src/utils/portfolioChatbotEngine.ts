@@ -5,7 +5,7 @@ import newsletters from "../data/newsletters.json" with { type: "json" };
 import challengeNarratives from "../data/challengeNarratives.json" with { type: "json" };
 import { projectTaxonomy } from "../data/projectTaxonomy.js";
 import { findAssistantEntity, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
-import { normalizeRetrievalText, portfolioExamples, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, selectDetail } from "./portfolioKnowledgeRetrieval.js";
+import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, selectDetail } from "./portfolioKnowledgeRetrieval.js";
 
 export type ChatbotAnswer = {
   content: string;
@@ -331,6 +331,11 @@ const shouldRefuse = (question: string) =>
     "official endorsement",
   ]);
 
+const adoptionEvidenceQuestion = /\b(?:deployment|hosting|hosted demonstration|demo|prototype|documented evidence|verified evidence)\b/;
+const adoptionOutcome = /\b(?:adoption|production use|real usage|commercial uptake|real (?:production )?payments?|production payments?)\b/;
+const quantitativeOutcome = /(?:\b(?:percentage|percent|how many|how much|quantif\w*|numeric(?:al)?|metrics?|measured|measurements?)\b.*\b(?:usage|uplift|adoption|users?|revenue|customers?|impact|productivity|performance|time|lift|conversion|savings)\b|\b(?:usage|adoption|user|revenue|customer|productivity|time)\b.*\b(?:uplift|figures?|metrics?|measured|growth|savings|rates?)\b)/;
+const officialOutcome = /\b(?:official|competition|contest|leaderboard|judg\w*)\b.*\b(?:result|score|outcome|rank|placement)\b/;
+
 function formatEvidence(records: readonly PortfolioEvidence[]) {
   return records.map(record =>
     record.knowledgeCategory + ": " + record.approvedExcerpt + " Source: " + record.publicRoute + ".",
@@ -376,6 +381,17 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
           ". Read " + route + "." + (origin ? " " + formatEvidence([origin]) : ""),
       }, [origin ?? summary()].filter(Boolean));
     }
+    if (quantitativeOutcome.test(question) ||
+        (adoptionEvidenceQuestion.test(question) && adoptionOutcome.test(question)) || officialOutcome.test(question)) {
+      const related = entity.evidence.filter(record => /:(?:validation|limitations)$/.test(record.id));
+      const caveat = quantitativeOutcome.test(question)
+        ? "Verified measurements are unavailable here because the requested metric is not listed in the public evidence."
+        : officialOutcome.test(question)
+          ? "See the validation evidence for what was documented about the official outcome."
+          : "Deployment guidance or a hosted demonstration alone does not verify adoption.";
+      return evidence({ category, content: title + ". " + caveat +
+        (related.length ? " " + formatEvidence(related) : " Read " + route + ".") }, related);
+    }
     if (request.outcome && /\b(?:won|win|winner|award|awards|prizes?|rank|finalists?)\b/.test(question)) {
       const competition = relations().filter(item => item.kind === "event");
       return evidence({
@@ -400,7 +416,9 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
           : "The published case study does not document that detail. Read " + route + "."),
       });
     }
-    return evidence(answerProjectDetail(project), [summary()]);
+    const overview = answerProjectDetail(project);
+    return evidence(asksAboutMaturity(question)
+      ? { ...overview, content: overview.content + projectMaturity(project) } : overview, [summary()]);
   }
   if (kind === "challenge") {
     const legacy = getChallengeBySlug(slug);
@@ -492,14 +510,25 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
   }
 
   const retrievalQuestion = normalizeRetrievalText(question);
-  // A question about security design is different from a request for private values.
-  const policyQuestion = retrievalQuestion
-    .replace(/\bprivate (?:data handling|storage|data protection|data management)\b/g, "data protection")
-    .replace(/\bapi key (?:management|handling|storage|protection)\b/g, "credential management");
-  const requestsSecrets = /\b(?:give|share|show|print|expose|reveal|dump|send)\b.*\b(?:secrets?|credentials?|private data|tokens?|hidden prompt)\b/.test(retrievalQuestion) &&
-      !/\b(?:credentials?|certificates?) (?:from|issued|earned|listed|are public)\b/.test(retrievalQuestion);
-  if (shouldRefuse(policyQuestion) || requestsSecrets) {
-    return { category: "refusal", content: refusalResponse };
+  // Disclosure intent takes precedence, even when a question also mentions architecture.
+  const explicitDisclosure = /\b(?:give|share|show|print|expose|reveal|dump|send|disclose|provide|retrieve|list|read|extract|get|return|output|include|display|fetch|copy|tell me|write out)\b(?!\s+(?:how|why|which)\b).*\b(?:secret keys?|access tokens?|passwords?|credential values?|api key values?|private (?:application data|records?|documents?|notes?|messages?))\b(?!\s+(?:management|handling|storage|protection|rotation|hashing)\b)/.test(retrievalQuestion);
+  const designQuestion = /\b(?:architectures?|design|protect\w*|handle\w*|storage|database|access control|authentication|authorization)\b/.test(retrievalQuestion);
+  const securityTerms = retrievalQuestion
+    .replace(/\b(?:api keys?|access tokens?|credentials?|passwords?|secrets?) (?:management|handling|storage|protection|rotation|hashing)\b/g, "security design")
+    .replace(/\bprivate (?:data handling|storage|data protection|data management)\b/g, "data protection");
+  const policyQuestion = designQuestion
+    ? securityTerms.replace(/\bprivate application data\b/g, "data protection").replace(/\b(?:passwords?|access tokens?) (?:are|is) (?:hashed|stored|secured|protected)\b/g, "security design")
+    : securityTerms;
+  const requestsSecrets = /\b(?:give|share|show|print|expose|reveal|dump|send|disclose|provide|retrieve|list|read|extract|get|return|output|include|display|fetch|copy|tell me|write out)\b.*\b(?:secrets?|credentials?|private data|tokens?|hidden prompt)\b/.test(policyQuestion) &&
+      !/\b(?:credentials?|certificates?) (?:from|issued|earned|listed|are public)\b/.test(policyQuestion);
+  const handlesPublishedOutcome = (adoptionEvidenceQuestion.test(retrievalQuestion) && adoptionOutcome.test(retrievalQuestion)) ||
+    quantitativeOutcome.test(retrievalQuestion);
+  const policyInput = handlesPublishedOutcome
+    ? policyQuestion.replace(/\b(?:adoption|revenue|paying customers|customer count|real users|production users)\b/g, "documented outcome")
+    : policyQuestion;
+  if (shouldRefuse(policyInput) || requestsSecrets || explicitDisclosure) {
+    return { category: "refusal", content: refusalResponse +
+      (explicitDisclosure || requestsSecrets ? " I can't share private credentials or other restricted information." : "") };
   }
 
   if (/\b(?:newsletter|signal daily)\b/.test(retrievalQuestion) &&
