@@ -15,6 +15,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Verify approved assistant evidence
+        run: node scripts/build-assistant-evidence.mjs --check
       - name: Build for GitHub Pages
         run: npm run build
       - name: Build for Vercel
