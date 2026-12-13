@@ -389,7 +389,7 @@ async function checkDirectRoutes(page, base) {
     });
   });
   const assertPolicy = async (response, path) => {
-    if (base === root) assert.ok(response?.headers()["content-security-policy-report-only"], path);
+    if (base === root) assert.ok(response?.headers()["content-security-policy"], path);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     assert.deepEqual(await page.evaluate(() => window.qaRoutePolicyViolations), [], path);
   };
@@ -782,7 +782,7 @@ async function checkNavigationAndLoading(browser) {
     });
     const response = await page.goto(root.href);
     assert.ok(response?.ok());
-    assert.ok(response.headers()["content-security-policy-report-only"]?.includes("frame-ancestors 'none'"));
+    assert.ok(response.headers()["content-security-policy"]?.includes("frame-ancestors 'none'"));
     await heading(page, "Kaushik Yellanki").waitFor();
     assert.equal(await page.locator(".hero-media video").getAttribute("src"), null);
     assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("portfolioChatbotEngine-"))), false);

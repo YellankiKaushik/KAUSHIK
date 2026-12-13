@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const base = process.env.VERCEL ? "/" : "/KAUSHIK/";
 const vercelConfig = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8"));
-const policy = "Content-Security-Policy-Report-Only";
+const policy = "Content-Security-Policy";
 
 export default defineConfig({
   plugins: [react()],
