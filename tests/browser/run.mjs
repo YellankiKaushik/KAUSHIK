@@ -542,11 +542,14 @@ async function checkProjectDiscovery(page, base) {
 
 async function checkAssistant(page, base) {
   await goto(page, "", base);
+  const expectChatApi = base.pathname === "/" && process.env.VITE_PORTFOLIO_CHAT_API === "enabled";
   let requests = 0;
+  let requestBody;
   let releaseResponse;
   const pending = new Promise(resolve => { releaseResponse = resolve; });
   await page.route("**/api/portfolio-chat", async route => {
     requests += 1;
+    requestBody = route.request().postDataJSON();
     await pending;
     await route.fulfill({ status: 503, json: { error: "QA fixture" } });
   });
@@ -560,11 +563,11 @@ async function checkAssistant(page, base) {
   await input.press("Enter");
   await dialog.getByRole("log").getByText(/kaushikyellanki@gmail\.com/).waitFor();
   assert.equal(requests, 0);
-  await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
   try {
-    if (base.pathname === "/") {
-      await dialog.getByText("Thinking...", { exact: true }).waitFor();
-      assert.equal(await input.isDisabled(), true);
+    await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
+    await dialog.locator(".chat-message").last().filter({ hasText: /AGROGUIA/ }).waitFor();
+    if (expectChatApi) {
+      await input.and(page.locator(":disabled")).waitFor();
     }
   } finally {
     releaseResponse();
@@ -573,7 +576,9 @@ async function checkAssistant(page, base) {
     const messages = document.querySelectorAll(".chat-message");
     return messages.length >= 5 && messages[messages.length - 1].textContent.includes("Kaushik");
   });
-  assert.equal(requests, base.pathname === "/" ? 1 : 0);
+  assert.equal(requests, expectChatApi ? 1 : 0);
+  if (expectChatApi) assert.deepEqual(requestBody, { message: "Recruiter summary of Kaushik" });
+  await input.and(page.locator(":enabled")).waitFor();
   assert.equal(await input.isEnabled(), true);
   if (base.pathname !== "/") {
     await input.focus();

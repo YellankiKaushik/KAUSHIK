@@ -209,19 +209,17 @@ export const challenges: ChallengeParticipation[] = [
     status: "Details to add",
     dataStatus: "needs-details",
     summary:
-      "Participation was mentioned in the upgrade brief, but exact proof links, dates, organizer details, and outcomes are not listed in the current repository.",
+      "This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.",
     problemStatement:
       "Challenge context has not been added to the portfolio data yet.",
     whatIBuilt:
-      "Build details are intentionally left blank until verified project or proof information is added.",
+      "Not documented.",
     myRole:
-      "Participation role needs to be verified before publishing stronger claims.",
+      "Not documented.",
     technologies: [],
     skillsDemonstrated: ["Prompting", "Rapid learning", "Time-bound thinking"],
     outcome: "Outcome not listed in the current portfolio data.",
-    learnings: [
-      "Add verified notes once the challenge submission, proof, or write-up is available.",
-    ],
+    learnings: [],
     githubUrl: null,
     liveUrl: null,
     mediumUrl: null,
@@ -248,19 +246,17 @@ export const challenges: ChallengeParticipation[] = [
     status: "Details to add",
     dataStatus: "needs-details",
     summary:
-      "Participation was mentioned in the upgrade brief, but exact submissions, proof links, dates, and outcomes are not listed in the current repository.",
+      "This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.",
     problemStatement:
       "Challenge context has not been added to the portfolio data yet.",
     whatIBuilt:
-      "Build details are intentionally left blank until verified project or proof information is added.",
+      "Not documented.",
     myRole:
-      "Participation role needs to be verified before publishing stronger claims.",
+      "Not documented.",
     technologies: [],
     skillsDemonstrated: ["Rapid prototyping", "Problem solving", "Documentation"],
     outcome: "Outcome not listed in the current portfolio data.",
-    learnings: [
-      "Add verified challenge notes, project links, or write-ups when available.",
-    ],
+    learnings: [],
     githubUrl: null,
     liveUrl: null,
     mediumUrl: null,
@@ -287,19 +283,17 @@ export const challenges: ChallengeParticipation[] = [
     status: "Details to add",
     dataStatus: "needs-details",
     summary:
-      "Builder-event participation was mentioned in the upgrade brief, but event links, exact dates, and project outcomes are not listed in the current repository.",
+      "This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.",
     problemStatement:
       "Event context has not been added to the portfolio data yet.",
     whatIBuilt:
-      "Build or participation details are intentionally left blank until verified information is added.",
+      "Not documented.",
     myRole:
-      "Participation role needs to be verified before publishing stronger claims.",
+      "Not documented.",
     technologies: [],
     skillsDemonstrated: ["Builder community participation", "Fast learning"],
     outcome: "Outcome not listed in the current portfolio data.",
-    learnings: [
-      "Add event URLs, submissions, or public posts when they are available.",
-    ],
+    learnings: [],
     githubUrl: null,
     liveUrl: null,
     mediumUrl: null,
@@ -326,19 +320,17 @@ export const challenges: ChallengeParticipation[] = [
     status: "Details to add",
     dataStatus: "needs-details",
     summary:
-      "The June 5 AI for Good Hackathon was mentioned in the upgrade brief, but the repository does not list the year, organizer, proof links, submission, or outcome.",
+      "This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.",
     problemStatement:
       "Hackathon context has not been added to the portfolio data yet.",
     whatIBuilt:
-      "Build details are intentionally left blank until verified project or proof information is added.",
+      "Not documented.",
     myRole:
-      "Participation role needs to be verified before publishing stronger claims.",
+      "Not documented.",
     technologies: [],
     skillsDemonstrated: ["AI problem solving", "Time-bound building"],
     outcome: "Outcome not listed in the current portfolio data.",
-    learnings: [
-      "Add the exact organizer, year, project, and proof links when verified.",
-    ],
+    learnings: [],
     githubUrl: null,
     liveUrl: null,
     mediumUrl: null,
@@ -365,19 +357,17 @@ export const challenges: ChallengeParticipation[] = [
     status: "Details to add",
     dataStatus: "needs-details",
     summary:
-      "The upgrade brief mentions an UptoSkills AI Building Hackathon, but the current repository only verifies UptoSkills internship experience. Hackathon-specific details are not listed yet.",
+      "This earlier portfolio entry has limited documented information. The competition history lists the individual editions with public project or event context.",
     problemStatement:
       "Hackathon context has not been added to the portfolio data yet.",
     whatIBuilt:
-      "Build details are intentionally left blank until verified project or proof information is added.",
+      "Not documented.",
     myRole:
-      "Participation role needs to be verified before publishing stronger claims.",
+      "Not documented.",
     technologies: [],
     skillsDemonstrated: ["AI building", "Rapid implementation"],
     outcome: "Outcome not listed in the current portfolio data.",
-    learnings: [
-      "Add challenge submission, proof, project links, or certificate links when available.",
-    ],
+    learnings: [],
     githubUrl: null,
     liveUrl: null,
     mediumUrl: null,

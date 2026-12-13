@@ -1,4 +1,4 @@
-import type { ExperienceSlug } from "./experiences";
+import type { ExperienceSlug } from "./experiences.js";
 
 type ExperienceChapter = { id: string; title: string; paragraphs: readonly string[] };
 

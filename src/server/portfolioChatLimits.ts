@@ -5,7 +5,6 @@ const minute = 60_000;
 const ingressLimit = 30;
 const ingress = new Map<string, { until: number; count: number }>();
 const instanceSecret = randomBytes(32);
-const provider = { until: 0, count: 0, inFlight: 0 };
 
 export function clientAddress(headers: Record<string, string | string[] | undefined>, socketAddress?: string) {
   // Vercel overwrites X-Forwarded-For with its client address. Local servers use their socket.
@@ -30,15 +29,18 @@ export function allowIngress(address: string | undefined) {
   return true;
 }
 
-// This budget is scoped to the current warm instance.
-export function reserveLocalProvider() {
-  const now = Date.now();
-  if (now >= provider.until) {
-    provider.until = now + minute;
-    provider.count = 0;
-  }
-  if (provider.count >= 20 || provider.inFlight >= 2) return;
-  provider.count++;
-  provider.inFlight++;
-  return () => { provider.inFlight--; };
+// One limiter per warm handler. Independent handlers share only the injected store.
+export function createLocalProviderLimiter() {
+  const provider = { until: 0, count: 0, inFlight: 0 };
+  return () => {
+    const now = Date.now();
+    if (now >= provider.until) {
+      provider.until = now + minute;
+      provider.count = 0;
+    }
+    if (provider.count >= 20 || provider.inFlight >= 2) return;
+    provider.count++;
+    provider.inFlight++;
+    return () => { provider.inFlight--; };
+  };
 }
