@@ -1,4 +1,4 @@
-import type { ProjectScreenshot } from "./projectTaxonomy";
+import type { ProjectScreenshot } from "./projectTaxonomy.js";
 
 const landscape = { width: 1248, height: 702 };
 

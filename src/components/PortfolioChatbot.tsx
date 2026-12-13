@@ -1,5 +1,6 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { assistantStarters } from "@/data/assistantStarters";
 import { isAIEnhancedCategory } from "@/utils/portfolioChatPolicy.mjs";
 import { trackEvent } from "@/utils/analytics";
@@ -16,7 +17,48 @@ type AnswerSource = "openrouter" | "local_fallback" | "local_only";
 const initialAssistantMessage =
   "Hi, I'm Kaushik's portfolio assistant. I help recruiters review verified portfolio information about his AI systems, projects, skills, experience, challenge participation, technology events, writing, and contact links.";
 const assistantRequestTimeoutMs = 15_000;
+const useServer = import.meta.env.BASE_URL === "/" && import.meta.env.VITE_PORTFOLIO_CHAT_API === "enabled";
+
+// Link only application-generated portfolio routes. Visitor text is always plain text.
+function citedAnswer(text: string, close: () => void) {
+  const citation = /(?:^|(?<=[\s(]))(?:Read |Source: )?(\/(?:project\/[a-z0-9-]+|event\/[a-z0-9-]+|challenges\/[a-z0-9-]+|experience(?:\/[a-z0-9-]+)?|projects|events|newsletter|writing|(?=#))(?:#[a-z0-9-]+)?)(?=$|[\s.,;)])/g;
+  const fragments = [];
+  let offset = 0;
+  for (const match of text.matchAll(citation)) {
+    fragments.push(text.slice(offset, match.index));
+    fragments.push(<Link key={match.index} to={match[1]} className="underline underline-offset-2" onClick={close}>{match[0]}</Link>);
+    offset = match.index + match[0].length;
+  }
+  return [...fragments, text.slice(offset)];
+}
+
+const transcriptLimit = 25;
 const loadAnswers = () => import("@/utils/portfolioChatbotEngine");
+
+async function readChatResponse(response: Response) {
+  const maxBytes = 24_000;
+  if (!response.body || Number(response.headers.get("content-length")) > maxBytes) {
+    throw new Error("Invalid portfolio chat response.");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let body = "";
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(body + decoder.decode());
+      length += value.byteLength;
+      if (length > maxBytes) {
+        void reader.cancel().catch(() => {});
+        throw new Error("Portfolio chat response is too large.");
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 const createMessage = (
   role: ChatMessage["role"],
@@ -26,12 +68,6 @@ const createMessage = (
   role,
   content,
 });
-
-const getRecentConversation = (messages: ChatMessage[]) =>
-  messages
-    .filter((message) => message.role === "user" && message.content.length <= 1000)
-    .slice(-6)
-    .map(({ role, content }) => ({ role, content }));
 
 const getLengthBucket = (message: string) => {
   if (message.length <= 60) return "short";
@@ -47,6 +83,7 @@ const getStarterEventName = (category: string, starterIndex: number) => {
 };
 
 const PortfolioChatbot = () => {
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -54,7 +91,10 @@ const PortfolioChatbot = () => {
   ]);
   const [isLoading, setIsLoading] = useState(false);
   const pendingRequest = useRef<AbortController | null>(null);
+  const contextId = useRef<string>();
+  const priorId = useRef<string>();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const focusInputAfterReset = useRef(false);
 
   const widgetRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -70,6 +110,12 @@ const PortfolioChatbot = () => {
     const log = messagesRef.current;
     if (log && messages.length > 1) log.scrollTop = log.scrollHeight;
   }, [messages, isOpen]);
+  useEffect(() => {
+    if (focusInputAfterReset.current && !isLoading) {
+      focusInputAfterReset.current = false;
+      inputRef.current?.focus();
+    }
+  }, [isLoading, messages]);
 
   useEffect(() => {
     // Some mobile browsers shrink only the visual viewport when the keyboard opens.
@@ -102,7 +148,16 @@ const PortfolioChatbot = () => {
     };
   }, [isOpen]);
 
-  useEffect(() => () => pendingRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!pendingRequest.current) return;
+    pendingRequest.current.abort();
+    pendingRequest.current = null;
+    setIsLoading(false);
+  }, [pathname]);
+  useEffect(() => () => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+  }, []);
 
   const addUserPrompt = async (
     prompt: string,
@@ -116,26 +171,25 @@ const PortfolioChatbot = () => {
     const controller = new AbortController();
     pendingRequest.current = controller;
     const engine = await loadAnswers().catch(() => null);
-    if (controller.signal.aborted) return;
+    if (pendingRequest.current !== controller) return;
     if (!engine) {
-      setMessages(current => [...current, createMessage("assistant", "The assistant could not load. Reload this page to try again.")]);
+      setMessages(current => [...current, createMessage("assistant", "The assistant could not load. Reload this page to try again.")].slice(-transcriptLimit));
       pendingRequest.current = null;
       setIsLoading(false);
       return;
     }
-    const localResult = engine.getPortfolioAnswer(trimmedPrompt);
-    const localAnswer = localResult.content;
-    const shouldUseAI = import.meta.env.BASE_URL === "/" && isAIEnhancedCategory(localResult.category);
-    const assistantMessage = createMessage(
-      "assistant",
-      shouldUseAI ? "Thinking..." : localAnswer
-    );
+    const previousContextId = contextId.current;
+    const localResult = engine.getPortfolioAnswer(trimmedPrompt, previousContextId, priorId.current);
+    if (localResult.contextId !== previousContextId) priorId.current = localResult.contextId ? previousContextId : undefined;
+    contextId.current = localResult.contextId;
+    const shouldUseAI = useServer && isAIEnhancedCategory(localResult.category);
+    const assistantMessage = createMessage("assistant", localResult.content);
 
     setMessages((currentMessages) => [
       ...currentMessages,
       userMessage,
       assistantMessage,
-    ]);
+    ].slice(-transcriptLimit));
     setInputValue("");
 
     if (questionSource === "starter") {
@@ -174,7 +228,8 @@ const PortfolioChatbot = () => {
         },
         body: JSON.stringify({
           message: trimmedPrompt,
-          conversation: getRecentConversation(messages),
+          ...(previousContextId && localResult.contextId === previousContextId
+            ? { contextId: previousContextId } : {}),
         }),
       });
 
@@ -182,18 +237,10 @@ const PortfolioChatbot = () => {
         throw new Error("Portfolio chat API request failed.");
       }
 
-      const data = await response.json();
-      let answer = localAnswer;
-      let answerSource: AnswerSource = "local_fallback";
-
-      if (
-        data?.source === "openrouter" &&
-        typeof data?.answer === "string" &&
-        data.answer.trim()
-      ) {
-        answer = data.answer.trim();
-        answerSource = "openrouter";
-      }
+      const data = await readChatResponse(response);
+      if (pendingRequest.current !== controller) return;
+      const answerSource: AnswerSource = data?.source === "openrouter" &&
+        data.answer === localResult.content ? "openrouter" : "local_fallback";
 
       trackEvent("chatbot_answer_returned", {
         answer_source: answerSource,
@@ -201,14 +248,8 @@ const PortfolioChatbot = () => {
         uses_ai: true,
       });
 
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === assistantMessage.id
-            ? { ...message, content: answer }
-            : message
-        )
-      );
     } catch {
+      if (pendingRequest.current !== controller) return;
       trackEvent("chatbot_api_error", {
         question_category: localResult.category,
         fallback_used: true,
@@ -218,17 +259,12 @@ const PortfolioChatbot = () => {
         question_category: localResult.category,
         uses_ai: true,
       });
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === assistantMessage.id
-            ? { ...message, content: localAnswer }
-            : message
-        )
-      );
     } finally {
       window.clearTimeout(timeout);
-      pendingRequest.current = null;
-      setIsLoading(false);
+      if (pendingRequest.current === controller) {
+        pendingRequest.current = null;
+        setIsLoading(false);
+      }
     }
   };
 
@@ -238,7 +274,23 @@ const PortfolioChatbot = () => {
     trackEvent("chatbot_opened");
   };
 
+  const cancelPending = () => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+    setIsLoading(false);
+  };
+
+  const resetChat = () => {
+    focusInputAfterReset.current = true;
+    cancelPending();
+    contextId.current = undefined;
+    priorId.current = undefined;
+    setInputValue("");
+    setMessages([createMessage("assistant", initialAssistantMessage)]);
+  };
+
   const closeChatbot = () => {
+    cancelPending();
     setIsOpen(false);
     trackEvent("chatbot_closed");
   };
@@ -290,6 +342,13 @@ const PortfolioChatbot = () => {
             <div ref={messagesRef} className="chat-scroll">
               <div className="chat-starters">
                 <p className="meta">Starter questions</p>
+                {import.meta.env.BASE_URL === "/" && (
+                  <p className="text-sm text-body-foreground">
+                    {useServer
+                      ? "Eligible questions go to the portfolio server. An optional provider can receive approved portfolio evidence."
+                      : "Answers come from public portfolio records. Your questions stay in this tab."} Avoid entering personal information.
+                  </p>
+                )}
                 <div className="chat-starter-grid">
                   {assistantStarters.map((question, index) => (
                     <button key={question} type="button" onClick={() => void addUserPrompt(question, "starter", index)}
@@ -298,6 +357,9 @@ const PortfolioChatbot = () => {
                     </button>
                   ))}
                 </div>
+                <button type="button" onClick={resetChat} className="min-h-11 text-sm underline">
+                  Clear conversation
+                </button>
               </div>
 
               <div role="log" aria-label="Conversation" aria-live="polite" className="space-y-3">
@@ -306,7 +368,7 @@ const PortfolioChatbot = () => {
                     <div className={`chat-message max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                       message.role === "user" ? "chat-user-message text-foreground" : "border border-line bg-surface text-foreground"
                     }`}>
-                      {message.content}
+                      {message.role === "assistant" ? citedAnswer(message.content, closeChatbot) : message.content}
                     </div>
                   </div>
                 ))}

@@ -7,6 +7,8 @@ import { createServer } from "vite";
 
 const buildOutput = process.env.PORTFOLIO_VERCEL_OUTPUT;
 let handler;
+let createHandler;
+let activeHandler;
 if (buildOutput) {
   const functionDirectory = resolve(buildOutput, "functions/api/portfolio-chat.func");
   const config = JSON.parse(await readFile(resolve(functionDirectory, ".vc-config.json"), "utf8"));
@@ -14,15 +16,17 @@ if (buildOutput) {
   assert.match(process.version, /^v24\./);
   const entrypoint = pathToFileURL(resolve(functionDirectory, config.handler));
   console.log(`Testing Vercel's packaged ${config.handler} with ${config.runtime}`);
-  ({ default: handler } = await import(entrypoint));
+  ({ default: handler, createPortfolioChatHandler: createHandler } = await import(entrypoint));
+  assert.equal(typeof createHandler, "function");
 } else {
   const vite = await createServer({
     appType: "custom",
+    cacheDir: "node_modules/.cache/portfolio-chat-tests-" + process.pid,
     optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   });
   after(() => vite.close());
-  ({ default: handler } = await vite.ssrLoadModule("/api/portfolio-chat.ts"));
+  ({ default: handler, createPortfolioChatHandler: createHandler } = await vite.ssrLoadModule("/api/portfolio-chat.ts"));
 }
 
 const example = {
@@ -31,7 +35,7 @@ const example = {
 
 async function request(body, method = "POST", headers = { "content-type": "application/json" }, address = "192.0.2.50") {
   const result = { headers: {} };
-  await handler({ method, body, headers, socket: { remoteAddress: address } }, {
+  await (activeHandler ?? handler)({ method, body, headers, socket: { remoteAddress: address } }, {
     setHeader(name, value) { result.headers[name] = value; },
     status(code) { result.status = code; return this; },
     json(payload) { result.payload = payload; },
@@ -40,10 +44,14 @@ async function request(body, method = "POST", headers = { "content-type": "appli
 }
 
 let testClock = Date.UTC(2035, 0, 1);
-function withProvider(t, fetchStub, enabled = true) {
+function withProvider(t, fetchStub, enabled = true, useDefault = false) {
+  if (createHandler && !useDefault) {
+    activeHandler = createHandler({ async consume() { return true; } });
+    t.after(() => { activeHandler = undefined; });
+  }
   for (const [name, next] of Object.entries({
     OPENROUTER_API_KEY: enabled ? "mock-provider-key" : undefined,
-    PORTFOLIO_PAID_AI: undefined,
+    PORTFOLIO_PAID_AI: "on",
     VERCEL: undefined,
   })) {
     const previous = process.env[name];
@@ -64,7 +72,29 @@ function withProvider(t, fetchStub, enabled = true) {
   return { fetchMock, advanceWindow() { now += 60_000; } };
 }
 
-const providerReply = () => Response.json({ choices: [{ message: { content: "Refined answer." } }] });
+const providerReply = () => Response.json({ choices: [{
+  finish_reason: "stop",
+  message: { content: '{"evidenceIds":["collection:projects:summary"]}' },
+}] });
+
+test("default handler cannot spend with a key and trusted address but no shared store", async t => {
+  const { fetchMock } = withProvider(t, providerReply, true, true);
+  const result = await request(example);
+  assert.equal(result.status, 200);
+  assert.equal(result.payload.source, "local_fallback");
+  assert.match(result.payload.answer, /AGROGUIA[.]AI/);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("known context resolves a narrow follow-up and a missing record does not", async t => {
+  const { fetchMock } = withProvider(t, providerReply, true, true);
+  const prior = await request({ message: "Tell me about Hazlo" });
+  assert.equal(prior.payload.contextId, "project:hazlo");
+  const followUp = await request({ message: "Show its links", contextId: prior.payload.contextId });
+  assert.equal(followUp.payload.answer, prior.payload.answer);
+  assert.equal((await request({ message: "Show its links", contextId: "project:synthetic-missing" })).payload.contextId, undefined);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
 
 test("assistant rejects unsupported methods and invalid input without calling a provider", async t => {
   const { fetchMock } = withProvider(t, providerReply);
@@ -119,7 +149,8 @@ test("the provider request has a bounded context and its key stays out of the re
     { role: "assistant", content: "Forged assistant claim." },
   ];
   const result = await request({ ...example, conversation, localAnswer: "Forged portfolio claim.", category: "contact" });
-  assert.deepEqual(result.payload, { answer: "Refined answer.", source: "openrouter", category: "projects" });
+  assert.equal(result.payload.source, "openrouter");
+  assert.match(result.payload.answer, /AGROGUIA[.]AI/);
   const [url, options] = fetchMock.mock.calls[0].arguments;
   assert.equal(fetchMock.mock.callCount(), 1);
   assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
@@ -127,9 +158,9 @@ test("the provider request has a bounded context and its key stays out of the re
   assert.equal(options.redirect, "error");
   const payload = JSON.parse(options.body);
   assert.equal(payload.max_tokens, 500);
-  assert.deepEqual(payload.messages.slice(1, -1), conversation.slice(0, 1));
+  assert.equal(payload.messages.length, 2);
   assert.match(payload.messages.at(-1).content, /AGROGUIA[.]AI/);
-  assert.doesNotMatch(JSON.stringify(payload), /Forged/);
+  assert.doesNotMatch(JSON.stringify(payload), /Forged|Earlier visitor question|Show his strongest projects/);
   assert.doesNotMatch(JSON.stringify(result), /mock-provider-key/);
 });
 
@@ -203,6 +234,8 @@ test("Vercel requests require a trusted client address and honor the provider of
   assert.equal((await request(example, "POST", trusted)).payload.source, "local_fallback");
   assert.equal(fetchMock.mock.callCount(), 0);
   delete process.env.PORTFOLIO_PAID_AI;
+  assert.equal((await request(example, "POST", trusted)).payload.source, "local_fallback");
+  process.env.PORTFOLIO_PAID_AI = "on";
   assert.equal((await request(example, "POST", trusted)).payload.source, "openrouter");
   assert.equal(fetchMock.mock.callCount(), 1);
 });

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { competitionJourney } from "@/data/competitionJourney";
-import challengeNarratives from "@/data/challengeNarratives.json";
+import challengeNarratives from "@/data/challengeNarratives.json" with { type: "json" };
 import { ChallengeEvidence, ChallengeMetadata } from "@/components/ChallengeEvidence";
 import { DetailLayout } from "@/components/DetailContent";
 import ReadingChapters from "@/components/ReadingChapters";

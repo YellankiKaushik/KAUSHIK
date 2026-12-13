@@ -13,7 +13,7 @@ test("Vercel applies security headers, retires the resume and preserves API and 
   }
   const [headers, retired, immutable, filesystem, fallback] = config.routes;
   assert.equal(headers.continue, true);
-  const { "Content-Security-Policy-Report-Only": policy, ...existingHeaders } = headers.headers;
+  const { "Content-Security-Policy": policy, ...existingHeaders } = headers.headers;
   assert.deepEqual(existingHeaders, {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",

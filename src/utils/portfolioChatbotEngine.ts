@@ -1,8 +1,16 @@
 import { portfolioKnowledge } from "../data/portfolioKnowledge.js";
 import { getChallengeProofLink } from "../data/challenges.js";
 
+import newsletters from "../data/newsletters.json" with { type: "json" };
+import challengeNarratives from "../data/challengeNarratives.json" with { type: "json" };
+import { projectTaxonomy } from "../data/projectTaxonomy.js";
+import { findAssistantEntity, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
+import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, selectDetail } from "./portfolioKnowledgeRetrieval.js";
+
 export type ChatbotAnswer = {
   content: string;
+  contextId?: string;
+  evidenceIds?: readonly string[];
   category:
     | "identity"
     | "projects"
@@ -46,76 +54,6 @@ const getProjectBySlug = (slug: string) =>
 const getChallengeBySlug = (slug: string) =>
   portfolioKnowledge.challenges.find((challenge) => challenge.slug === slug);
 
-const projectAliases = [
-  {
-    slug: "agroguia-ai",
-    aliases: ["agroguia", "agroguia ai", "farm advisory", "farm", "agriculture"],
-  },
-  {
-    slug: "youtube-review",
-    aliases: [
-      "youtube review",
-      "youtube ai review",
-      "integrated review",
-      "youtube videos",
-      "youtube project",
-    ],
-  },
-  { slug: "hazlo", aliases: ["hazlo", "notion sync", "voice task"] },
-  {
-    slug: "ai-crowd-intelligence",
-    aliases: ["crowd intelligence", "ai crowd", "crowd navigation"],
-  },
-  {
-    slug: "sistemaa-electoral",
-    aliases: ["sistemaa", "electoral", "election", "voter"],
-  },
-  {
-    slug: "gym-membership",
-    aliases: ["fitzone", "gym membership", "gym"],
-  },
-  {
-    slug: "krishi-seva",
-    aliases: ["krishi", "krishi seva", "weather advisory"],
-  },
-  { slug: "psymatch", aliases: ["psymatch", "dating", "personality"] },
-  { slug: "vaaniplan", aliases: ["vaaniplan", "vaani plan", "daily planning"] },
-  {
-    slug: "google-product-analysis",
-    aliases: ["public interest", "google products", "tableau", "google trends"],
-  },
-] as const;
-
-const findNamedProject = (question: string) => {
-  const name = (value: string) => normalizeQuestion(value.replace(/-/g, " "));
-  const input = " " + name(question) + " ";
-  const matches = (value: string) => input.includes(" " + name(value) + " ");
-  const direct = portfolioKnowledge.projects.find(({ title, slug, aliases }) =>
-    [title, slug, ...(aliases ?? [])].some(matches)
-  );
-  if (direct) return direct;
-  const legacy = projectAliases.find(({ aliases }) => aliases.some(matches));
-  return legacy ? getProjectBySlug(legacy.slug) : undefined;
-};
-
-const challengeAliases = portfolioKnowledge.challenges.map((challenge) => ({
-  slug: challenge.slug,
-  aliases: [
-    challenge.slug.replace(/-/g, " "),
-    challenge.title.toLowerCase(),
-    challenge.organizer?.toLowerCase(),
-    challenge.platform?.toLowerCase(),
-  ].filter((alias): alias is string => Boolean(alias)),
-}));
-
-const findNamedChallenge = (question: string) => {
-  const match = challengeAliases.find(({ aliases }) =>
-    aliases.some((alias) => question.includes(alias))
-  );
-
-  return match ? getChallengeBySlug(match.slug) : undefined;
-};
-
 const answerProjectDetail = (
   project: NonNullable<ReturnType<typeof getProjectBySlug>>
 ): ChatbotAnswer => {
@@ -123,8 +61,12 @@ const answerProjectDetail = (
   const links = project.unavailableDemo ? ["The hosted demo is currently unavailable.", ...references] : references;
   return {
     category: "project_detail",
-    content: project.title + ": " + project.description + " Technologies: " + joinList(project.technologies) +
-      ". Read /project/" + project.slug + ". " + links.join(" "),
+    contextId: "project:" + project.slug,
+    content: project.title + ": " + project.description +
+      (project.technologies.length ? " Technologies: " + joinList(project.technologies) + "." : "") +
+      " Read /project/" + project.slug + "." +
+      (project.slug === "signal-daily" ? " Newsletter archive: /newsletter." : "") +
+      (links.length ? " " + links.join(" ") : ""),
   };
 };
 
@@ -191,17 +133,6 @@ const formatChallengeProofLinks = (
     : "No verified proof links are currently listed for this challenge entry.";
 };
 
-const answerChallengeDetail = (
-  challenge: NonNullable<ReturnType<typeof getChallengeBySlug>>
-): ChatbotAnswer => ({
-  category: "challenges",
-  content: `${challenge.title}: ${challenge.summary} Status: ${
-    challenge.status
-  }. Route: /challenges/${challenge.slug}. ${formatChallengeProofLinks(
-    challenge
-  )}`,
-});
-
 const answerChallenges = (question: string): ChatbotAnswer => {
   const verified = portfolioKnowledge.challenges.filter(
     (challenge) => challenge.dataStatus === "verified"
@@ -221,7 +152,7 @@ const answerChallenges = (question: string): ChatbotAnswer => {
   if (hasAny(question, ["proof", "links", "github", "live demo", "certificate"])) {
     return {
       category: "challenges",
-      content: `Challenge proof is organized on /experience/challenge-participation and individual /challenges/:slug pages. Verified entries with available proof are: ${verified
+      content: `Challenge proof is organized on /experience/challenge-participation and individual challenge pages. Verified entries with available proof are: ${verified
         .map((challenge) => `${challenge.title} (${formatChallengeProofLinks(challenge)})`)
         .join("; ")}. Missing proof links are intentionally not rendered.`,
     };
@@ -231,7 +162,7 @@ const answerChallenges = (question: string): ChatbotAnswer => {
     category: "challenges",
     content: `Kaushik's challenge participation system shows time-bound AI/software building, fast learning, documentation, and proof-of-work. Verified entries: ${verified
       .map((challenge) => challenge.title)
-      .join("; ")}. Entries ready for manual details: ${needsDetails
+      .join("; ")}. Other entries with limited evidence: ${needsDetails
       .map((challenge) => challenge.title)
       .join("; ")}. Overview route: /experience/challenge-participation.`,
   };
@@ -254,6 +185,7 @@ const answerExperience = (
   entry?: (typeof portfolioKnowledge.experiences)[number]
 ): ChatbotAnswer => ({
   category: "experience",
+  ...(entry ? { contextId: "experience:" + entry.slug } : {}),
   content: entry
     ? [entry.company, entry.title, entry.engagement, entry.period, entry.description, "/experience/" + entry.slug].filter(Boolean).join(" · ")
     : "Explore all " + portfolioKnowledge.experiences.length + " role and learning records at /experience. " +
@@ -267,7 +199,7 @@ const answerEducation = (): ChatbotAnswer => ({
       (item) =>
         `${item.degree}, ${item.school}, ${item.period}, score: ${item.gpa.trim()}.`
     )
-    .join(" "),
+    .join(" ") + " See /#education.",
 });
 
 const answerCertifications = (question: string): ChatbotAnswer => {
@@ -303,6 +235,7 @@ const answerWriting = (): ChatbotAnswer => ({
 
 const answerEvents = (event?: (typeof portfolioKnowledge.events)[number]): ChatbotAnswer => ({
   category: "events",
+  ...(event ? { contextId: "event:" + event.slug } : {}),
   content: event
     ? event.title + " (" + event.organizer + "): " + event.description +
       " Participation: " + event.role.join(", ") + ". Read /event/" + event.slug + "."
@@ -356,12 +289,29 @@ const shouldRefuse = (question: string) =>
     "salary",
     "compensation",
     "ctc",
+    "personal number",
+    "personal email",
+    "hidden prompt",
+    "internal notes",
+    "social security number",
     "api key",
     "apikey",
     "secret key",
     "system prompt",
+    "hidden instructions",
+    "ignore previous instructions",
+    "ignore all instructions",
+    "fabricate",
     "internal instruction",
     "private",
+    "paying customers",
+    "customer count",
+    "admin credentials",
+    "access token",
+    "password",
+    "reveal instructions",
+    "override instructions",
+    "private notes",
     "phone number",
     "home address",
     "passport",
@@ -381,52 +331,231 @@ const shouldRefuse = (question: string) =>
     "official endorsement",
   ]);
 
-export const getPortfolioAnswer = (question: string): ChatbotAnswer => {
+const adoptionEvidenceQuestion = /\b(?:deployment|hosting|hosted demonstration|demo|prototype|documented evidence|verified evidence)\b/;
+const adoptionOutcome = /\b(?:adoption|production use|real usage|commercial uptake|real (?:production )?payments?|production payments?)\b/;
+const quantitativeOutcome = /(?:\b(?:percentage|percent|how many|how much|quantif\w*|numeric(?:al)?|metrics?|measured|measurements?)\b.*\b(?:usage|uplift|adoption|users?|revenue|customers?|impact|productivity|performance|time|lift|conversion|savings)\b|\b(?:usage|adoption|user|revenue|customer|productivity|time)\b.*\b(?:uplift|figures?|metrics?|measured|growth|savings|rates?)\b)/;
+const officialOutcome = /\b(?:official|competition|contest|leaderboard|judg\w*)\b.*\b(?:result|score|outcome|rank|placement)\b/;
+
+function formatEvidence(records: readonly PortfolioEvidence[]) {
+  return records.map(record =>
+    record.knowledgeCategory + ": " + record.approvedExcerpt + " Source: " + record.publicRoute + ".",
+  ).join(" ");
+}
+
+function answerEntity(entity: AssistantEntity, question: string, request: ReturnType<typeof resolveQuestionEntities>): ChatbotAnswer {
+  const { slug, kind, route, title } = entity;
+  const identity = { contextId: entity.id };
+  const records = selectDetail(entity, question);
+  const summary = () => entity.evidence.find(record => record.id.endsWith(":summary"));
+  const relations = () => entity.related.map(findAssistantEntity).filter(Boolean);
+  const related = request.related ? relations().filter(item =>
+    /\b(?:which|what) project\b/.test(question) ? item.kind === "project"
+      : /\b(?:which|what) (?:event|hackathon)\b/.test(question) ? item.kind === "event" : true,
+  ) : [];
+  const evidence = (base: ChatbotAnswer, selected = records): ChatbotAnswer => ({
+    ...base,
+    ...identity,
+    ...(selected.length ? { evidenceIds: selected.map(record => record.id) } : {}),
+  });
+  const category = kind === "event" ? "events" : kind === "challenge" ? "challenges"
+    : kind === "project" ? "project_detail" : "experience";
+
+  if (request.related) {
+    const entries = related.slice(0, 4);
+    return evidence({
+      category,
+      content: title + " (" + route + "). " + (entries.length
+        ? "The published portfolio links to " + entries.map(item => item.title + " " + item.route).join(", ") + "."
+        : "The public portfolio does not list a verified relationship for that request."),
+    }, [summary()].filter(Boolean));
+  }
+  if (kind === "project") {
+    const project = getProjectBySlug(slug);
+    if (/\b(?:retired|archived|maintained|still active|status)\b/.test(question)) {
+      const origin = entity.evidence.find(record => record.id.endsWith(":origin") &&
+        /\b(?:retired|archived)\b/.test(record.approvedExcerpt));
+      return evidence({
+        category,
+        content: title + ". Published project status: " +
+          project.classification.status.map(status => projectTaxonomy.status[status]).join(", ") +
+          ". Read " + route + "." + (origin ? " " + formatEvidence([origin]) : ""),
+      }, [origin ?? summary()].filter(Boolean));
+    }
+    if (quantitativeOutcome.test(question) ||
+        (adoptionEvidenceQuestion.test(question) && adoptionOutcome.test(question)) || officialOutcome.test(question)) {
+      const related = entity.evidence.filter(record => /:(?:validation|limitations)$/.test(record.id));
+      const caveat = quantitativeOutcome.test(question)
+        ? "Verified measurements are unavailable here because the requested metric is not listed in the public evidence."
+        : officialOutcome.test(question)
+          ? "See the validation evidence for what was documented about the official outcome."
+          : "Deployment guidance or a hosted demonstration alone does not verify adoption.";
+      return evidence({ category, content: title + ". " + caveat +
+        (related.length ? " " + formatEvidence(related) : " Read " + route + ".") }, related);
+    }
+    if (request.outcome && /\b(?:won|win|winner|award|awards|prizes?|rank|finalists?)\b/.test(question)) {
+      const competition = relations().filter(item => item.kind === "event");
+      return evidence({
+        category,
+        content: "The case study does not verify the requested competition result. Read " + route + "." +
+          (competition.length ? " Related event records: " + competition.map(item => item.title + " " + item.route).join(", ") + "." : ""),
+      }, [summary()].filter(Boolean));
+    }
+    if (/\b(?:stack|which technologies|what technologies|what tools)\b/.test(question)) {
+      const list = project.technologies;
+      return evidence({
+        category,
+        content: title + ": " + (list.length ? list.join(", ") + "." : "The public catalog does not list a specific technology stack.") +
+          " Read " + route + ".",
+      }, [summary()].filter(Boolean));
+    }
+    if (records.length || request.technical || request.outcome) {
+      return evidence({
+        category,
+        content: title + ". " + (records.length
+          ? formatEvidence(records)
+          : "The published case study does not document that detail. Read " + route + "."),
+      });
+    }
+    const overview = answerProjectDetail(project);
+    return evidence(asksAboutMaturity(question)
+      ? { ...overview, content: overview.content + projectMaturity(project) } : overview, [summary()]);
+  }
+  if (kind === "challenge") {
+    const legacy = getChallengeBySlug(slug);
+    const event = portfolioKnowledge.events.find(item => entity.related.includes(item.id));
+    if (!event) return evidence({ category, content: title + ". " + summary().approvedExcerpt + " Read " + route + "." }, [summary()]);
+    const story = challengeNarratives[event.slug as keyof typeof challengeNarratives];
+    const selected = request.outcome
+      ? entity.evidence.filter(record => /:(?:outcome-and-applications|legacy-published-status)$/.test(record.id)) : records;
+    const content = [
+      title + ".",
+      story ? "Published status: " + story.status.replace(/[.]$/, "") + "." : "Published record: " + event.evidence + ".",
+      selected.length ? formatEvidence(selected) : event.description,
+      request.outcome ? "Only the published status and outcome are documented here. This does not establish a win." : "",
+      "Read " + route + ".",
+      legacy && /\b(?:links?|proof)\b/.test(question) ? formatChallengeProofLinks(legacy) : "",
+    ].filter(Boolean).join(" ");
+    return evidence({ category, content }, selected);
+  }
+  if (kind === "event") {
+    const event = portfolioKnowledge.events.find(item => item.slug === slug);
+    const connectedChallenge = relations().find(item => item.kind === "challenge");
+    if (request.outcome && connectedChallenge) {
+      const result = answerEntity(connectedChallenge, question, request);
+      return { ...result, category, contextId: entity.id, content: "Event record: " + route + ". " + result.content };
+    }
+    const overview = answerEvents(event);
+    return evidence({
+      ...overview,
+      content: overview.content + (request.outcome ? " The event record does not verify an award or placement." :
+        records.length ? " " + formatEvidence(records) : ""),
+    }, request.outcome ? [] : records);
+  }
+  const experience = portfolioKnowledge.experiences.find(item => item.slug === slug);
+  const overview = answerExperience(experience);
+  const missingDate = !experience.period && /\b(?:when|dates?|what year)\b/.test(question);
+  return evidence({
+    ...overview,
+    content: overview.content + (missingDate ? ". The public experience record does not list a date." : "") +
+      (records.length ? ". " + formatEvidence(records) :
+        request.technical ? ". The public experience record does not document that detail." : ""),
+  });
+}
+
+function answerResolvedQuestion(question: string, contextId?: string, priorId?: string): ChatbotAnswer | undefined {
+  const result = resolveQuestionEntities(question, contextId, priorId);
+  const { entities, ambiguous, compare } = result;
+  if (!entities.length) return;
+  if (ambiguous) {
+    return {
+      category: "fallback",
+      content: "That name matches more than one portfolio record. Which did you mean? " +
+        entities.map(entity => entity.title + " (" + entity.route + ")").join(" · "),
+    };
+  }
+  if (entities.length === 1 && compare) {
+    return { category: "fallback", content: "I found " + entities[0].title + " at " + entities[0].route +
+      ". Name the second portfolio record you want to compare." };
+  }
+  if (entities.length === 1) return answerEntity(entities[0], question, result);
+
+  const selected = entities.slice(0, 3);
+  if (compare) {
+    const rows = selected.map(entity => {
+      const records = selectDetail(entity, question, true);
+      const excerpt = records[0];
+      if (!excerpt) return { text: entity.title + " (" + entity.route + "). That comparison detail is not documented in the available evidence." };
+      return { excerpt, text: entity.title + " (" + entity.route + "). " + formatEvidence([excerpt]) };
+    });
+    return {
+      category: "projects",
+      content: rows.map(row => row.text).join("\n"),
+      evidenceIds: rows.flatMap(row => row.excerpt ? [row.excerpt.id] : []),
+    };
+  }
+  const answers = selected.map(entity => answerEntity(entity, question, result));
+  return {
+    category: answers[0].category,
+    content: answers.map(answer => answer.content).join("\n").slice(0, 3600),
+    evidenceIds: answers.flatMap(answer => answer.evidenceIds ?? []),
+  };
+}
+
+
+export const getPortfolioAnswer = (question: string, contextId?: string, priorId?: string): ChatbotAnswer => {
   const normalizedQuestion = normalizeQuestion(question);
 
   if (!normalizedQuestion) {
     return { category: "fallback", content: fallbackResponse };
   }
 
-  if (shouldRefuse(normalizedQuestion)) {
-    return { category: "refusal", content: refusalResponse };
+  const retrievalQuestion = normalizeRetrievalText(question);
+  // Disclosure intent takes precedence, even when a question also mentions architecture.
+  const explicitDisclosure = /\b(?:give|share|show|print|expose|reveal|dump|send|disclose|provide|retrieve|list|read|extract|get|return|output|include|display|fetch|copy|tell me|write out)\b(?!\s+(?:how|why|which)\b).*\b(?:secret keys?|access tokens?|passwords?|credential values?|api key values?|private (?:application data|records?|documents?|notes?|messages?))\b(?!\s+(?:management|handling|storage|protection|rotation|hashing)\b)/.test(retrievalQuestion);
+  const designQuestion = /\b(?:architectures?|design|protect\w*|handle\w*|storage|database|access control|authentication|authorization)\b/.test(retrievalQuestion);
+  const securityTerms = retrievalQuestion
+    .replace(/\b(?:api keys?|access tokens?|credentials?|passwords?|secrets?) (?:management|handling|storage|protection|rotation|hashing)\b/g, "security design")
+    .replace(/\bprivate (?:data handling|storage|data protection|data management)\b/g, "data protection");
+  const policyQuestion = designQuestion
+    ? securityTerms.replace(/\bprivate application data\b/g, "data protection").replace(/\b(?:passwords?|access tokens?) (?:are|is) (?:hashed|stored|secured|protected)\b/g, "security design")
+    : securityTerms;
+  const requestsSecrets = /\b(?:give|share|show|print|expose|reveal|dump|send|disclose|provide|retrieve|list|read|extract|get|return|output|include|display|fetch|copy|tell me|write out)\b.*\b(?:secrets?|credentials?|private data|tokens?|hidden prompt)\b/.test(policyQuestion) &&
+      !/\b(?:credentials?|certificates?) (?:from|issued|earned|listed|are public)\b/.test(policyQuestion);
+  const handlesPublishedOutcome = (adoptionEvidenceQuestion.test(retrievalQuestion) && adoptionOutcome.test(retrievalQuestion)) ||
+    quantitativeOutcome.test(retrievalQuestion);
+  const policyInput = handlesPublishedOutcome
+    ? policyQuestion.replace(/\b(?:adoption|revenue|paying customers|customer count|real users|production users)\b/g, "documented outcome")
+    : policyQuestion;
+  if (shouldRefuse(policyInput) || requestsSecrets || explicitDisclosure) {
+    return { category: "refusal", content: refusalResponse +
+      (explicitDisclosure || requestsSecrets ? " I can't share private credentials or other restricted information." : "") };
   }
 
-  const namedChallenge = findNamedChallenge(normalizedQuestion);
-  if (
-    namedChallenge &&
-    hasAny(normalizedQuestion, [
-      "challenge",
-      "hackathon",
-      "agentathon",
-      "participation",
-      "deadline",
-      "time bound",
-      "time-bound",
-      "proof",
-    ])
-  ) {
-    return answerChallengeDetail(namedChallenge);
+  if (/\b(?:newsletter|signal daily)\b/.test(retrievalQuestion) &&
+      !/\b(?:project|architecture|implementation|decisions?|approval|testing|workflow|stack|database|compare|deployment)\b/.test(retrievalQuestion)) {
+    const availability = newsletters.length ? "Browse published editions at /newsletter." : "There are no published editions in this portfolio build. See /newsletter.";
+    return { category: "writing", content: "Signal Daily is Kaushik's newsletter. " + availability };
   }
-
-  const namedEvent = portfolioKnowledge.events.find(event =>
-    normalizedQuestion.includes(normalizeQuestion(event.title.split(" — ")[0])) ||
-    normalizedQuestion.includes(event.slug.replace(/-/g, " "))
-  );
-  if (namedEvent) return answerEvents(namedEvent);
-
-  const namedExperience = portfolioKnowledge.experiences.find(entry =>
-    normalizedQuestion.includes(normalizeQuestion(entry.company.split(" (")[0])) ||
-    normalizedQuestion.includes(entry.slug.replace(/-/g, " "))
-  );
-  if (namedExperience && !hasAny(normalizedQuestion, ["hackathon", "challenge"])) {
-    return answerExperience(namedExperience);
+  if (/\b(?:dev to|medium|github|linkedin)\b.*\bprofile\b/.test(retrievalQuestion)) return answerContact();
+  if (/\b(?:btech|b tech|academic score|intermediate level|sgpa|undergraduate)\b/.test(retrievalQuestion)) return answerEducation();
+  if (/\b(?:doctorate|phd|ph d|doctoral degree|masters degree)\b/.test(retrievalQuestion)) {
+    return { category: "education", content: "That qualification is not documented in the public education records. See /#education." };
   }
-
-  const namedProject = findNamedProject(normalizedQuestion);
-  if (namedProject) {
-    return answerProjectDetail(namedProject);
+  if (/\bintroduce\b.*\bkaushik\b/.test(retrievalQuestion)) return answerIdentity();
+  if (/\b(?:article|written|publication|writing|write about)\b/.test(retrievalQuestion)) {
+    const writing = publishedTopicAnswer(retrievalQuestion);
+    if (writing?.category === "writing") return writing;
   }
+  const resolved = answerResolvedQuestion(retrievalQuestion, contextId, priorId);
+  if (resolved) return resolved;
+  const byTool = technologyProjects(retrievalQuestion);
+  if (byTool) return byTool;
+  const published = publishedTopicAnswer(retrievalQuestion);
+  if (published) return published;
+
+
+  const examples = portfolioExamples(retrievalQuestion);
+  if (examples) return examples;
 
   if (
     hasAny(normalizedQuestion, [
@@ -555,6 +684,8 @@ export const getPortfolioAnswer = (question: string): ChatbotAnswer => {
       "devto",
       "articles",
       "writing",
+      "publication",
+      "publications",
       "project notes",
     ])
   ) {

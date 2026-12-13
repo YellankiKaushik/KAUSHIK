@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Newspaper, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import catalog from "@/data/newsletters.json";
+import catalog from "@/data/newsletters.json" with { type: "json" };
 import { setPageSeo } from "@/utils/seo";
 import "./SignalDaily.css";
 
