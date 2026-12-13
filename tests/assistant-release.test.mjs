@@ -8,6 +8,7 @@ const vite = await createServer({
   configFile: false,
   envFile: false,
   appType: "custom",
+    cacheDir: "node_modules/.cache/assistant-release-tests-" + process.pid,
   optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
 });

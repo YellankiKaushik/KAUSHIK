@@ -5,6 +5,7 @@ import { createServer } from "vite";
 
 const vite = await createServer({
   appType: "custom",
+    cacheDir: "node_modules/.cache/portfolio-chat-security-tests-" + process.pid,
   optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
 });

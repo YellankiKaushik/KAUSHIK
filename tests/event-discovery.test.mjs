@@ -3,7 +3,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createServer } from "vite";
 
-const vite = await createServer({ server: { middlewareMode: true }, appType: "custom" });
+const vite = await createServer({
+  cacheDir: "node_modules/.cache/event-discovery-tests-" + process.pid,
+  server: { middlewareMode: true },
+  appType: "custom",
+});
 const { eventCatalog } = await vite.ssrLoadModule("/src/data/eventCatalog.ts");
 const { discoverEvents, eventGroupKeys, eventOptions } = await vite.ssrLoadModule("/src/utils/eventDiscovery.ts");
 const { projectCatalog } = await vite.ssrLoadModule("/src/data/projectCatalog.ts");
