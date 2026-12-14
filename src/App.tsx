@@ -8,14 +8,15 @@ import NotFound from "./pages/NotFound";
 import Navigation from "@/components/Navigation";
 import SiteFooter from "@/components/SiteFooter";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
+import PortfolioTour from "@/components/portfolio-tour/PortfolioTour";
 import GoldenCometBackground from "@/components/GoldenCometBackground";
 import { useMiniMeTracking } from "@/hooks/useMiniMeTracking";
 import ScrollToTop from "./components/ScrollToTop";
 import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
-import { setPageSeo } from "@/utils/seo";
+import { PageSeoEnabled, usePageSeo } from "@/utils/seo";
 
 function RouteUnavailable() {
-  useEffect(() => setPageSeo("Page unavailable | Kaushik Yellanki", "This portfolio page could not be loaded.", null), []);
+  usePageSeo("Page unavailable | Kaushik Yellanki", "This portfolio page could not be loaded.", null);
   return <section className="wrap reading-page reading-width">
     <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>Page unavailable</h1>
     <p className="copy">Try reloading this page, or return to the portfolio.</p>
@@ -73,7 +74,27 @@ function RoutePrefetch() {
   return null;
 }
 
-export function PortfolioPages() {
+function PortfolioRoutes({ previewPath }: { previewPath?: string }) {
+  return <Routes location={previewPath}>
+    <Route path="/" element={<Index />} />
+    <Route path="/newsletter" element={<NewsletterPage />} />
+    <Route path="/newsletter/:slug" element={<NewsletterPage />} />
+    <Route path="/writing" element={<WritingPage />} />
+    <Route path="/projects" element={<ProjectsArchive />} />
+    <Route path="/project/:slug" element={<ProjectDetail />} />
+    <Route path="/events" element={<EventsArchive />} />
+    <Route path="/event/:slug" element={<EventDetail />} />
+    <Route path="/experience" element={<ExperienceOverview />} />
+    <Route path="/experience/challenge-participation" element={<ChallengeOverview />} />
+    <Route path="/experience/:slug" element={<ExperienceDetail />} />
+    <Route path="/challenges/:slug" element={<ChallengeDetail />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>;
+}
+
+type PortfolioPagesProps = { previewPath?: string; replayTour?: (trigger: HTMLElement) => void };
+
+export function PortfolioPages({ previewPath, replayTour }: PortfolioPagesProps = {}) {
   const home = useMatch("/");
   const newsletter = useMatch("/newsletter/*");
   const archive = useMatch("/projects");
@@ -81,27 +102,21 @@ export function PortfolioPages() {
   const writing = useMatch("/writing");
 
   return <>
-    <main id="main-content" tabIndex={-1}>
+    <main id="main-content" tabIndex={-1} hidden={Boolean(previewPath)}>
       <Suspense fallback={<p className="wrap reading-page meta" role="status">Loading portfolio page…</p>}>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/newsletter" element={<NewsletterPage />} />
-        <Route path="/newsletter/:slug" element={<NewsletterPage />} />
-        <Route path="/writing" element={<WritingPage />} />
-        <Route path="/projects" element={<ProjectsArchive />} />
-        <Route path="/project/:slug" element={<ProjectDetail />} />
-        <Route path="/events" element={<EventsArchive />} />
-        <Route path="/event/:slug" element={<EventDetail />} />
-        <Route path="/experience" element={<ExperienceOverview />} />
-        <Route path="/experience/challenge-participation" element={<ChallengeOverview />} />
-        <Route path="/experience/:slug" element={<ExperienceDetail />} />
-        <Route path="/challenges/:slug" element={<ChallengeDetail />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <ScrollToTop />
+        <PortfolioRoutes />
+        <ScrollToTop />
       </Suspense>
     </main>
-    <SiteFooter contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
+    {/* Keep the actual route mounted so its state survives the temporary preview. */}
+    {previewPath && <main id="portfolio-tour-preview">
+      <PageSeoEnabled.Provider value={false}>
+        <Suspense fallback={<p className="wrap reading-page meta">Loading portfolio page…</p>}>
+          <PortfolioRoutes previewPath={previewPath} />
+        </Suspense>
+      </PageSeoEnabled.Provider>
+    </main>}
+    <SiteFooter replayTour={replayTour} contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
   </>;
 }
 
@@ -115,9 +130,11 @@ const App = () => {
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <RoutePrefetch />
-        <Navigation miniMeTracking={miniMeTracking} />
-        <PortfolioPages />
-        <PortfolioChatbot />
+        <PortfolioTour>{({ replayTour, previewPath, previewMenu }) => <>
+          <Navigation miniMeTracking={miniMeTracking} previewPath={previewPath} previewMenu={previewMenu} />
+          <PortfolioPages previewPath={previewPath} replayTour={replayTour} />
+          <PortfolioChatbot />
+        </>}</PortfolioTour>
       </BrowserRouter>
   </>;
 };

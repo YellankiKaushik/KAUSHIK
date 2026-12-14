@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 
 const themeKey = "kaushik:appearance";
@@ -69,7 +70,7 @@ export async function checkAmberContrast(page) {
 export async function checkThemeBehavior(browser, root, pages) {
   for (const base of [root, pages]) {
     for (const saved of [null, "dark"]) {
-      const early = await browser.newContext({ colorScheme: "dark" });
+      const early = await returningContext(browser, { colorScheme: "dark" });
       try {
         if (saved) await early.addInitScript(({ key, saved }) => localStorage.setItem(key, saved), { key: themeKey, saved });
         const page = await early.newPage();
@@ -85,7 +86,7 @@ export async function checkThemeBehavior(browser, root, pages) {
     }
   }
 
-  const manual = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce" });
+  const manual = await returningContext(browser, { colorScheme: "dark", reducedMotion: "reduce" });
   try {
     const page = await manual.newPage();
     const other = await manual.newPage();
@@ -130,7 +131,7 @@ export async function checkThemeBehavior(browser, root, pages) {
     await manual.close();
   }
 
-  const unavailable = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const unavailable = await returningContext(browser, { hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   try {
     await unavailable.addInitScript(() => {
       Object.defineProperty(window, "localStorage", { get() { throw new Error("QA storage disabled"); } });

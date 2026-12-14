@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,7 +26,7 @@ const goto = async (page, path, base = root) => {
 const heading = (page, name) => page.getByRole("heading", { level: 1, name, exact: true });
 
 async function checkMobileNavigation(browser, device, viewport, base, theme, { reduced = false, extended = false } = {}) {
-  const context = await browser.newContext({ ...device, viewport, reducedMotion: reduced ? "reduce" : "no-preference" });
+  const context = await returningContext(browser, { ...device, viewport, reducedMotion: reduced ? "reduce" : "no-preference" });
   try {
     await observeComets(context);
     await context.addInitScript(preference => {
@@ -765,7 +766,7 @@ async function checkPortraitFallback(page) {
 }
 
 async function checkNavigationAndLoading(browser) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const context = await returningContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   try {
     const page = await context.newPage();
     await context.addInitScript(() => {
@@ -830,7 +831,7 @@ async function checkNavigationAndLoading(browser) {
     await context.close();
   }
 
-  const failure = await browser.newContext({ reducedMotion: "reduce" });
+  const failure = await returningContext(browser, { reducedMotion: "reduce" });
   try {
     const page = await failure.newPage();
     await page.route("**/assets/ProjectsArchive-*.js", route => route.abort());
@@ -852,7 +853,7 @@ async function checkMaintainedSuite(browser) {
   await checkSignalFixture(browser, root, checkA11y);
   const layouts = ["light", "dark"].flatMap(theme => sizes.map(size => [theme, size]));
   for (const [theme, [width, height]] of layouts) {
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", hasTouch: width <= 768 });
+    const context = await returningContext(browser, { viewport: { width, height }, reducedMotion: "reduce", hasTouch: width <= 768 });
     try {
       await context.addInitScript(preference => localStorage.setItem("kaushik:appearance", preference), theme);
       const page = await context.newPage();
@@ -904,7 +905,7 @@ async function checkMaintainedSuite(browser) {
       await context.close();
     }
   }
-  const motionContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const motionContext = await returningContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   try {
     await motionContext.addInitScript(() => localStorage.setItem("kaushik:appearance", "light"));
     await checkMotionAndCredentials(await motionContext.newPage());
@@ -933,7 +934,7 @@ try {
     try {
       for (const engine of [browser, ...(safari ? [safari] : [])]) {
         for (const [base, width, theme] of [[root, 1440, "light"], [pages, 320, "dark"]]) {
-          const context = await engine.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+          const context = await returningContext(engine, { viewport: { width, height: 900 }, reducedMotion: "reduce" });
           try {
             await context.addInitScript(mode => localStorage.setItem("kaushik:appearance", mode), theme);
             const page = await context.newPage();
@@ -950,7 +951,7 @@ try {
     }
   } else if (process.argv.includes("--project-showcase")) {
     for (const [base, appearance, viewport] of [[root, "light", { width: 1440, height: 900 }], [pages, "dark", { width: 390, height: 844 }]]) {
-      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 600, reducedMotion: "reduce" });
+      const context = await returningContext(browser, { viewport, hasTouch: viewport.width < 600, reducedMotion: "reduce" });
       try {
         await context.addInitScript(theme => localStorage.setItem("kaushik:appearance", theme), appearance);
         const page = await context.newPage();

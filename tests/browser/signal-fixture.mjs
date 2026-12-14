@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 import { build } from "vite";
 
@@ -34,7 +35,7 @@ export async function checkSignalFixture(browser, root, checkA11y) {
     }],
   });
   const files = new Map(output.output.map(file => [file.fileName, file.type === "asset" ? file.source : file.code]));
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+  const context = await returningContext(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
   try {
     await context.addInitScript(() => localStorage.setItem("kaushik:appearance", "light"));
     await context.route(url => url.origin === root.origin, route => {

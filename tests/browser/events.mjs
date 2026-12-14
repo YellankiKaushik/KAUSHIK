@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -19,7 +20,7 @@ const goto = async (page, base, path) => assert.ok((await page.goto(new URL(path
 const layout = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
 async function checkInteraction(browser) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const context = await returningContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -92,7 +93,7 @@ async function checkInteraction(browser) {
 }
 
 async function checkRoutes(browser, base) {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const context = await returningContext(browser, { reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -122,7 +123,7 @@ async function checkRoutes(browser, base) {
 
 async function checkVisual(browser, widths) {
   for (const width of widths) for (const theme of ["light", "dark"]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const context = await returningContext(browser, { viewport: { width, height: 900 }, reducedMotion: "reduce" });
     await context.addInitScript(theme => localStorage.setItem("kaushik:appearance", theme), theme);
     const page = await context.newPage();
     for (const [path, name, scope] of [

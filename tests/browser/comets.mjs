@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 
 const selector = ".golden-comet-background";
@@ -40,7 +41,7 @@ async function expectStopped(page) {
 }
 
 export async function checkCometBehavior(browser, root, pages) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const context = await returningContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   try {
     await observeComets(context);
     await context.addInitScript(() => {
@@ -138,7 +139,7 @@ export async function checkCometBehavior(browser, root, pages) {
     await context.close();
   }
 
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+  const mobile = await returningContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
   try {
     await observeComets(mobile);
     await mobile.addInitScript(key => {
@@ -161,7 +162,7 @@ export async function checkCometBehavior(browser, root, pages) {
     await mobile.close();
   }
 
-  const unsupported = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const unsupported = await returningContext(browser, { viewport: { width: 1440, height: 900 } });
   try {
     await unsupported.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;

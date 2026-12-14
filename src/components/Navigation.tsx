@@ -19,8 +19,12 @@ const sections = [
   { id: "achievements", label: "Achievements", navLabel: "Achievements" },
   { id: "contact", label: "Get in Touch", navLabel: "Contact" },
 ];
-export default function Navigation({ miniMeTracking }: { miniMeTracking: MiniMeTracking }) {
-  const { pathname, hash } = useLocation();
+type NavigationProps = { miniMeTracking: MiniMeTracking; previewMenu?: boolean; previewPath?: string };
+
+export default function Navigation({ miniMeTracking, previewMenu, previewPath }: NavigationProps) {
+  const location = useLocation();
+  const pathname = previewPath ?? location.pathname;
+  const hash = previewPath ? "" : location.hash;
   const menu = useRef<HTMLDetailsElement>(null);
   const header = useRef<HTMLElement>(null);
   const capsule = useRef<HTMLUListElement>(null);
@@ -48,19 +52,34 @@ export default function Navigation({ miniMeTracking }: { miniMeTracking: MiniMeT
   }, [active, pathname]);
 
   useEffect(() => close(), [pathname, hash]);
+  useLayoutEffect(() => {
+    const details = menu.current;
+    if (!previewMenu || !details) return;
+    const desktop = window.matchMedia("(min-width: 79rem)");
+    const wasOpen = details.open;
+    const sync = () => { details.open = !desktop.matches; };
+    sync();
+    desktop.addEventListener("change", sync);
+    return () => {
+      desktop.removeEventListener("change", sync);
+      details.open = wasOpen && !desktop.matches;
+    };
+  }, [previewMenu]);
   useEffect(() => {
     // A tap can blur the summary before the link receives its click.
     const dismiss = (event: Event) => {
-      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) close();
+      if (menu.current?.open && !menu.current.hasAttribute("data-tour-menu-preview") &&
+        event.target instanceof Node && !menu.current.contains(event.target)) close();
     };
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
     const desktop = window.matchMedia("(min-width: 79rem)");
-    desktop.addEventListener("change", close);
+    const closeOnResize = () => { if (!menu.current?.hasAttribute("data-tour-menu-preview")) close(); };
+    desktop.addEventListener("change", closeOnResize);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
-      desktop.removeEventListener("change", close);
+      desktop.removeEventListener("change", closeOnResize);
     };
   }, []);
 
@@ -119,20 +138,20 @@ export default function Navigation({ miniMeTracking }: { miniMeTracking: MiniMeT
         onClick={event => { jumpAgain("home", event); trackEvent("nav_logo_click", { label: "KY" }); }}>
         <span className="monogram" aria-hidden="true">KY</span><span className="brand-name">Kaushik Yellanki</span>
       </Link>
-      <ul className="nav-links golden-surface" ref={capsule}>{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
-      <details className="nav-menu" ref={menu} onKeyDown={e => {
+      <ul className="nav-links golden-surface" ref={capsule} data-tour-target="desktop-navigation">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
+      <details className="nav-menu" ref={menu} data-tour-menu-preview={previewMenu || undefined} onKeyDown={e => {
         if (e.key === "Escape" && menu.current?.open) {
           e.preventDefault();
           close();
           menu.current.querySelector("summary")?.focus({ preventScroll: true });
         }
       }}>
-        <summary className="menu-trigger golden-surface"><Menu size={18} aria-hidden="true" />Menu</summary>
+        <summary className="menu-trigger golden-surface" data-tour-target="menu-trigger"><Menu size={18} aria-hidden="true" />Menu</summary>
         <ul className="menu-list">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
       </details>
       <div className="nav-utilities">
         <ThemeSelector miniMeTracking={miniMeTracking} />
-        <Link className="pub-link golden-surface" to="/newsletter" onClick={close} aria-label="Signal Daily"
+        <Link className="pub-link golden-surface" to="/newsletter" onClick={close} aria-label="Signal Daily" data-tour-target="signal"
           aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
           <Newspaper size={16} aria-hidden="true" /> <span>Signal Daily</span>
         </Link>

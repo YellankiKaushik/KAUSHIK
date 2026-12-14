@@ -1,4 +1,4 @@
-import { lazy, useEffect } from "react";
+import { lazy } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { eventCatalog } from "@/data/eventCatalog";
@@ -10,7 +10,7 @@ import { DetailLayout } from "@/components/DetailContent";
 import EngineeringWorkflow from "@/components/EngineeringWorkflow";
 import ProjectScreenshotFigure from "@/components/ProjectScreenshotFigure";
 import { trackEvent } from "@/utils/analytics";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
 import "./projects.css";
 
@@ -68,9 +68,8 @@ export default function ProjectDetail() {
   const fromArchive = state?.fromProjectArchive === true;
   const archiveSearch = fromArchive && typeof state.archiveSearch === "string" && state.archiveSearch.startsWith("?") ? state.archiveSearch : "";
   const project = slug ? bySlug.get(slug) : undefined;
-  useEffect(() => {
-    if (project) setPageSeo(`${project.title} | Kaushik Yellanki`, project.description, project.limited ? null : `/project/${project.slug}`);
-  }, [project]);
+  usePageSeo(project && `${project.title} | Kaushik Yellanki`, project?.description,
+    project && !project.limited ? `/project/${project.slug}` : null);
 
   if (!project) return <NotFound title="Project not found" to="/projects" label="All Projects" />;
   const Narrative = narratives.get(project.slug);
