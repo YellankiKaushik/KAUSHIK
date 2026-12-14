@@ -11,7 +11,7 @@ export default function ProjectsSection() {
       {featuredProjects.map(project => <ProjectCard key={project.slug} project={project} />)}
     </div>
     <div className="projects-more">
-      <Link className="action golden-surface" to="/projects">Explore More of My Work <ArrowRight size={18} aria-hidden="true" /></Link>
+      <Link className="action golden-surface" to="/projects" data-tour-target="more-work">Explore More of My Work <ArrowRight size={18} aria-hidden="true" /></Link>
     </div>
   </div>;
 }

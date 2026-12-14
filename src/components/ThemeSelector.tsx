@@ -15,12 +15,12 @@ export default function ThemeSelector({ miniMeTracking }: { miniMeTracking: Mini
 
   return (
     <>
-      <button type="button" className="theme-trigger golden-surface" role="switch" aria-label="Dark mode"
+      <button type="button" className="theme-trigger golden-surface" role="switch" aria-label="Dark mode" data-tour-target="theme"
         aria-checked={dark} title={dark ? "Switch to light mode" : "Switch to dark mode"}
         onClick={() => chooseAppearance(dark ? "light" : "dark")}>
         <ThemeIcon size={18} aria-hidden="true" />
       </button>
-      <button type="button" className="minime-control golden-surface" aria-label={motionLabel} title={motionLabel}
+      <button type="button" className="minime-control golden-surface" aria-label={motionLabel} title={motionLabel} data-tour-target="minime"
         aria-disabled={unavailable || undefined} onClick={toggle}>
         <MotionIcon size={16} aria-hidden="true" />
       </button>

@@ -74,6 +74,8 @@
   padding-block-start: .45rem;
   border-block-start: 1px solid var(--line);
 }
+.site-footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1rem; }
+.site-footer-actions button { min-height: 44px; }
 @media (max-width: 19rem) {
   .site-footer-nav { grid-template-columns: minmax(0, 1fr); }
 }

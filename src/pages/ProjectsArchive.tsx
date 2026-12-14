@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { ArrowLeft, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import ProjectCard from "@/components/ProjectCard";
 import { projectCatalog } from "@/data/projectCatalog";
 import { buildDiscovery, discoveryGroups, filterGroups, projectSorts, type FilterGroup } from "@/utils/projectDiscovery";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import "./projects.css";
 
 const summary = "Explore engineering case studies across AI, full-stack applications, developer tools, and competition builds.";
@@ -32,9 +32,7 @@ export default function ProjectsArchive() {
     searchInput.current?.focus({ preventScroll: true });
   };
 
-  useEffect(() => {
-    setPageSeo("All Projects | Kaushik Yellanki", summary, "/projects");
-  }, []);
+  usePageSeo("All Projects | Kaushik Yellanki", summary, "/projects");
 
   return (
     <div className="wrap project-archive">

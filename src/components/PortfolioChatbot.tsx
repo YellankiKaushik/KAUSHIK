@@ -315,6 +315,7 @@ const PortfolioChatbot = () => {
       <button
         type="button"
         ref={launcherRef}
+        data-tour-target="assistant"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={isOpen ? "portfolio-assistant" : undefined}

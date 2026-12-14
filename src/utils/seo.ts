@@ -1,4 +1,16 @@
+import { createContext, useContext, useEffect } from "react";
+
 const portfolioOrigin = "https://kaaush.vercel.app";
+
+// A temporary route preview does not represent the visitor's URL.
+export const PageSeoEnabled = createContext(true);
+
+export function usePageSeo(title: string | undefined, description = "", canonicalPath?: string | null) {
+  const enabled = useContext(PageSeoEnabled);
+  useEffect(() => {
+    if (enabled && title) setPageSeo(title, description, canonicalPath);
+  }, [canonicalPath, description, enabled, title]);
+}
 
 export const setPageSeo = (
   title: string,

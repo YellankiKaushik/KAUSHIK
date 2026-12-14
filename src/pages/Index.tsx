@@ -7,17 +7,12 @@ import ProjectsSection from "@/components/ProjectsSection";
 import CertificationsSection from "@/components/CertificationsSection";
 import SkillsSection from "@/components/SkillsSection";
 import AchievementsSection from "@/components/AchievementsSection";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import { publicProfile } from "@/data/publicProfile";
 import { eventSectionTitle } from "@/data/eventTypes";
 
 const Index = () => {
-  useEffect(() => {
-    setPageSeo(
-      publicProfile.homepageTitle,
-      publicProfile.description
-    );
-  }, []);
+  usePageSeo(publicProfile.homepageTitle, publicProfile.description);
 
   useEffect(() => {
     const targets = document.querySelectorAll(

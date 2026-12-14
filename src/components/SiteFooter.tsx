@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Compass } from "lucide-react";
 import { Link } from "react-router-dom";
 import GetInTouchSection from "@/components/GetInTouchSection";
 import { publicProfile } from "@/data/publicProfile";
@@ -52,7 +52,7 @@ function trackProfile(label: keyof typeof profileEvents, contact?: FooterContact
   }
 }
 
-export default function SiteFooter({ contact }: { contact?: FooterContact }) {
+export default function SiteFooter({ contact, replayTour }: { contact?: FooterContact; replayTour?: (trigger: HTMLElement) => void }) {
   return <footer className="site-footer">
     <div className="wrap site-footer-content">
       {contact && <GetInTouchSection expanded={contact === "full"} />}
@@ -78,7 +78,12 @@ export default function SiteFooter({ contact }: { contact?: FooterContact }) {
       </div>
       <div className="site-footer-bottom">
         <p className="meta">© {new Date().getFullYear()} Kaushik Yellanki</p>
-        <button type="button" className="text-link" onClick={backToTop}>Back to Top <ArrowUp size={16} aria-hidden="true" /></button>
+        <div className="site-footer-actions">
+          {replayTour && <button type="button" className="text-link" onClick={event => replayTour(event.currentTarget)}>
+            <Compass size={16} aria-hidden="true" /> Replay portfolio tour
+          </button>}
+          <button type="button" className="text-link" onClick={backToTop}>Back to Top <ArrowUp size={16} aria-hidden="true" /></button>
+        </div>
       </div>
     </div>
   </footer>;

@@ -19,11 +19,11 @@ export default function HeroSection() {
       <HeroIntro />
       <p className="hero-intro">{publicProfile.introduction}</p>
       <div className="actions">
-        <Link className="action golden-surface" to="/#projects">Explore my work <ArrowDown size={16} aria-hidden="true" /></Link>
+        <Link className="action golden-surface" to="/#projects" data-tour-target="explore-work">Explore my work <ArrowDown size={16} aria-hidden="true" /></Link>
         <Link className="quiet-action golden-surface" to="/#contact">Get in touch <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className="hero-utilities">
-        <nav className="socials" aria-label="My profiles and email">
+        <nav className="socials" aria-label="My profiles and email" data-tour-target="profiles">
           {profiles.map(({ Icon, label, url, event, destination }) => (
             <a className="social-link golden-surface" href={url} key={label} target={url.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer"
               onClick={() => trackEvent(event, { location: "hero", destination })}>

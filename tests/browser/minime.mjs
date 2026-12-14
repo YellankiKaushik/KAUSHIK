@@ -1,3 +1,4 @@
+import { returningContext } from "./returning-visitor.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -32,7 +33,7 @@ function askFocus(context) {
 }
 
 async function checkMounted(browser, url, { extensive = false } = {}) {
-  const context = await browser.newContext({ viewport });
+  const context = await returningContext(browser, { viewport });
   try {
     await askFocus(context);
     await observeComets(context);
@@ -304,7 +305,7 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
 }
 
 async function checkNoSprite(browser, url, options = {}) {
-  const context = await browser.newContext(options);
+  const context = await returningContext(browser, options);
   try {
     const page = await context.newPage();
     const requests = [];
@@ -321,7 +322,8 @@ async function checkNoSprite(browser, url, options = {}) {
 }
 
 async function checkFailedAtlas(browser) {
-  const page = await browser.newPage({ viewport });
+  const context = await returningContext(browser, { viewport });
+  const page = await context.newPage();
   try {
     const atlas = "**/minime-idle-walk-*.webp";
     await page.route(atlas, route => route.abort());
@@ -339,12 +341,12 @@ async function checkFailedAtlas(browser) {
     await sprite.waitFor();
     assert.equal(await sprite.count(), 1);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
 async function checkHybrid(browser) {
-  const context = await browser.newContext({ viewport, hasTouch: true });
+  const context = await returningContext(browser, { viewport, hasTouch: true });
   try {
     // Model adding and removing a mouse while the browser's real touch input remains enabled.
     await context.addInitScript(() => {
@@ -385,7 +387,7 @@ async function checkHybrid(browser) {
 }
 
 async function checkPreference(browser) {
-  const context = await browser.newContext({ viewport });
+  const context = await returningContext(browser, { viewport });
   try {
     const page = await context.newPage();
     const sibling = await context.newPage();
@@ -426,7 +428,7 @@ async function checkPreference(browser) {
     await context.close();
   }
 
-  const blocked = await browser.newContext({ viewport });
+  const blocked = await returningContext(browser, { viewport });
   try {
     await blocked.addInitScript(() => {
       Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Storage blocked", "SecurityError"); } });
@@ -443,7 +445,7 @@ async function checkPreference(browser) {
 }
 
 async function checkPauseDuringLoad(browser) {
-  const context = await browser.newContext({ viewport });
+  const context = await returningContext(browser, { viewport });
   try {
     const page = await context.newPage();
     let release;

@@ -64,6 +64,7 @@ jobs:
             done
             curl --fail --silent --show-error "$endpoint" --output /dev/null
           done
+          node tests/browser/tour.mjs
           node tests/browser/run.mjs
           node tests/browser/minime.mjs
           node tests/browser/events.mjs
