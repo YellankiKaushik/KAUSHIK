@@ -1,6 +1,6 @@
 # Professional experience
 
-## Phase 06 chronology
+## Experience inventory
 
 | Experience | Engagement | Period |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 
 ## Project attribution
 
-My UptoSkills assignment focused on answer validation and detection. The separate assessment engineering records do not establish affiliation with that assignment. My Tech Saksham role was project work with supplied code and guidance. I submitted BuildSpec Agent as my Kaggle capstone.
+The [UptoSkills record](experience/uptoskills-ai-research.md) owns the assignment scope and its boundary with the assessment engineering records. The [Tech Saksham record](experience/edunet-ai-engineer.md) and the [Kaggle training record](experience/kaggle-ai-agents-intensive-2026.md) own program attribution and deliverables.
 
 - [AI Diagnosis Prediction System](projects/ai-diagnosis-prediction-system.md)
 - [BuildSpec Agent](projects/buildspec-agent.md)
