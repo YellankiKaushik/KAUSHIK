@@ -8,7 +8,7 @@ project:kaushik-portfolio · Personal
 
 ## 02. Executive Summary
 
-A dual-hosted portfolio with engineering case studies, a newsletter reader, and a local-first assistant with optional server-side enhancement.
+A portfolio with engineering case studies, a newsletter reader, and a browser-local assistant grounded in public portfolio records. Vercel is the primary host and the client also supports a GitHub Pages build.
 
 <a id="03-origin-and-motivation"></a>
 
@@ -30,7 +30,9 @@ The portfolio groups project evidence, technical case studies, professional hist
 
 ### Architecture
 
-A React and Vite SPA loads reading routes lazily and ships to both a root host and a GitHub Pages base path. The assistant’s optional rewrite runs behind a separate Vercel function.
+A React and Vite SPA loads reading routes lazily and supports a root deployment and a GitHub Pages base path. The assistant composes answers from approved public records in the browser. The Vercel compatibility endpoint returns the local answer by default.
+
+Optional evidence selection requires an injected shared admission store. The deployed handler lacks that store.
 
 ## 10. Technology Stack and Selection Rationale
 
@@ -86,7 +88,8 @@ Route metadata is updated client-side. Project publication and media permissions
 
 ## 24. Supporting Evidence and Links
 
-- [Source](https://github.com/YellankiKaushik/KAUSHIK)
+- [Public portfolio](https://kaaush.vercel.app/)
+- The public case study documents the implementation. Repository access is managed separately.
 
 <a id="25-media-assets"></a>
 
