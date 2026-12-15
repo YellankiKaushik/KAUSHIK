@@ -543,16 +543,13 @@ async function checkProjectDiscovery(page, base) {
 
 async function checkAssistant(page, base) {
   await goto(page, "", base);
-  const expectChatApi = base.pathname === "/" && process.env.VITE_PORTFOLIO_CHAT_API === "enabled";
-  let requests = 0;
-  let requestBody;
-  let releaseResponse;
-  const pending = new Promise(resolve => { releaseResponse = resolve; });
-  await page.route("**/api/portfolio-chat", async route => {
-    requests += 1;
-    requestBody = route.request().postDataJSON();
-    await pending;
-    await route.fulfill({ status: 503, json: { error: "QA fixture" } });
+  const inferenceRequests = [];
+  const transmittedCanaries = [];
+  const canary = "QA_VISITOR_CANARY_202612";
+  page.on("request", req => {
+    const url = new URL(req.url());
+    if (url.pathname === "/api/portfolio-chat" || /openrouter|openai|anthropic/.test(url.hostname)) inferenceRequests.push(url.pathname);
+    if (req.url().includes(canary) || req.postData()?.includes(canary)) transmittedCanaries.push(url.pathname);
   });
   const launcher = page.locator(".chat-trigger");
   await launcher.press("Enter");
@@ -563,22 +560,20 @@ async function checkAssistant(page, base) {
   await input.fill("What is Kaushik's email address?");
   await input.press("Enter");
   await dialog.getByRole("log").getByText(/kaushikyellanki@gmail\.com/).waitFor();
-  assert.equal(requests, 0);
-  try {
-    await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
-    await dialog.locator(".chat-message").last().filter({ hasText: /AGROGUIA/ }).waitFor();
-    if (expectChatApi) {
-      await input.and(page.locator(":disabled")).waitFor();
-    }
-  } finally {
-    releaseResponse();
-  }
-  await page.waitForFunction(() => {
-    const messages = document.querySelectorAll(".chat-message");
-    return messages.length >= 5 && messages[messages.length - 1].textContent.includes("Kaushik");
-  });
-  assert.equal(requests, expectChatApi ? 1 : 0);
-  if (expectChatApi) assert.deepEqual(requestBody, { message: "Recruiter summary of Kaushik" });
+  assert.deepEqual(inferenceRequests, []);
+  await dialog.getByRole("button", { name: "Recruiter summary of Kaushik" }).click();
+  await dialog.locator(".chat-message").last().filter({ hasText: /AGROGUIA/ }).waitFor();
+  await input.fill("Explain Hazlo's architecture " + canary);
+  await input.press("Enter");
+  const architectureHref = new URL("project/hazlo#architecture", base).pathname + "#architecture";
+  const latestAnswer = dialog.locator(".chat-message").last();
+  await latestAnswer.filter({ hasText: /immutable entry snapshot/i }).waitFor();
+  const sources = latestAnswer.getByRole("list", { name: "Public sources" });
+  await sources.getByRole("link", { name: "Architecture" }).and(page.locator(`a[href="${architectureHref}"]`)).waitFor();
+  await dialog.getByRole("button", { name: "Clear conversation" }).click();
+  assert.equal(await dialog.locator(".chat-message").count(), 1);
+  assert.deepEqual(inferenceRequests, []);
+  assert.deepEqual(transmittedCanaries, []);
   await input.and(page.locator(":enabled")).waitFor();
   assert.equal(await input.isEnabled(), true);
   if (base.pathname !== "/") {
@@ -917,7 +912,17 @@ async function checkMaintainedSuite(browser) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  if (process.argv.includes("--motion-controls")) {
+  if (process.argv.includes("--assistant")) {
+    for (const [base, width, height] of [[root, 1440, 900], [pages, 390, 844]]) {
+      for (const theme of ["light", "dark"]) {
+        const context = await returningContext(browser, { viewport: { width, height }, reducedMotion: "reduce", hasTouch: width < 600 });
+        try {
+          await context.addInitScript(mode => localStorage.setItem("kaushik:appearance", mode), theme);
+          await checkAssistant(await context.newPage(), base);
+        } finally { await context.close(); }
+      }
+    }
+  } else if (process.argv.includes("--motion-controls")) {
     await checkCometBehavior(browser, root, pages);
     if (existsSync(webkit.executablePath())) {
       const safari = await webkit.launch();

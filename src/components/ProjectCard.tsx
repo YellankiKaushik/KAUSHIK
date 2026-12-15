@@ -10,7 +10,6 @@ export default function ProjectCard({ project, archiveSearch }: { project: Proje
   const eventDetails = {
     location: archive ? "projects_archive" : "projects_section",
     project_slug: project.slug,
-    project_title: project.title,
   };
   const source = project.references?.find(reference => reference.kind === "source");
   const demo = project.references?.find(reference => reference.kind === "demo");

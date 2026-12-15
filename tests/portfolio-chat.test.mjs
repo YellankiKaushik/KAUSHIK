@@ -77,6 +77,15 @@ const providerReply = () => Response.json({ choices: [{
   message: { content: '{"evidenceIds":["collection:projects:summary"]}' },
 }] });
 
+test("compatibility endpoint rejects cross-site browser traffic and prevents caching", async () => {
+  const blocked = await request(example, "POST", { "content-type": "application/json", "sec-fetch-site": "cross-site" });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers["Cache-Control"], "no-store");
+  const compatible = await request(example, "POST", { "content-type": "application/json" }, "192.0.2.222");
+  assert.equal(compatible.status, 200);
+  assert.equal(compatible.headers["Cache-Control"], "no-store");
+});
+
 test("default handler cannot spend with a key and trusted address but no shared store", async t => {
   const { fetchMock } = withProvider(t, providerReply, true, true);
   const result = await request(example);

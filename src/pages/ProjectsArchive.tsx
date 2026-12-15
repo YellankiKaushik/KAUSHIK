@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { ArrowLeft, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import ProjectCard from "@/components/ProjectCard";
+import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
+import { trackEvent } from "@/utils/analytics";
 import { projectCatalog } from "@/data/projectCatalog";
 import { buildDiscovery, discoveryGroups, filterGroups, projectSorts, type FilterGroup } from "@/utils/projectDiscovery";
 import { usePageSeo } from "@/utils/seo";
@@ -14,6 +16,7 @@ export default function ProjectsArchive() {
   const [params, setParams] = useSearchParams();
   const { search } = useLocation();
   const searchInput = useRef<HTMLInputElement>(null);
+  const measureSearch = useSearchMeasurement("project_archive_search");
   const { query, active, sort, projects } = discovery.search(params);
   const canReset = Boolean(query || active.length || sort !== "featured");
 
@@ -25,9 +28,12 @@ export default function ProjectsArchive() {
   };
   const toggle = (group: FilterGroup, key: string) => {
     const keys = active.filter(option => option.group === group).map(option => option.key);
+    trackEvent("project_archive_filter", { action: keys.includes(key) ? "remove" : "apply", filter_group: group });
     update(group, keys.includes(key) ? keys.filter(value => value !== key) : [...keys, key]);
   };
   const reset = () => {
+    if (query) measureSearch(false);
+    trackEvent("project_archive_filter", { action: "reset" });
     setParams({});
     searchInput.current?.focus({ preventScroll: true });
   };
@@ -42,15 +48,22 @@ export default function ProjectsArchive() {
         <p className="copy">{summary}</p>
       </header>
       <section className="project-discovery" aria-label="Project discovery">
-        <form role="search" className="project-search" onSubmit={event => event.preventDefault()}>
+        <form role="search" className="project-search" data-clarity-mask="true" onSubmit={event => event.preventDefault()}>
           <label htmlFor="project-query">Search projects</label>
           <div className="project-search-field"><Search size={18} aria-hidden="true" />
             <input ref={searchInput} id="project-query" type="search" value={query} maxLength={160}
-              onChange={event => update("q", [event.target.value], true)} placeholder="Project, technology, or event" />
+              onChange={event => {
+                const value = event.target.value;
+                measureSearch(Boolean(value.trim()));
+                update("q", [value], true);
+              }} placeholder="Project, technology, or event" />
           </div>
         </form>
         <label className="project-sort" htmlFor="project-sort">Sort by
-          <select id="project-sort" value={sort} onChange={event => update("sort", event.target.value === "featured" ? [] : [event.target.value])}>
+          <select id="project-sort" value={sort} onChange={event => {
+            trackEvent("project_archive_filter", { action: "apply", filter_group: "sort" });
+            update("sort", event.target.value === "featured" ? [] : [event.target.value]);
+          }}>
             {Object.entries(projectSorts).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
         </label>

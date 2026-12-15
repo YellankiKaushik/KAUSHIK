@@ -105,9 +105,22 @@ test("published excerpt text and anchors come only from allowlisted case study a
       assert.equal(record.entityId, entity.id);
       assert.ok(eligibleExcerpt(record.approvedExcerpt), record.id);
       if (!collection || record.id.endsWith(":summary")) continue;
-      const chapter = (source.sections ?? source).find(item => item.id === record.id.split(":").at(-1));
+      if (record.section === "technology-stack" || record.section === "event-facts") {
+        assert.equal(record.sourceReference, `src/data/${entity.kind === "project" ? "projectCatalog" : "eventCatalog"}.ts:${entity.slug}`);
+        assert.equal(record.publicRoute, entity.route);
+        const item = (entity.kind === "project" ? portfolioKnowledge.projects : portfolioKnowledge.events).find(item => item.slug === entity.slug);
+        assert.ok(record.approvedExcerpt.includes(item.title));
+        continue;
+      }
+      if (record.sourceReference.startsWith("src/data/projectWorkflows.ts:")) {
+        assert.equal(record.publicRoute, entity.route);
+        assert.match(record.approvedExcerpt, /^1\. /);
+        continue;
+      }
+      const chapter = (source.sections ?? source).find(item => item.id === record.section);
       assert.ok(chapter);
-      assert.equal(record.approvedExcerpt, (chapter.paragraphs ?? chapter.items)[0].trim());
+      assert.ok([...(chapter.paragraphs ?? []), ...(chapter.items ?? []), ...(chapter.steps ?? [])]
+        .some(value => value.trim() === record.approvedExcerpt));
       assert.equal(record.publicRoute, entity.route + "#" + chapter.id);
     }
   }
@@ -123,7 +136,8 @@ test("invalid, conflicting and private records cannot cross provider evidence se
   const conflicting = { ...record, verification: "unreviewed", approvedExcerpt: "Contradictory synthetic draft." };
   assert.equal(providerEvidence(conflicting), undefined);
   assert.equal(providerEvidence({ ...conflicting, verification: "approved", classification: "internal" }), undefined);
-  for (const text of ["unpublished dossier", "person@example.test", "TOKEN: synthetic", "https://unapproved.example.test"]) {
+  for (const text of ["unpublished dossier", "person@example.test", "TOKEN: synthetic", "https://unapproved.example.test",
+    "-----BEGIN PRIVATE KEY-----", "xoxb-fixture-12345678", "Cred\u200bential fixture"]) {
     assert.equal(eligibleExcerpt(text), false);
   }
 });

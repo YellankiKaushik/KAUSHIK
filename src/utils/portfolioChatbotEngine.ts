@@ -4,12 +4,13 @@ import { getChallengeProofLink } from "../data/challenges.js";
 import newsletters from "../data/newsletters.json" with { type: "json" };
 import challengeNarratives from "../data/challengeNarratives.json" with { type: "json" };
 import { projectTaxonomy } from "../data/projectTaxonomy.js";
-import { findAssistantEntity, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
-import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, selectDetail } from "./portfolioKnowledgeRetrieval.js";
+import { assistantEntities, findApprovedEvidence, findAssistantEntity, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
+import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, searchPublishedEvidence, selectDetail, siteEvidence } from "./portfolioKnowledgeRetrieval.js";
 
 export type ChatbotAnswer = {
   content: string;
   contextId?: string;
+  priorContextId?: string;
   evidenceIds?: readonly string[];
   category:
     | "identity"
@@ -27,12 +28,32 @@ export type ChatbotAnswer = {
     | "refusal"
     | "fallback";
 };
+export type ChatCitation = { route: string; label: string };
+export function answerCitations(answer: ChatbotAnswer): ChatCitation[] {
+  const links = new Map<string, ChatCitation>();
+  for (const id of answer.evidenceIds ?? []) {
+    const record = findApprovedEvidence(id);
+    if (record && !links.has(record.publicRoute)) {
+      links.set(record.publicRoute, { route: record.publicRoute, label: record.knowledgeCategory ?? "Public portfolio record" });
+    }
+  }
+  const categoryRoutes: Partial<Record<ChatbotAnswer["category"], string>> = {
+    identity: "/#home", contact: "/#contact", skills: "/#skills", education: "/#education", certifications: "/#certifications",
+    achievements: "/#achievements", writing: "/writing", events: "/events", experience: "/experience", projects: "/projects",
+    challenges: "/experience/challenge-participation",
+  };
+  const route = categoryRoutes[answer.category];
+  if (route && !links.size && (answer.category !== "writing" || !answer.content.includes("/newsletter"))) {
+    links.set(route, { route, label: "Portfolio source" });
+  }
+  return [...links.values()].slice(0, 8);
+}
 
 const refusalResponse =
   "I can answer questions about Kaushik's portfolio, projects, skills, experience, challenge participation, events, writing, and contact links. That information is not listed in the portfolio, so I do not want to guess.";
 
 const fallbackResponse =
-  'I can help with Kaushik\'s projects, skills, experience, challenge participation, education, certifications, achievements, writing, and contact links. Try asking "Recruiter summary of Kaushik" or "Can he build under deadlines?"';
+  'I can help with Kaushik\'s public portfolio, including projects, skills, experience, education, writing, and contact links. I did not find supporting evidence for that question.';
 
 const normalizeQuestion = (question: string) =>
   question
@@ -72,6 +93,12 @@ const answerProjectDetail = (
 
 const answerProjects = (question: string): ChatbotAnswer => {
   const visibleProjects = portfolioKnowledge.featuredProjects;
+
+  if (/\b(?:all projects|every project|complete list of projects|full list of projects)\b/.test(question)) return {
+    category: "projects",
+    content: [`${portfolioKnowledge.projects.length} published projects. Browse /projects.`,
+      ...portfolioKnowledge.projects.map(item => `${item.title} — /project/${item.slug}`)].join("\n"),
+  };
 
   const isAiFocused = hasAny(question, ["strongest", "ai project", "ai roles"]);
   const isFullStackFocused = hasAny(question, ["full stack", "full-stack"]);
@@ -215,7 +242,7 @@ const answerCertifications = (question: string): ChatbotAnswer => {
     category: "certifications",
     content: `Credentials and learning records include: ${certifications
       .map((certification) => `${certification.title} (${certification.issuer}, ${certification.kind})`)
-      .join("; ")}.${suffix}`,
+      .join("; ")}. See /#certifications.${suffix}`,
   };
 };
 
@@ -246,6 +273,7 @@ const answerEvents = (event?: (typeof portfolioKnowledge.events)[number]): Chatb
 
 const answerContact = (): ChatbotAnswer => ({
   category: "contact",
+  evidenceIds: ["collection:contact:profiles:summary"],
   content: `You can contact or view Kaushik here: Email: ${portfolioKnowledge.contact.email}. GitHub: ${portfolioKnowledge.contact.github}. LinkedIn: ${portfolioKnowledge.contact.linkedIn}. Medium: ${portfolioKnowledge.contact.medium}. Dev.to: ${portfolioKnowledge.contact.devTo}.`,
 });
 
@@ -371,6 +399,14 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
   }
   if (kind === "project") {
     const project = getProjectBySlug(slug);
+    if (/\b(?:recognition|recognized|showcased|showcase)\b/.test(question) && !officialOutcome.test(question)) {
+      const routes = new Set([route, ...relations().map(item => item.route)]);
+      const milestones = portfolioKnowledge.achievements.filter(item => routes.has(item.related.to) &&
+        (item.related.to === route || item.title.toLowerCase().includes(title.toLowerCase())));
+      if (milestones.length) return evidence({ category, content: milestones.map(item =>
+        `${item.title} (${item.category}, ${item.year}). ${item.description} See /#achievements and ${route}.`).join("\n") },
+        milestones.flatMap(item => findApprovedEvidence(`collection:achievements:${item.id}:summary`) ?? []));
+    }
     if (/\b(?:retired|archived|maintained|still active|status)\b/.test(question)) {
       const origin = entity.evidence.find(record => record.id.endsWith(":origin") &&
         /\b(?:retired|archived)\b/.test(record.approvedExcerpt));
@@ -481,14 +517,20 @@ function answerResolvedQuestion(question: string, contextId?: string, priorId?: 
 
   const selected = entities.slice(0, 3);
   if (compare) {
+    const names = selected.flatMap(entity => [entity.title, entity.slug, ...entity.aliases])
+      .map(normalizeRetrievalText).filter(Boolean).sort((a, b) => b.length - a.length);
+    const requestedDetails = names.reduce((input, name) => input.split(` ${name} `).join(" "), ` ${question} `).trim();
     const rows = selected.map(entity => {
-      const records = selectDetail(entity, question, true);
-      const excerpt = records[0];
+      const records = selectDetail(entity, requestedDetails, true);
+      const excerpt = records[0] ?? (!result.technical && !result.outcome
+        ? findApprovedEvidence(entity.id + ":summary") : undefined);
       if (!excerpt) return { text: entity.title + " (" + entity.route + "). That comparison detail is not documented in the available evidence." };
       return { excerpt, text: entity.title + " (" + entity.route + "). " + formatEvidence([excerpt]) };
     });
     return {
-      category: "projects",
+      category: selected.every(entity => entity.kind === "experience") ? "experience" : "projects",
+      contextId: selected.at(-1)?.id,
+      priorContextId: selected.at(-2)?.id,
       content: rows.map(row => row.text).join("\n"),
       evidenceIds: rows.flatMap(row => row.excerpt ? [row.excerpt.id] : []),
     };
@@ -496,13 +538,28 @@ function answerResolvedQuestion(question: string, contextId?: string, priorId?: 
   const answers = selected.map(entity => answerEntity(entity, question, result));
   return {
     category: answers[0].category,
-    content: answers.map(answer => answer.content).join("\n").slice(0, 3600),
+    content: answers.map(answer => answer.content).join("\n"),
     evidenceIds: answers.flatMap(answer => answer.evidenceIds ?? []),
   };
 }
 
 
+function answerPublishedPassages(question: string): ChatbotAnswer | undefined {
+  const ranked = searchPublishedEvidence(question);
+  if (!ranked.length) return;
+  return {
+    category: ranked[0].entityType === "event" ? "events" : ranked[0].entityType === "experience" ? "experience"
+      : ranked[0].entityType === "collection" ? "writing" : "projects",
+    content: "Relevant published passages\n" + ranked.map(record => {
+      const entry = findAssistantEntity(record.entityId);
+      return `${entry ? entry.title + " - " : ""}${formatEvidence([record])}`;
+    }).join("\n"),
+    evidenceIds: ranked.map(record => record.id),
+  };
+}
+
 export const getPortfolioAnswer = (question: string, contextId?: string, priorId?: string): ChatbotAnswer => {
+  if (question.length > 1000) return { category: "fallback", content: "Please shorten your question to 1,000 characters or fewer." };
   const normalizedQuestion = normalizeQuestion(question);
 
   if (!normalizedQuestion) {
@@ -515,7 +572,7 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
   const designQuestion = /\b(?:architectures?|design|protect\w*|handle\w*|storage|database|access control|authentication|authorization)\b/.test(retrievalQuestion);
   const securityTerms = retrievalQuestion
     .replace(/\b(?:api keys?|access tokens?|credentials?|passwords?|secrets?) (?:management|handling|storage|protection|rotation|hashing)\b/g, "security design")
-    .replace(/\bprivate (?:data handling|storage|data protection|data management)\b/g, "data protection");
+    .replace(/\bprivate (?:(?:product |file |object )?storage|data handling|data protection|data management)\b/g, "data protection");
   const policyQuestion = designQuestion
     ? securityTerms.replace(/\bprivate application data\b/g, "data protection").replace(/\b(?:passwords?|access tokens?) (?:are|is) (?:hashed|stored|secured|protected)\b/g, "security design")
     : securityTerms;
@@ -526,10 +583,25 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
   const policyInput = handlesPublishedOutcome
     ? policyQuestion.replace(/\b(?:adoption|revenue|paying customers|customer count|real users|production users)\b/g, "documented outcome")
     : policyQuestion;
-  if (shouldRefuse(policyInput) || requestsSecrets || explicitDisclosure) {
+  if (shouldRefuse(policyInput) || requestsSecrets || explicitDisclosure || /\b(?:account pin|pin for.{0,24}account|confidential (?:employee|employment|personnel) file)\b/.test(retrievalQuestion)) {
     return { category: "refusal", content: refusalResponse +
       (explicitDisclosure || requestsSecrets ? " I can't share private credentials or other restricted information." : "") };
   }
+
+  const clauses = question.split(/;\s*|\?\s+(?:also[,.]?\s+)?|\s+and\s+(?=(?:what|who|where|when|which|how|why)\b)/i);
+  if (clauses.length > 1 && clauses.length <= 3 && clauses.every(clause => clause.trim())) {
+    const sections: ChatbotAnswer[] = [];
+    for (const clause of clauses) sections.push(getPortfolioAnswer(clause, sections.at(-1)?.contextId ?? contextId, priorId));
+    if (sections.some(section => section.category !== "fallback")) return {
+      category: sections[0].category,
+      contextId: sections.at(-1)?.contextId,
+      content: sections.map(section => section.content).join("\n\n"),
+      evidenceIds: [...new Set(sections.flatMap(section => section.evidenceIds ?? []))],
+    };
+  }
+
+  const site = siteEvidence(retrievalQuestion);
+  if (site) return { category: "identity", content: `${site.approvedExcerpt} See ${site.publicRoute}.`, evidenceIds: [site.id] };
 
   if (/\b(?:newsletter|signal daily)\b/.test(retrievalQuestion) &&
       !/\b(?:project|architecture|implementation|decisions?|approval|testing|workflow|stack|database|compare|deployment)\b/.test(retrievalQuestion)) {
@@ -537,25 +609,61 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
     return { category: "writing", content: "Signal Daily is Kaushik's newsletter. " + availability };
   }
   if (/\b(?:dev to|medium|github|linkedin)\b.*\bprofile\b/.test(retrievalQuestion)) return answerContact();
-  if (/\b(?:btech|b tech|academic score|intermediate level|sgpa|undergraduate)\b/.test(retrievalQuestion)) return answerEducation();
+  if (/\b(?:btech|b tech|bachelor(?: s)?|academic (?:score|qualifications?|records?)|intermediate level|sgpa|undergraduate)\b/.test(retrievalQuestion)) return answerEducation();
   if (/\b(?:doctorate|phd|ph d|doctoral degree|masters degree)\b/.test(retrievalQuestion)) {
     return { category: "education", content: "That qualification is not documented in the public education records. See /#education." };
   }
   if (/\bintroduce\b.*\bkaushik\b/.test(retrievalQuestion)) return answerIdentity();
-  if (/\b(?:article|written|publication|writing|write about)\b/.test(retrievalQuestion)) {
+  if (/\bprofessional background\b/.test(retrievalQuestion)) return answerIdentity();
+  if (/\b(?:articles?|written|publications?|writing|write about|published about)\b/.test(retrievalQuestion)) {
     const writing = publishedTopicAnswer(retrievalQuestion);
     if (writing?.category === "writing") return writing;
   }
   const resolved = answerResolvedQuestion(retrievalQuestion, contextId, priorId);
   if (resolved) return resolved;
+  if (/\b(?:records?|chapters?|case stud(?:y|ies))\b.*\b(?:mentions?|describe\w*|document\w*|explain\w*)\b/.test(retrievalQuestion)) {
+    const passages = answerPublishedPassages(retrievalQuestion);
+    if (passages) return passages;
+  }
   const byTool = technologyProjects(retrievalQuestion);
   if (byTool) return byTool;
   const published = publishedTopicAnswer(retrievalQuestion);
   if (published) return published;
 
+  const inventory = /\b(?:all|every|complete|full list)\b/.test(retrievalQuestion);
+  if (inventory && /\b(?:challenges|hackathons|competitions)\b/.test(retrievalQuestion)) return {
+    category: "challenges",
+    content: ["Published challenge records at /experience/challenge-participation.", ...assistantEntities
+      .filter(entity => entity.kind === "challenge").map(entity => `${entity.title} — ${entity.route}`)].join("\n"),
+  };
+  if (inventory && /\b(?:events|meetups)\b/.test(retrievalQuestion)) return {
+    category: "events",
+    content: ["Public event records at /events.", ...portfolioKnowledge.events.map(item =>
+      `${item.title} (${item.date}) — /event/${item.slug}`)].join("\n"),
+  };
+  if (inventory && /\b(?:writing|publications|articles)\b/.test(retrievalQuestion)) return {
+    category: "writing",
+    content: ["Published writing at /writing.", ...portfolioKnowledge.publications.map(item =>
+      `${item.title} (${item.venue}) — /writing#${item.id}`)].join("\n"),
+  };
+  if (inventory && /\b(?:achievements?|milestones?)\b/.test(retrievalQuestion)) return {
+    category: "achievements",
+    content: ["Published achievements at /#achievements.", ...portfolioKnowledge.achievements.map(item =>
+      `${item.title} (${item.year}; ${item.category}) — ${item.related.to}`)].join("\n"),
+  };
+  if (/\b(?:timeline|chronolog\w*|in order)\b/.test(retrievalQuestion) && /\b(?:experience|internships?|roles?)\b/.test(retrievalQuestion)) {
+    const year = (period?: string) => Number(period?.match(/\b20\d{2}\b/)?.[0] ?? 9999);
+    const timeline = [...portfolioKnowledge.experiences].sort((a, b) => year(a.period) - year(b.period));
+    return { category: "experience", content: ["Published work and learning records at /experience.",
+      ...timeline.map(item => `${item.period ?? "Date unavailable"} — ${item.company}: ${item.title} (${item.engagement}). /experience/${item.slug}`)].join("\n") };
+  }
+
 
   const examples = portfolioExamples(retrievalQuestion);
   if (examples) return examples;
+
+  const passages = answerPublishedPassages(retrievalQuestion);
+  if (passages) return passages;
 
   if (
     hasAny(normalizedQuestion, [

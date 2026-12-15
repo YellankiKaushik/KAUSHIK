@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { ArrowLeft, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import EventCard from "@/components/EventCard";
+import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
+import { trackEvent } from "@/utils/analytics";
 import { eventCatalog } from "@/data/eventCatalog";
 import { eventSectionTitle } from "@/data/eventTypes";
 import { discoverEvents, eventGroups, eventGroupKeys, eventOptions, eventSorts, type EventGroup } from "@/utils/eventDiscovery";
@@ -15,6 +17,7 @@ export default function EventsArchive() {
   const [params, setParams] = useSearchParams();
   const { search } = useLocation();
   const input = useRef<HTMLInputElement>(null);
+  const measureSearch = useSearchMeasurement("event_archive_search");
   const { query, active, sort, events } = discoverEvents(params);
 
   useEffect(() => {
@@ -29,9 +32,12 @@ export default function EventsArchive() {
   };
   const toggle = (group: EventGroup, key: string) => {
     const keys = active.filter(option => option.group === group).map(option => option.key);
+    trackEvent("event_archive_filter", { action: keys.includes(key) ? "remove" : "apply" });
     update(group, keys.includes(key) ? keys.filter(value => value !== key) : [...keys, key]);
   };
   const reset = () => {
+    if (query) measureSearch(false);
+    trackEvent("event_archive_filter", { action: "reset" });
     setParams({});
     input.current?.focus({ preventScroll: true });
   };
@@ -43,11 +49,15 @@ export default function EventsArchive() {
       <p className="copy">{description}</p>
     </header>
     <section className="project-discovery" aria-label="Event discovery">
-      <form role="search" className="project-search" onSubmit={event => event.preventDefault()}>
+      <form role="search" className="project-search" data-clarity-mask="true" onSubmit={event => event.preventDefault()}>
         <label htmlFor="event-query">Search events</label>
         <div className="project-search-field"><Search size={18} aria-hidden="true" />
           <input id="event-query" ref={input} type="search" value={query} maxLength={160}
-            onChange={event => update("q", [event.target.value], true)} placeholder="Event, organizer, or technology" />
+            onChange={event => {
+              const value = event.target.value;
+              measureSearch(Boolean(value.trim()));
+              update("q", [value], true);
+            }} placeholder="Event, organizer, or technology" />
         </div>
       </form>
       <label className="project-sort" htmlFor="event-sort">Sort by

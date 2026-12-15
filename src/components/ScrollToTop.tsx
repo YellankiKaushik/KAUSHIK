@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { matchPath, useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { trackPageView } from "@/utils/analytics";
+import { analyticsAllowed, subscribeAnalytics, trackPageView } from "@/utils/analytics";
 import { focusAnchor, stopAnchorScroll } from "@/utils/anchorScroll";
 
 type ArchivePosition = { top: number; focusId?: string };
@@ -19,9 +19,9 @@ export default function ScrollToTop() {
   const { pathname, search, hash, key, state } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigationType();
+  const measuring = useSyncExternalStore(subscribeAnalytics, analyticsAllowed, () => false);
   const eventArchive = Boolean(matchPath("/events", pathname));
   const archive = eventArchive || Boolean(matchPath("/projects", pathname));
-  const pageViewSearch = archive ? "" : search;
   const lastPath = useRef(pathname);
   const legacyRedirect = useRef(false);
   const archivePositions = useRef(new Map<string, ArchivePosition>());
@@ -76,13 +76,12 @@ export default function ScrollToTop() {
   }, [archive, eventArchive, key]);
 
   useEffect(() => {
+    if (!measuring || (pathname === "/" && hash === "#writing")) return;
     let current = true;
-    // Route effects update the title in the same commit.
     queueMicrotask(() => {
-      // Keep visitor-provided search and filter values out of analytics.
-      if (current) trackPageView(window.location.pathname, document.title);
+      if (current) trackPageView(window.location.pathname);
     });
     return () => { current = false; };
-  }, [pathname, pageViewSearch]);
+  }, [measuring, pathname, hash]);
   return null;
 }

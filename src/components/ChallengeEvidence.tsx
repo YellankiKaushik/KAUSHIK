@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { challengeProofLinkKeys, getChallengeProofLink, type ChallengeParticipation, type ChallengeProofLinkKey } from "@/data/challenges";
-import { trackEvent } from "@/utils/analytics";
+import { trackEvent, type AnalyticsEvent } from "@/utils/analytics";
 
-const proofLabels: Record<ChallengeProofLinkKey, [string, string]> = {
+const proofLabels: Record<ChallengeProofLinkKey, [string, AnalyticsEvent]> = {
   githubUrl: ["Source code", "challenge_github_click"],
   liveUrl: ["Live prototype", "challenge_live_click"],
   mediumUrl: ["Medium write-up", "challenge_medium_click"],
@@ -36,12 +36,9 @@ export function ChallengeEvidence({ challenge, location }: {
   return <ul className="challenge-links">
     {links.map(({ key, href, meta: [label, eventName] }) => {
       const handleClick = () => {
-        trackEvent(eventName, { location, challenge_slug: challenge.slug, challenge_title: challenge.title });
-        if (location === "challenge_detail" && key === "projectUrl" && challenge.relatedProjectSlug) {
-          trackEvent("challenge_related_project_click", {
-            location, challenge_slug: challenge.slug, project_slug: challenge.relatedProjectSlug,
-          });
-        }
+        trackEvent(eventName, {
+          location, challenge_slug: challenge.slug, project_slug: key === "projectUrl" ? challenge.relatedProjectSlug : undefined,
+        });
       };
 
       return <li key={key}>{href.startsWith("/") ?

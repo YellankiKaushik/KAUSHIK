@@ -97,7 +97,7 @@ export default function ProjectDetail() {
       </ul>}
       {project.references && <div className="project-links project-study-links">
         {project.references.map(reference => <a key={reference.url} className="text-link" href={reference.url} target="_blank" rel="noopener noreferrer"
-          onClick={() => trackEvent("project_outbound_click", { location: "project_detail", project_slug: project.slug, project_title: project.title, destination: reference.kind === "source" ? "github" : reference.kind === "demo" ? "live_demo" : "reference" })}>
+          onClick={() => trackEvent("project_outbound_click", { location: "project_detail", project_slug: project.slug, destination: reference.kind === "source" ? "github" : reference.kind === "demo" ? "live_demo" : "reference" })}>
           {reference.label}{reference.license && ` · ${reference.license}`} <ArrowUpRight size={15} aria-hidden="true" />
         </a>)}
       </div>}

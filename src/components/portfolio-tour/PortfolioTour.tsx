@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { ArrowRight, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { stopAnchorScroll } from "@/utils/anchorScroll";
+import { trackEvent } from "@/utils/analytics";
 import { tourSteps } from "./steps";
 import { useTourLayout } from "./useTourLayout";
 import "./portfolio-tour.css";
@@ -9,7 +10,7 @@ import "./portfolio-tour.css";
 const storageKey = "kaushik:portfolio-tour:v1";
 type TourStatus = "offered" | "dismissed" | "completed";
 type Visit = { key: string; focus: HTMLElement | null; x: number; y: number };
-type TourFeatures = { replayTour: (trigger: HTMLElement) => void; previewPath?: string; previewMenu: boolean };
+type TourFeatures = { replayTour: (trigger: HTMLElement) => void; previewPath?: string; previewMenu: boolean; tourOpen: boolean };
 
 function seenTour() {
   for (const storage of ["localStorage", "sessionStorage"] as const) {
@@ -37,6 +38,7 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
   const heading = useRef<HTMLHeadingElement>(null);
   const visit = useRef<Visit>();
   const offered = useRef(false);
+  const started = useRef(false);
   const [index, setIndex] = useState<number | null>(null);
   const tourOpen = index !== null;
   const step = index !== null && visit.current?.key === location.key ? tourSteps[index] : undefined;
@@ -47,6 +49,8 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
 
   const replayTour = useCallback((trigger?: HTMLElement) => {
     if (visit.current) return;
+    trackEvent(trigger ? "tour_replayed" : "tour_offered");
+    started.current = false;
     offered.current = true;
     if (!seenTour()) rememberTour("offered");
     stopAnchorScroll();
@@ -57,9 +61,19 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
     setIndex(0);
   }, [location.key]);
 
-  const endTour = (status: TourStatus) => {
+  const endTour = (status: TourStatus, skipped = false) => {
+    trackEvent(status === "completed" ? "tour_completed" : skipped ? "tour_skipped" : "tour_dismissed", { step: (index ?? 0) + 1 });
     rememberTour(status);
     setIndex(null);
+  };
+  const move = (next: number, direction: "forward" | "back") => {
+    if (!started.current) {
+      started.current = true;
+      trackEvent("tour_started");
+      trackEvent("tour_step", { step: 1, direction });
+    }
+    trackEvent("tour_step", { step: next + 1, direction });
+    setIndex(next);
   };
 
   useEffect(() => {
@@ -71,7 +85,7 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
       timer = window.setTimeout(() => {
         timer = undefined;
         const active = document.activeElement;
-        if (offered.current || seenTour() || document.hidden || document.querySelector(".chat-dialog, .nav-menu[open]") ||
+        if (offered.current || seenTour() || document.hidden || document.querySelector(".chat-dialog, dialog[open], .nav-menu[open]") ||
           active?.closest("a, button, input, select, textarea, summary, [contenteditable]")) return;
         replayTour();
       }, 500);
@@ -108,6 +122,7 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
     const origin = visit.current;
     visit.current = undefined;
     if (origin.key !== location.key) {
+      trackEvent("tour_dismissed", { step: (index ?? 0) + 1 });
       rememberTour("dismissed");
       setIndex(null);
       return;
@@ -116,10 +131,10 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
     const focus = origin.focus?.isConnected && origin.focus !== document.body
       ? origin.focus : document.querySelector<HTMLElement>("#main-content [data-route-heading]");
     (focus ?? document.getElementById("main-content"))?.focus({ preventScroll: true });
-  }, [location.key, step]);
+  }, [index, location.key, step]);
 
   return <>
-    {children({ replayTour, previewPath, previewMenu })}
+    {children({ replayTour, previewPath, previewMenu, tourOpen })}
     <dialog ref={dialog} className="portfolio-tour" aria-labelledby="portfolio-tour-title" aria-describedby="portfolio-tour-description"
       onCancel={event => { event.preventDefault(); endTour("dismissed"); }}
       onKeyDown={event => {
@@ -153,9 +168,9 @@ export default function PortfolioTour({ children }: { children: (tour: TourFeatu
           </ul>}
           {missing && <p className="portfolio-tour-fallback" role="status">The feature preview is unavailable here. You can continue the tour.</p>}
           <div className="portfolio-tour-actions">
-            <button type="button" className="portfolio-tour-skip" onClick={() => endTour("dismissed")}>Skip tour</button>
-            {!first && <button type="button" className="portfolio-tour-back" onClick={() => setIndex(index - 1)}>Back</button>}
-            <button type="button" className="action portfolio-tour-next" onClick={() => last ? endTour("completed") : setIndex(index + 1)}>
+            <button type="button" className="portfolio-tour-skip" onClick={() => endTour("dismissed", true)}>Skip tour</button>
+            {!first && <button type="button" className="portfolio-tour-back" onClick={() => move(index - 1, "back")}>Back</button>}
+            <button type="button" className="action portfolio-tour-next" onClick={() => last ? endTour("completed") : move(index + 1, "forward")}>
               {first ? "Start tour" : last ? "Finish" : "Next"}{!last && <ArrowRight size={16} aria-hidden="true" />}
             </button>
           </div>

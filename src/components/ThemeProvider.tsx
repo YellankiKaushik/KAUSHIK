@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { readPreference, THEME_KEY, ThemeContext, type Appearance } from "@/theme";
+import { trackEvent } from "@/utils/analytics";
 
 export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [appearance, setAppearance] = useState(readPreference);
@@ -26,6 +27,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const chooseAppearance = (next: Appearance) => {
+    if (next !== appearance) trackEvent("theme_changed", { appearance: next });
     setAppearance(next);
     try {
       window.localStorage.setItem(THEME_KEY, next);

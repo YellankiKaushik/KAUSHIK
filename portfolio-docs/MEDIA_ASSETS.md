@@ -59,3 +59,15 @@ Event and experience pages in this release use text and approved source links. A
 The project media selection is driven by the catalog and the files present in the build. The approved Hazlo capture uses synthetic note text. The Granular Git Commit Push workflow figure documents the existing plan and execution contract.
 
 New captures use optimized WebP files with intrinsic dimensions and descriptive alt text. Cards use the first image, case studies offer the file at full size, and matching challenges reuse the same file with a caption that identifies the edition where relevant. Cards omit the image area when a suitable capture is unavailable. Private originals and the capture register stay outside the public build.
+
+## Media intake
+
+| Approved update | Canonical placement | Public placement |
+| --- | --- | --- |
+| Achievement | Add a standalone recognition to [CREDENTIALS.md](CREDENTIALS.md). Record a related outcome in its owning event, project or experience record and add an achievement index link. | Add the approved card to `src/data/careerRecords.ts` and link its public detail route or issuer evidence. |
+| Certificate | [CREDENTIALS.md](CREDENTIALS.md) owns standalone credential details. The individual experience record owns a certificate earned through that engagement. | Prefer the verified public issuer or registry link in `src/data/careerRecords.ts`. An approved, redacted image may go under `public/media/credentials/<credential-slug>/` once a public presentation is approved. |
+| Event photograph | Record provenance, caption, alt text and edition in `events/<event-slug>.md`. | Place approved derivatives under `public/media/events/<event-slug>/` only when an event rendering change is approved. Current event pages use text and links. |
+| Project screenshot | Record the version, synthetic-data status, provenance, caption and alt text in `projects/<project-slug>.md`. | Put the approved image under `public/projects/<project-slug>/` and register it in `src/data/projectScreenshots.ts` with dimensions and event association when relevant. |
+| Hero reel | Record publication scope, creator, caption or transcript requirements and replacement version here. | Replace `public/media/personal-reel.mp4` after review. See the [hero media guide](../docs/PORTFOLIO_HERO_MEDIA.md) for encoding and validation. |
+
+Review the exact public file for visible personal information, confidential screens, private notifications and embedded metadata. Every file under `public/` is copied into the build even if no page links to it. Confirm the asset is covered by its creator's permission and review third-party rights before adding it.

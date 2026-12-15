@@ -2,5 +2,7 @@ const excludedExcerpt = /(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:sk-or
 
 /** @param {unknown} value */
 export function eligibleExcerpt(value) {
-  return typeof value === "string" && value.trim().length > 0 && value.length <= 550 && !excludedExcerpt.test(value);
+  const secretMarker = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|\b(?:xox[baprs]-[a-z0-9-]{10,}|AIza[a-z0-9_-]{35}|sk-(?:proj-|live-|test-)[a-z0-9_-]{12,})|[\u200b-\u200f\u061c\u2060\ufeff]/i;
+  return typeof value === "string" && value.trim().length > 0 && value.length <= 550 &&
+    !excludedExcerpt.test(value) && !secretMarker.test(value);
 }

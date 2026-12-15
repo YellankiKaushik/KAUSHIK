@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import catalog from "@/data/newsletters.json" with { type: "json" };
 import { setPageSeo } from "@/utils/seo";
+import { trackEvent } from "@/utils/analytics";
+import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
 import "./SignalDaily.css";
 
 type Story = { headline: string; summary: string; why: string; source: string; url: string; published_at: string };
@@ -17,7 +19,8 @@ function Subscribe() {
       <Mail size={20} aria-hidden="true" />
       <h2 className="professional-heading" id="signal-subscribe-title">Get Signal Daily by email</h2>
       {/^[a-zA-Z0-9_-]+$/.test(username) ? (
-        <form action={`https://buttondown.com/api/emails/embed-subscribe/${username}`} method="post">
+        <form action={`https://buttondown.com/api/emails/embed-subscribe/${username}`} method="post" data-clarity-mask="true"
+          onSubmit={() => trackEvent("signal_daily_interaction", { action: "subscribe" })}>
           <label htmlFor="signal-email">Email address</label>
           <input id="signal-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
           <input type="hidden" name="embed" value="1" />
@@ -43,7 +46,8 @@ function EditionCard({ edition, latest }: { edition: Edition; latest: boolean })
     <article className={latest ? "edition-card edition-latest golden-surface" : "edition-card golden-surface"}>
       {latest && <p className="eyebrow">Latest edition</p>}
       <EditionMeta edition={edition} />
-      <h3 className="professional-heading"><Link to={`/newsletter/${edition.slug}`}>{edition.title}</Link></h3>
+      <h3 className="professional-heading"><Link to={`/newsletter/${edition.slug}`}
+        onClick={() => trackEvent("signal_daily_interaction", { action: "edition_open" })}>{edition.title}</Link></h3>
       <p className="copy">{edition.intro}</p>
     </article>
   );
@@ -74,7 +78,8 @@ function EditionArticle({ edition }: { edition: Edition }) {
           <p className="signal-context"><strong>Why it matters</strong> {item.why}</p>
           <div className="signal-source">
             {isPublicSource(item.url) && (
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-link">
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-link"
+                onClick={() => trackEvent("signal_daily_interaction", { action: "article_source" })}>
                 Source: {item.source} <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             )}
@@ -93,6 +98,7 @@ export function NewsletterPage() {
   const { slug } = useParams();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
+  const measureSearch = useSearchMeasurement("signal_daily_interaction");
   const edition = slug ? editions.find(record => record.slug === slug) : undefined;
   useEffect(() => {
     if (edition) {
@@ -145,9 +151,15 @@ export function NewsletterPage() {
           <section className="signal-archive" aria-labelledby="signal-archive-title">
             <h2 className="professional-heading professional-subheading" id="signal-archive-title">Edition archive</h2>
             {editions.length > 0 && (
-              <div className="signal-filters">
-                <label>Search editions<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-                <label>Topic<select value={topic} onChange={event => setTopic(event.target.value)}>
+              <div className="signal-filters" data-clarity-mask="true">
+                <label>Search editions<input type="search" value={query} onChange={event => {
+                  setQuery(event.target.value);
+                  measureSearch(Boolean(event.target.value.trim()));
+                }} /></label>
+                <label>Topic<select value={topic} onChange={event => {
+                  setTopic(event.target.value);
+                  trackEvent("signal_daily_interaction", { action: "topic_filter" });
+                }}>
                   <option value="">All topics</option>
                   {topics.map(value => <option key={value}>{value}</option>)}
                 </select></label>

@@ -16,6 +16,9 @@ export default defineConfig({
     },
   },
   base,
+  build: {
+    license: { fileName: "licenses/dependencies.md" },
+  },
   preview: {
     headers: base === "/" ? { [policy]: vercelConfig.routes[0].headers[policy] } : undefined,
   },

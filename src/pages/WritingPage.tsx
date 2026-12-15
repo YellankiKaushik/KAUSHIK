@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { publications, publicationCategories } from "@/data/publications";
 import { usePageSeo } from "@/utils/seo";
+import { trackEvent } from "@/utils/analytics";
 import "./writing.css";
 
 const title = "Technical Writing and Reflections";
@@ -26,8 +27,10 @@ export default function WritingPage() {
               {summary && <p className="copy">{summary}</p>}
               <div className="actions">
                 <a href={href} target="_blank" rel="noopener noreferrer" className="text-link"
+                  onClick={() => trackEvent("writing_interaction", { action: "writing_link", destination: venue === "Medium" ? "medium" : venue === "Dev.to" ? "devto" : "reference" })}
                   aria-label={`Read ${title} on ${venue}`}>Read on {venue} <ArrowUpRight size={15} aria-hidden="true" /></a>
-                {related && <Link className="text-link" to={related}>{related.startsWith("/event/") ? "Related event" : "Related case study"}</Link>}
+                {related && <Link className="text-link" to={related}
+                  onClick={() => trackEvent("writing_interaction", { action: "related_link" })}>{related.startsWith("/event/") ? "Related event" : "Related case study"}</Link>}
               </div>
             </article>
           </li>)}

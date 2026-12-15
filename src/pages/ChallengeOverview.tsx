@@ -41,7 +41,7 @@ export default function ChallengeOverview() {
           <div className="actions">
             <Link className="text-link" to={path} aria-label={"Read details for " + title}
               onClick={() => trackEvent("challenge_detail_click", {
-                location: "challenge_overview", challenge_slug: path.split("/").at(-1), challenge_title: title,
+                location: "challenge_overview", challenge_slug: path.split("/").at(-1),
               })}>Read details <ArrowRight size={15} aria-hidden="true" /></Link>
             {project && <Link className="text-link" to={"/project/" + project.slug}>{project.title}</Link>}
           </div>

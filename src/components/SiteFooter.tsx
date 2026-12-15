@@ -1,6 +1,8 @@
-import { ArrowUp, ArrowUpRight, Compass } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Compass, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import GetInTouchSection from "@/components/GetInTouchSection";
+import PrivacySettings from "@/components/PrivacySettings";
+import type { CometMotion } from "@/hooks/useCometMotion";
 import { publicProfile } from "@/data/publicProfile";
 import { socialProfileLinks } from "@/data/socialProfileLinks";
 import { stopAnchorScroll } from "@/utils/anchorScroll";
@@ -43,16 +45,15 @@ const profileEvents = {
   "Dev.to": "devto",
 } as const satisfies Record<keyof typeof socialProfileLinks, string>;
 
-function trackProfile(label: keyof typeof profileEvents, contact?: FooterContact) {
+function trackProfile(label: keyof typeof profileEvents) {
   const profile = profileEvents[label];
   const destination = `${profile}_profile`;
   trackEvent(`${profile}_click`, { location: "footer", destination });
-  if ((label === "Medium" && contact === "full") || (label === "Dev.to" && contact)) {
-    trackEvent(`contact_${profile}_click`, { location: "contact", destination, label });
-  }
 }
 
-export default function SiteFooter({ contact, replayTour }: { contact?: FooterContact; replayTour?: (trigger: HTMLElement) => void }) {
+export default function SiteFooter({ contact, replayTour, cometMotion }: {
+  contact?: FooterContact; replayTour?: (trigger: HTMLElement) => void; cometMotion?: CometMotion;
+}) {
   return <footer className="site-footer">
     <div className="wrap site-footer-content">
       {contact && <GetInTouchSection expanded={contact === "full"} />}
@@ -69,7 +70,7 @@ export default function SiteFooter({ contact, replayTour }: { contact?: FooterCo
           <div>
             <h2 className="record-title">Connect</h2>
             <ul>{(Object.keys(socialProfileLinks) as Array<keyof typeof socialProfileLinks>).map(label => <li key={label}>
-              <a className="text-link" href={socialProfileLinks[label]} target="_blank" rel="noopener noreferrer" onClick={() => trackProfile(label, contact)}>
+              <a className="text-link" href={socialProfileLinks[label]} target="_blank" rel="noopener noreferrer" onClick={() => trackProfile(label)}>
                 {label}<ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </li>)}</ul>
@@ -79,6 +80,11 @@ export default function SiteFooter({ contact, replayTour }: { contact?: FooterCo
       <div className="site-footer-bottom">
         <p className="meta">© {new Date().getFullYear()} Kaushik Yellanki</p>
         <div className="site-footer-actions">
+          <PrivacySettings />
+          {cometMotion?.canToggle && <button type="button" className="text-link" onClick={cometMotion.toggle}>
+            {cometMotion.enabled ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+            {cometMotion.enabled ? "Pause comet animation" : "Play comet animation"}
+          </button>}
           {replayTour && <button type="button" className="text-link" onClick={event => replayTour(event.currentTarget)}>
             <Compass size={16} aria-hidden="true" /> Replay portfolio tour
           </button>}

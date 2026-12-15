@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/utils/analytics";
 
 const preferenceKey = "kaushik:minime-motion";
 const pointerQuery = "(any-hover: hover) and (any-pointer: fine)";
@@ -47,6 +48,7 @@ export function useMiniMeTracking() {
     if (reduced || !finePointer) return;
     const next = !paused;
     setPaused(next);
+    trackEvent("minime_motion", { action: next ? "pause" : "play" });
     try {
       if (next) window.localStorage.setItem(preferenceKey, "paused");
       else window.localStorage.removeItem(preferenceKey);

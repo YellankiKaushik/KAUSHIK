@@ -4,6 +4,8 @@ import { experienceNarratives } from "./experienceNarratives.js";
 import { challengePath } from "./eventTypes.js";
 import { portfolioKnowledge } from "./portfolioKnowledge.js";
 import { eligibleExcerpt } from "./assistantEvidencePolicy.mjs";
+import { projectWorkflows } from "./projectWorkflows.js";
+import newsletters from "./newsletters.json" with { type: "json" };
 
 export type EvidenceEntityType = "project" | "event" | "experience" | "challenge" | "collection";
 export type PortfolioEvidence = {
@@ -13,6 +15,7 @@ export type PortfolioEvidence = {
   sourceReference: string;
   publicRoute: string;
   approvedExcerpt: string;
+  section?: string;
   knowledgeCategory?: string;
   attribution: string;
   date?: string;
@@ -34,7 +37,7 @@ export type AssistantEntity = {
   evidence: readonly PortfolioEvidence[];
 };
 
-type Excerpt = readonly [id: string, title: string, text: string];
+type Excerpt = readonly [id: string, title: string, text: string, sourceOverride?: string];
 const index: Record<"project" | "event", Readonly<Record<string, string[][]>>> = published;
 const selectedExcerpts = (kind: "project" | "event", slug: string): Excerpt[] =>
   (index[kind][slug] ?? []).map(([id, title, text]) => [id, title, text]);
@@ -67,13 +70,17 @@ function entity(input: EntityInput): AssistantEntity {
   return {
     id, kind, slug, title, route, aliases, related,
     evidence: excerpts.filter(([, label, text]) => eligibleExcerpt(label) && eligibleExcerpt(text))
-      .map(([chapter, label, approvedExcerpt]) => ({
-      id: id + ":" + chapter,
+      .map(([key, label, approvedExcerpt, sourceOverride]) => {
+        const chapter = key.split("~")[0];
+        return ({
+      id: id + ":" + key,
       entityId: id,
       entityType: kind,
-      sourceReference: chapter === "summary" && summarySource ? summarySource
-        : chapter === "legacy-published-status" && legacyStatusSource ? legacyStatusSource : source + "#" + chapter,
-      publicRoute: route + (chapter === "summary" || chapter === "legacy-published-status" ? "" : "#" + chapter),
+      section: chapter === "published-workflow" ? "workflow" : chapter,
+      sourceReference: sourceOverride ?? (chapter === "summary" && summarySource ? summarySource
+        : chapter === "published-workflow" ? "src/data/projectWorkflows.ts:" + slug
+        : chapter === "legacy-published-status" && legacyStatusSource ? legacyStatusSource : source + "#" + chapter),
+      publicRoute: route + (sourceOverride || ["summary", "legacy-published-status", "published-workflow"].includes(chapter) ? "" : "#" + chapter),
       approvedExcerpt,
       knowledgeCategory: label,
       attribution,
@@ -84,7 +91,7 @@ function entity(input: EntityInput): AssistantEntity {
       classification: "public",
       verification: "approved",
       relatedEvidence: related.map(relatedId => relatedId + ":summary"),
-    })),
+    }); }),
   };
 }
 
@@ -103,7 +110,7 @@ const projectNames: Readonly<Record<string, readonly string[]>> = {
 };
 
 const eventNames: Readonly<Record<string, readonly string[]>> = {
-  "codex-hackathon-bengaluru-2026": ["Codex Bengaluru hackathon", "Bengaluru Codex hackathon"],
+  "codex-hackathon-bengaluru-2026": ["Codex Bengaluru hackathon", "Bengaluru Codex hackathon", "Codex Bengaluru", "Bengaluru Codex"],
   "n8n-meetup-nisum-hyderabad-2026": ["n8n Meetup Hyderabad"],
 };
 
@@ -134,7 +141,11 @@ const projects = portfolioKnowledge.projects.map(project => entity({
     ...(project.related ?? []).map(slug => "project:" + slug),
     ...portfolioKnowledge.events.filter(event => event.project === project.slug).map(event => event.id),
   ],
-  excerpts: [["summary", "Project overview", project.description], ...selectedExcerpts("project", project.slug)],
+  excerpts: [["summary", "Project overview", project.description], ...selectedExcerpts("project", project.slug),
+    ...(project.technologies.length ? [["technology-stack", "Published technology stack", `${project.title}: ${project.technologies.join(", ")}.`,
+      "src/data/projectCatalog.ts:" + project.slug] as const] : []),
+    ...(projectWorkflows[project.slug] ? [["published-workflow", "Implemented workflow",
+      projectWorkflows[project.slug].map((step, i) => `${i + 1}. ${step}`).join("\n").replace(/\n/g, " ")] as const] : [])],
 }));
 
 const events = portfolioKnowledge.events.map(event => entity({
@@ -148,21 +159,26 @@ const events = portfolioKnowledge.events.map(event => entity({
     ...(event.project ? ["project:" + event.project] : []),
     ...(challengePath(event) ? ["challenge:" + (event.challenge ?? event.slug)] : []),
   ],
-  excerpts: [["summary", "Event overview", event.description], ...selectedExcerpts("event", event.slug)],
+  excerpts: [["summary", "Event overview", event.description], ...selectedExcerpts("event", event.slug),
+    ["event-facts", "Event date, organizer and participation", [event.title, event.dateLabel || event.date, event.organizer,
+      event.city, event.venue, event.format, "Role: " + event.role.join(", "), "Evidence: " + event.evidence, ...event.topic, ...event.technology]
+      .filter(Boolean).join(". ") + ".", "src/data/eventCatalog.ts:" + event.slug]],
 }));
 
 const experiences = portfolioKnowledge.experiences.map(entry => entity({
   kind: "experience", slug: entry.slug, title: entry.company + " · " + entry.title,
   route: "/experience/" + entry.slug, source: "src/data/experienceNarratives.ts",
   attribution: "Kaushik Yellanki, published experience record", date: entry.period,
-  aliases: [entry.company.split(" (")[0], ...(experienceNames[entry.slug] ?? [])],
+  aliases: [entry.company.split(" (")[0], entry.title, ...(experienceNames[entry.slug] ?? [])],
   summarySource: "src/data/experiences.ts:" + entry.slug,
   related: (experienceNarratives[entry.slug].related ?? [])
     .filter(({ to }) => /^\/project\/[a-z0-9-]+$/.test(to)).map(({ to }) => "project:" + to.slice(9)),
   excerpts: [
     ["summary", "Experience overview", entry.description],
-    ...experienceNarratives[entry.slug].chapters.map(({ id, title, paragraphs }): Excerpt =>
-      [id, title, paragraphs[0]]),
+    ["engagement", "Role, engagement and period", [entry.company, entry.title, entry.engagement, entry.period].filter(Boolean).join(". ") + ".",
+      "src/data/experiences.ts:" + entry.slug],
+    ...experienceNarratives[entry.slug].chapters.flatMap(({ id, title, paragraphs }) =>
+      paragraphs.map((text, i): Excerpt => [i ? `${id}~paragraph-${i + 1}` : id, title, text])),
   ],
 }));
 
@@ -202,10 +218,41 @@ const challenges = [
 ];
 
 export const assistantEntities = [...projects, ...events, ...experiences, ...challenges];
-const entitiesById = new Map(assistantEntities.map(entry => [entry.id, entry]));
-const recordsById = new Map(assistantEntities.flatMap(entry => entry.evidence.map(record => [record.id, record] as const)));
+const slugify = (value: string) => value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function collection(section: string, key: string, label: string, approvedExcerpt: string, publicRoute: string, sourceReference: string): PortfolioEvidence {
+  const entityId = `collection:${section}:${key}`;
+  return { id: entityId + ":summary", entityId, entityType: "collection", section, knowledgeCategory: label,
+    sourceReference, publicRoute, approvedExcerpt, attribution: "Published portfolio record", datePrecision: "unspecified",
+    verification: "approved", outcomeType: "as-published", classification: "public" };
+}
 
-if (entitiesById.size !== assistantEntities.length || recordsById.size !== assistantEntities.reduce((n, entry) => n + entry.evidence.length, 0)) {
+export const assistantCollections = [
+  ...published.canonical.map(({ key, label, file, route, text }) => collection("site", key, label, text, route, file)),
+  collection("identity", "profile", "Public profile", `Kaushik Yellanki: ${portfolioKnowledge.identity.title}. ${portfolioKnowledge.identity.introduction}`, "/#home", "src/data/publicProfile.ts"),
+  collection("contact", "profiles", "Public contact", "The footer includes Kaushik’s public email and GitHub, LinkedIn, Medium and Dev.to profiles.", "/#contact", "src/components/SiteFooter.tsx"),
+  collection("site", "walkthrough", "Portfolio walkthrough", "The guided walkthrough offers 18 steps to first-time visitors. To replay it, use Replay portfolio tour in the footer.", "/#contact", "src/components/portfolio-tour/PortfolioTour.tsx"),
+  collection("site", "navigation", "Portfolio navigation", "The header links to the portfolio sections. On narrow screens, open Menu. The appearance switch selects Light or Dark mode.", "/#home", "src/components/Navigation.tsx"),
+  collection("site", "minime", "MiniMe cursor tracking", "The MiniMe header control pauses or resumes the character that tracks the mouse cursor. Tracking requires a mouse and respects reduced motion.", "/#home", "src/components/ThemeSelector.tsx"),
+  collection("site", "signal-daily", "Signal Daily", "Signal Daily is the portfolio's AI and technology newsletter. The reader supports browsing published editions; drafting and review happen separately.", "/newsletter", "portfolio-docs/NEWSLETTER_ARCHITECTURE.md#publication-workflow"),
+  ...(newsletters as { slug: string; title: string; intro: string }[]).filter(item => /^[a-z0-9-]+$/.test(item.slug))
+    .map(item => collection("writing", item.slug, item.title, `${item.title}. ${item.intro}`, `/newsletter/${item.slug}`, "src/data/newsletters.json")),
+  ...portfolioKnowledge.skills.map(item => collection("skills", slugify(item.title), item.title,
+    `${item.kind}. ${item.summary} Tools and topics: ${item.tools.join(", ")}.`, "/#skills", "src/data/skillEvidence.ts")),
+  ...portfolioKnowledge.education.map(item => collection("education", slugify(item.degree), item.degree,
+    `${item.degree}, ${item.school} (${item.period}). Score as listed: ${item.gpa.trim()}. ${item.description} Coursework: ${item.coursework.join(", ")}.`, "/#education", "src/data/careerRecords.ts")),
+  ...portfolioKnowledge.certifications.map(item => collection("certifications", slugify(item.title), item.title,
+    `${item.title} (${item.issuer}, ${item.kind}). ${item.topic}`, "/#certifications", "src/data/careerRecords.ts")),
+  ...portfolioKnowledge.achievements.map(item => collection("achievements", item.id, item.title,
+    `${item.title} (${item.organizer}, ${item.year}; ${item.category}). ${item.description}`, "/#achievements", "src/data/careerRecords.ts")),
+  ...portfolioKnowledge.publications.map(item => collection("writing", item.id, item.title,
+    `${item.title} (${item.venue}${item.date ? `, ${item.date.label}` : ""}). ${item.summary ?? ""}`.trim(), `/writing#${item.id}`, "src/data/publications.ts")),
+].filter(record => eligibleExcerpt(record.knowledgeCategory) && eligibleExcerpt(record.approvedExcerpt) &&
+  /^\/(?:#[a-z0-9-]+|(?:project|event)\/[a-z0-9-]+|experience(?:\/[a-z0-9-]+)?|projects|events|newsletter(?:\/[a-z0-9-]+)?|writing(?:#[a-z0-9-]+)?)$/.test(record.publicRoute));
+const entitiesById = new Map(assistantEntities.map(entry => [entry.id, entry]));
+const allEvidence = [...assistantEntities.flatMap(entry => entry.evidence), ...assistantCollections];
+const recordsById = new Map(allEvidence.map(record => [record.id, Object.freeze(record)]));
+
+if (entitiesById.size !== assistantEntities.length || recordsById.size !== allEvidence.length) {
   throw new Error("Duplicate assistant identity.");
 }
 for (const entry of assistantEntities) {

@@ -40,7 +40,7 @@ export default function ExperienceSection() {
             <Link className="text-link" to={"/experience/" + entry.slug}
               aria-label={challenge ? "Explore challenges" : "View details for " + entry.title}
               onClick={() => trackEvent(challenge ? "challenge_experience_click" : "experience_detail_click", {
-                location: "experience_section", experience_slug: entry.slug, experience_title: entry.title, company: entry.company,
+                location: "experience_section",
               })}>{challenge ? "Explore challenges" : "View Details"} <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </article>;

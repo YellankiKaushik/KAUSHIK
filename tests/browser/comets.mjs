@@ -40,6 +40,63 @@ async function expectStopped(page) {
   assert.equal(await page.evaluate(() => window.qaComets.frames), frames);
 }
 
+async function composedPixels(page, position, region = null) {
+  const canvas = page.locator(selector);
+  const samples = [];
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await page.evaluate(top => window.scrollTo({ top, behavior: "instant" }), position);
+    await watchProgress(page);
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, value: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    try {
+      const buffer = await canvas.evaluate(node => node.toDataURL());
+      const painted = await page.screenshot({ scale: "css" });
+      await canvas.evaluate(node => { node.style.opacity = "0"; });
+      const hidden = await page.screenshot({ scale: "css" });
+      const measurement = await page.evaluate(async ({ shown, hidden, buffer, region }) => {
+        const [first, second, compositor] = await Promise.all([shown, hidden, buffer].map(async source => {
+          const image = new Image();
+          image.src = source;
+          await image.decode();
+          return image;
+        }));
+        const surface = document.createElement("canvas");
+        surface.width = first.width;
+        surface.height = first.height;
+        const context = surface.getContext("2d", { willReadFrequently: true });
+        const rect = region ? document.querySelector(region).getBoundingClientRect() : { top: 80, bottom: first.height };
+        const top = Math.max(0, Math.ceil(rect.top));
+        const height = Math.min(first.height, Math.floor(rect.bottom)) - top;
+        if (height < 1) return { changes: 0, top, height, y: scrollY };
+        const samples = [first, second, compositor].map(image => {
+          context.clearRect(0, 0, surface.width, surface.height);
+          context.drawImage(image, 0, 0, surface.width, surface.height);
+          return context.getImageData(0, top, surface.width, height).data;
+        });
+        let differences = 0;
+        for (let i = 0; i < samples[0].length; i += 4) {
+          if (samples[2][i + 3] > 0 && [0, 1, 2].some(channel => Math.abs(samples[0][i + channel] - samples[1][i + channel]) >= 3)) differences++;
+        }
+        return { changes: differences, top, height, y: scrollY };
+      }, {
+        shown: "data:image/png;base64," + painted.toString("base64"),
+        hidden: "data:image/png;base64," + hidden.toString("base64"), buffer, region,
+      });
+      if (measurement.changes >= 50) return measurement.changes;
+      samples.push(measurement);
+    } finally {
+      await canvas.evaluate(node => { node.style.removeProperty("opacity"); });
+      await page.evaluate(() => {
+        Reflect.deleteProperty(document, "hidden");
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    }
+  }
+  assert.fail(`Animated pixels were obscured in ${region ?? "viewport"}: ${JSON.stringify(samples)}`);
+}
+
 export async function checkCometBehavior(browser, root, pages) {
   const context = await returningContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   try {
@@ -79,6 +136,26 @@ export async function checkCometBehavior(browser, root, pages) {
     await watchProgress(page);
     await theme(page, "Light");
     await watchProgress(page);
+    const middle = await page.evaluate(() => (document.documentElement.scrollHeight - innerHeight) / 2);
+    const contact = await page.locator("#contact").evaluate(node => scrollY + node.getBoundingClientRect().top - 100);
+    const topPixels = await composedPixels(page, 0);
+    const middlePixels = await composedPixels(page, middle);
+    const lightPixels = await composedPixels(page, contact, "#contact");
+    await theme(page, "Dark");
+    const darkPixels = await composedPixels(page, 1e7, ".site-footer");
+    await motion(page, "Pause comet animation").press("Enter");
+    await motion(page, "Play comet animation").and(page.locator(":focus")).waitFor();
+    await expectStopped(page);
+    assert.equal(await canvas.evaluate(node => getComputedStyle(node).visibility), "hidden");
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), miniMeKey), null);
+    await page.reload();
+    await motion(page, "Play comet animation").waitFor();
+    assert.equal(await canvas.evaluate(node => node.hasAttribute("data-running")), false);
+    await motion(page, "Play comet animation").press("Enter");
+    await watchProgress(page);
+    await canvas.evaluate(node => { window.qaCometCanvas = node; });
+    await theme(page, "Light");
+    console.log(`Comet pixels composed on desktop: top ${topPixels}, middle ${middlePixels}, Light contact ${lightPixels}, Dark footer ${darkPixels}.`);
     await page.locator(".pub-link").click();
     await page.getByRole("heading", { name: "Signal Daily", level: 1 }).waitFor();
     await page.goBack();
@@ -151,6 +228,12 @@ export async function checkCometBehavior(browser, root, pages) {
     await watchProgress(page);
     const canvas = page.locator(selector);
     assert.deepEqual(await canvas.evaluate(el => [el.width, el.height]), [585, 1266]);
+    const mobilePixels = await composedPixels(page, 1e7, ".site-footer");
+    await theme(page, "Dark");
+    await page.locator(".site-footer-wordmark").click();
+    await page.locator("#contact").waitFor();
+    const mobileDarkPixels = await composedPixels(page, 1e7, ".site-footer");
+    console.log(`Comet pixels composed on mobile case-study footer and Dark homepage footer: ${mobilePixels}, ${mobileDarkPixels}.`);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => document.querySelector(".golden-comet-background")?.width === 1266);
     const touchControl = motion(page, "MiniMe mouse tracking requires a mouse");
