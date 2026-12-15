@@ -9,7 +9,7 @@ const profiles = [
   { Icon: Github, label: "GitHub", url: "https://github.com/YellankiKaushik", event: "github_click", destination: "github_profile" },
   { Icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/in/yellankikaushik/", event: "linkedin_click", destination: "linkedin_profile" },
   { Icon: Mail, label: "Email", url: "mailto:kaushikyellanki@gmail.com", event: "email_click", destination: "mailto" },
-];
+] as const;
 
 export default function HeroSection() {
   return <div className="wrap hero">
