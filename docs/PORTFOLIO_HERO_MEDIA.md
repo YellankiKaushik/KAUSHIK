@@ -1,0 +1,16 @@
+# Replace the hero reel
+
+Replace `public/media/personal-reel.mp4` using the same filename. Both hosts serve this local file through their own base path. `src/assets/profile.jpeg` supplies the initial portrait and fallback.
+
+Use an MP4 with H.264 video, yuv420p pixel format, fast-start metadata, and optional AAC audio. Keep people and text inside a safe portrait crop. The current file is 450 × 800, about 25 seconds and 1.0 MB. A short 9:16 file at 450 × 800 or 720 × 1280 with a target under 2 MB gives a similar mobile cost. Test a larger file on a throttled mobile connection before adopting it.
+
+The site waits for the portrait to render before attempting muted inline playback. The video loops and pauses when it leaves view or the tab is hidden. Automatic playback is suppressed for reduced-motion or available Save-Data preferences. Manual Play remains available. The mute control appears when the browser detects an audio track. A missing, blocked or failed video leaves the portrait in place. Supply captions or equivalent accessible text if speech carries information a visitor needs.
+
+```powershell
+ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size -of json public/media/personal-reel.mp4
+$env:VERCEL = '1'
+npm run build -- --outDir hero-review.local
+npm run preview -- --outDir hero-review.local --host 127.0.0.1 --port 4174
+```
+
+Open [localhost preview](http://127.0.0.1:4174/) on desktop and mobile viewports. Check the crop and portrait fallback, muted playback, keyboard Play/Pause, reduced motion, and pause/resume as the reel leaves and re-enters the viewport. For the GitHub Pages build, clear `VERCEL`, use a separate output directory and open the preview under `/KAUSHIK/`.
