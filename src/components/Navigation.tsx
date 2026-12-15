@@ -135,7 +135,7 @@ export default function Navigation({ miniMeTracking, previewMenu, previewPath }:
     <a href="#main-content" className="skip-link">Skip to content</a>
     <nav className="wrap site-nav" aria-label="Portfolio">
       <Link className="brand" to="/#home" aria-label="Kaushik Yellanki home"
-        onClick={event => { jumpAgain("home", event); trackEvent("nav_logo_click", { label: "KY" }); }}>
+        onClick={event => { jumpAgain("home", event); trackEvent("nav_logo_click"); }}>
         <span className="monogram" aria-hidden="true">KY</span><span className="brand-name">Kaushik Yellanki</span>
       </Link>
       <ul className="nav-links golden-surface" ref={capsule} data-tour-target="desktop-navigation">{sections.map(item => <li key={item.id}>{sectionLink(item, active)}</li>)}</ul>
