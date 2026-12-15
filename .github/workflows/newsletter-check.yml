@@ -27,6 +27,8 @@ jobs:
       - run: npx --no-install tsc --noEmit -p tsconfig.node.json
       - run: npx --no-install eslint .
       - run: node --test tests/*.test.mjs
+      - run: node tests/assistant-benchmark.mjs --check
+      - run: node tests/assistant-acceptance.mjs --check
       - name: Verify the packaged Vercel assistant
         env:
           VERCEL_TELEMETRY_DISABLED: '1'
