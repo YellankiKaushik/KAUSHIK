@@ -58,6 +58,7 @@ const sendJson = (
   statusCode: number,
   body: ChatResponseBody
 ) => {
+  res.setHeader("Cache-Control", "no-store");
   res.status(statusCode).json(body);
 };
 
@@ -201,6 +202,7 @@ async function handleRequest(
   }
 
   const headers = req.headers ?? {};
+  if (headers["sec-fetch-site"] === "cross-site") return invalid(403, "Cross-site request is not allowed.");
   const address = clientAddress(headers, req.socket?.remoteAddress);
   if (!allowIngress(address)) {
     counters.count("ingress_limited");
