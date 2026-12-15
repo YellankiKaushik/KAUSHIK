@@ -36,8 +36,7 @@ export default function ExperienceDetail() {
         {references?.map(link => <li key={link.url}>
           <a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer"
             onClick={() => trackEvent("experience_outbound_click", {
-              location: "experience_detail", experience_slug: role.slug, experience_title: role.title,
-              company: role.company, destination: "external",
+              location: "experience_detail", destination: "reference",
             })}>{link.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
         </li>)}
       </ul>
