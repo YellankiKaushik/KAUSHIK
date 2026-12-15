@@ -2,7 +2,7 @@
   position: relative;
   z-index: 1;
   color: var(--ink);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 48%, transparent);
   border-block-start: 1px solid var(--line);
 }
 .site-footer-content { padding-block-end: max(4.5rem, calc(4rem + env(safe-area-inset-bottom))); }
@@ -21,6 +21,7 @@
   gap: 1.25rem;
   padding-block: clamp(2rem, 4vw, 3.5rem);
   text-align: center;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 72%);
 }
 .footer-contact .section-heading { margin: 0; }
 .footer-contact a { max-width: 100%; overflow-wrap: anywhere; }
@@ -76,6 +77,21 @@
 }
 .site-footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1rem; }
 .site-footer-actions button { min-height: 44px; }
+.privacy-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  margin: auto;
+  padding: clamp(1rem, 5vw, 1.75rem);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.privacy-dialog::backdrop { background: rgb(0 0 0 / 52%); }
+.privacy-dialog > * + * { margin-block-start: .8rem; }
+.privacy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.privacy-actions button { min-height: 44px; }
 @media (max-width: 19rem) {
   .site-footer-nav { grid-template-columns: minmax(0, 1fr); }
 }
