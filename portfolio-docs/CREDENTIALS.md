@@ -10,6 +10,23 @@
 
 [Portfolio credential and achievement sections](https://kaaush.vercel.app/#certifications)
 
+## Standalone credential inventory
+
+These issuer links are already published on the portfolio. The labels describe the credential type. Engagement-linked training, simulations and reported awards remain under their individual records.
+
+| Credential | Issuer | Type |
+| --- | --- | --- |
+| [Alteryx Auto Insights Micro-Credential](https://www.credly.com/badges/4cd6ee80-176b-426c-827f-eb434696c22c/public_url) | Alteryx | Micro-credential |
+| [Alteryx Designer Core Certification](https://www.credly.com/badges/de36773d-5970-4088-9964-4aded97fa808/public_url) | Alteryx | Certification |
+| [Alteryx Foundational Micro-Credential](https://www.credly.com/badges/20c52c2f-9b0d-44d9-8d5e-1da28e1b2bfd/public_url) | Alteryx | Micro-credential |
+| [Machine Learning Fundamentals Micro-Credential](https://www.credly.com/badges/9758c6ff-ab67-48e5-83bf-2589da4605b6/public_url) | Alteryx | Micro-credential |
+| [Make Agentic AI Work for You](https://www.credly.com/badges/fecb2723-c3f4-4e1a-813a-76f402ff80ff/public_url) | IBM SkillsBuild | Badge |
+| [AWS Academy Graduate - Cloud Architecting](https://www.credly.com/badges/1e618cad-5474-4023-8cca-2c4e61d99c04/public_url) | AWS Training & Certification | Academy program |
+| [AWS Academy Graduate - ML Foundations](https://www.credly.com/badges/0f908261-53e5-4532-9892-0d92a0992081/public_url) | AWS Training & Certification | Academy program |
+| [CCNA: Enterprise Networking, Security & Automation](https://www.credly.com/badges/15f81fc6-b7a7-40da-be09-6e4e42a1a67c/public_url) | Cisco | Course |
+| [CCNA: Switching, Routing & Wireless Essentials](https://www.credly.com/badges/e5ce3b74-89e1-47e8-bce9-68c0906571e0/public_url) | Cisco | Course |
+| [Machine Learning for All](https://coursera.org/share/0e5760685e18a9a003ee4b8c8251e1a7) | University of London | Course |
+
 ## Academic record
 
 | Qualification | Institution | Period | Score as listed |
