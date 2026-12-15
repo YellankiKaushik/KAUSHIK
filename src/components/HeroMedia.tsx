@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import portrait from "@/assets/profile.jpeg";
 import { useViewportPlayback } from "@/hooks/useViewportPlayback";
+import { analyticsConsentEpoch, trackEvent } from "@/utils/analytics";
 
 const reelPath = "/public/media/personal-reel.mp4";
 const reelAvailable = Object.keys(import.meta.glob("/public/media/*.mp4", { query: "?url" })).includes(reelPath);
@@ -16,6 +17,8 @@ type VideoWithAudioInfo = HTMLVideoElement & {
 export default function HeroMedia() {
   const { ref, active, reducedMotion } = useViewportPlayback<HTMLElement>();
   const video = useRef<HTMLVideoElement>(null);
+  const consentAtPlay = useRef<number>();
+  const measured = useRef(new Set<number>());
   const [preference, setPreference] = useState<"auto" | "play" | "pause">("auto");
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -73,10 +76,26 @@ export default function HeroMedia() {
           aria-label="My technology meetups and hackathons"
           aria-hidden={!started}
           onLoadedMetadata={event => detectAudio(event.currentTarget)}
-          onTimeUpdate={hasAudio ? undefined : event => detectAudio(event.currentTarget)}
+          onTimeUpdate={event => {
+            const media = event.currentTarget;
+            if (!hasAudio) detectAudio(media);
+            if (consentAtPlay.current === undefined || consentAtPlay.current !== analyticsConsentEpoch() ||
+              document.hidden || !Number.isFinite(media.duration) || media.duration <= 0) return;
+            for (const percent of [25, 50, 75, 90]) {
+              if (media.currentTime / media.duration * 100 < percent || measured.current.has(percent)) continue;
+              measured.current.add(percent);
+              trackEvent("hero_video_progress", { percent });
+            }
+          }}
           onVolumeChange={event => setMuted(event.currentTarget.muted)}
-          onPlay={() => setPlaying(true)} onPlaying={() => setStarted(true)}
-          onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
+          onPlay={() => {
+            consentAtPlay.current = analyticsConsentEpoch();
+            setPlaying(true);
+            trackEvent("hero_video_playback", { action: "play" });
+          }}
+          onPlaying={() => setStarted(true)}
+          onPause={() => { setPlaying(false); trackEvent("hero_video_playback", { action: "pause" }); }}
+          onError={() => setFailed(true)} />
         <div className="hero-media-controls" role="group" aria-label="Video controls">
           <button type="button" className="hero-media-toggle" aria-label={playing ? "Pause video" : "Play video"}
             onClick={() => {
@@ -95,7 +114,10 @@ export default function HeroMedia() {
           {hasAudio && <button type="button" className="hero-media-toggle" aria-label={muted ? "Unmute video" : "Mute video"}
             onClick={() => {
               const media = video.current;
-              if (media) media.muted = !media.muted;
+              if (media) {
+                trackEvent("hero_video_control", { action: media.muted ? "unmute" : "mute" });
+                media.muted = !media.muted;
+              }
             }}>
             {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
           </button>}

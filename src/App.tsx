@@ -7,10 +7,12 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Navigation from "@/components/Navigation";
 import SiteFooter from "@/components/SiteFooter";
+import SiteMeasurements from "@/components/SiteMeasurements";
 import PortfolioChatbot from "@/components/PortfolioChatbot";
 import PortfolioTour from "@/components/portfolio-tour/PortfolioTour";
 import GoldenCometBackground from "@/components/GoldenCometBackground";
 import { useMiniMeTracking } from "@/hooks/useMiniMeTracking";
+import { useCometMotion, type CometMotion } from "@/hooks/useCometMotion";
 import ScrollToTop from "./components/ScrollToTop";
 import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
 import { PageSeoEnabled, usePageSeo } from "@/utils/seo";
@@ -92,9 +94,9 @@ function PortfolioRoutes({ previewPath }: { previewPath?: string }) {
   </Routes>;
 }
 
-type PortfolioPagesProps = { previewPath?: string; replayTour?: (trigger: HTMLElement) => void };
+type PortfolioPagesProps = { previewPath?: string; replayTour?: (trigger: HTMLElement) => void; cometMotion?: CometMotion };
 
-export function PortfolioPages({ previewPath, replayTour }: PortfolioPagesProps = {}) {
+export function PortfolioPages({ previewPath, replayTour, cometMotion }: PortfolioPagesProps = {}) {
   const home = useMatch("/");
   const newsletter = useMatch("/newsletter/*");
   const archive = useMatch("/projects");
@@ -109,30 +111,32 @@ export function PortfolioPages({ previewPath, replayTour }: PortfolioPagesProps 
       </Suspense>
     </main>
     {/* Keep the actual route mounted so its state survives the temporary preview. */}
-    {previewPath && <main id="portfolio-tour-preview">
+    {previewPath && <main id="portfolio-tour-preview" data-clarity-mask="true">
       <PageSeoEnabled.Provider value={false}>
         <Suspense fallback={<p className="wrap reading-page meta">Loading portfolio page…</p>}>
           <PortfolioRoutes previewPath={previewPath} />
         </Suspense>
       </PageSeoEnabled.Provider>
     </main>}
-    <SiteFooter replayTour={replayTour} contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
+    <SiteFooter replayTour={replayTour} cometMotion={cometMotion} contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
   </>;
 }
 
 const App = () => {
   const miniMeTracking = useMiniMeTracking();
+  const cometMotion = useCometMotion();
   return <>
-      <GoldenCometBackground />
+      <GoldenCometBackground motion={cometMotion} />
       {miniMeTracking.enabled && <MiniMeAfterLoad />}
       <Toaster />
       <Sonner />
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <RoutePrefetch />
-        <PortfolioTour>{({ replayTour, previewPath, previewMenu }) => <>
+        <PortfolioTour>{({ replayTour, previewPath, previewMenu, tourOpen }) => <>
           <Navigation miniMeTracking={miniMeTracking} previewPath={previewPath} previewMenu={previewMenu} />
-          <PortfolioPages previewPath={previewPath} replayTour={replayTour} />
+          <PortfolioPages previewPath={previewPath} replayTour={replayTour} cometMotion={cometMotion} />
+          <SiteMeasurements tourOpen={tourOpen} />
           <PortfolioChatbot />
         </>}</PortfolioTour>
       </BrowserRouter>
