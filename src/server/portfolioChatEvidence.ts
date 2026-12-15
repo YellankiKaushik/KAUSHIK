@@ -37,7 +37,7 @@ export function selectsEvidence(content: unknown, evidenceId: string): boolean {
   if (typeof content !== "string" || content.length > 400) return false;
   // Match the entire one-field selection contract. This also rejects repeated JSON
   // keys before JSON.parse can silently replace an earlier value.
-  if (!/^\s*\{\s*"evidenceIds"\s*:\s*\[\s*"[a-z0-9_:-]+"\s*\]\s*\}\s*$/.test(content)) return false;
+  if (!/^\s*\{\s*"evidenceIds"\s*:\s*\[\s*"[a-z0-9_:\-~]+"\s*\]\s*\}\s*$/.test(content)) return false;
   const selection = JSON.parse(content) as { evidenceIds: [string] };
   return selection.evidenceIds[0] === evidenceId;
 }
