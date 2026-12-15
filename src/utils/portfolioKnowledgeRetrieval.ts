@@ -1,10 +1,11 @@
-import { assistantEntities, findAssistantEntity, isPublicEvidence, type AssistantEntity } from "../data/assistantEvidence.js";
+import { assistantCollections, assistantEntities, findAssistantEntity, isPublicEvidence, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
 import { projectTaxonomy } from "../data/projectTaxonomy.js";
 import { portfolioKnowledge } from "../data/portfolioKnowledge.js";
 
 export function normalizeRetrievalText(input: string) {
   return input.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
-    .replace(/[^a-z0-9]+/g, " ").trim();
+    .replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/\b(?:architected|architecting)\b/g, "architecture").replace(/\bhackathons\b/g, "hackathon");
 }
 
 type EntityKind = AssistantEntity["kind"];
@@ -15,13 +16,17 @@ const aliases = assistantEntities.flatMap(entity => {
     for (const term of terms) {
       const name = normalizeRetrievalText(term);
       if (name.length >= 3 && !names.has(name)) names.set(name, rank);
+      if (entity.kind === "event" || entity.kind === "challenge") {
+        const withoutYear = name.replace(/ 20\d{2}$/, "");
+        if (withoutYear !== name && withoutYear.length >= 8 && !names.has(withoutYear)) names.set(withoutYear, rank - 1);
+      }
     }
   }
   return [...names].map(([name, rank]) => ({ entity, name, rank }));
 });
 
 const questions = {
-  compare: /\b(?:contrast|compar\w*|differ|difference|differentiate|versus|vs)\b/,
+  compare: /\b(?:contrast|compar\w*|differ\w*|versus|vs)\b/,
   related: /\b(?:related|associated|connected|relationship|linked|(?:which|what) (?:project|event|hackathon))\b/,
   outcome: /\b(?:awards?|prizes?|won|win|winner|rank|finalists?|placement|outcomes?|result|selected|status)\b/,
   technical: /\b(?:architecture|structured|system design|database|schema|frontend|backend|integrations?|api|algorithm|workflow|agent|machine learning|models?|stack|implemented|implementation|security|authentication|authorization|test\w*|deploy\w*|decisions?|limitations?|contribut\w*|kubernetes|k8s)\b/,
@@ -90,13 +95,14 @@ function findMatches(question: string, preferred?: EntityKind) {
     }
   }
   const ranked = [...best.values()].sort((a, b) => a.start - b.start || b.rank - a.rank);
-  if (ranked.length || preferred !== "project") return ranked;
-  const word = /^(?:tell me about|what is|describe|explain) (?:the )?([a-z0-9]{5,24})(?: (?:3d|project))?(?: s)?(?: architecture)?$/.exec(question)?.[1];
-  if (!word) return ranked;
+  if (ranked.length) return ranked;
+  const words = question.split(" ").filter(word => /^[a-z0-9]{6,24}$/.test(word) && !stopwords.has(word)).slice(0, 24);
+  if (!words.length) return ranked;
   const typo = new Map<string, AliasMatch>();
   for (const { entity, name } of aliases) {
     const short = name.replace(/ 3d$/, "");
-    if (entity.kind === "project" && /^[a-z0-9]{5,24}$/.test(short) && oneEdit(word, short)) {
+    const word = /^[a-z0-9]{6,24}$/.test(short) && words.find(value => oneEdit(value, short));
+    if (word && (!preferred || preferred === entity.kind)) {
       typo.set(entity.id, { entity, start: 0, end: word.length, rank: 1 });
     }
   }
@@ -116,9 +122,9 @@ export function resolveQuestionEntities(question: string, contextId?: string, pr
   const current = contextId && findAssistantEntity(contextId);
   const previous = priorId && findAssistantEntity(priorId);
   if (compare && current) {
-    if (previous && previous !== current && !matches.length && /\b(?:both|those two|them|these two)\b/.test(question)) {
+    if (previous && previous !== current && !matches.length && /\b(?:both|those two|them|they|these two)\b/.test(question)) {
       matches.push({ entity: previous, start: -2, end: -2, rank: 4 }, { entity: current, start: -1, end: -1, rank: 4 });
-    } else if (matches.length === 1 && matches[0].entity !== current && /\b(?:it|this|that)\b/.test(question)) {
+    } else if (matches.length === 1 && matches[0].entity !== current && /\b(?:it|its|this|that)\b/.test(question)) {
       matches.unshift({ entity: current, start: -1, end: -1, rank: 4 });
     }
   }
@@ -148,11 +154,87 @@ function projectTopic(question: string) {
 }
 
 const stopwords = new Set("about are and can did does for from had has have his how into kaushik its that the their this use was were what when where which who why you".split(" "));
+const synonyms: Readonly<Record<string, string>> = {
+  rag: "retrieval retrieval augmented generation", k8s: "kubernetes", postgres: "postgresql", cv: "recruiter",
+  ui: "interface", db: "database", tutorial: "walkthrough", tour: "walkthrough", revisit: "replay", restart: "replay", chatbot: "assistant",
+};
 
 function words(text: string) {
   return [...new Set(normalizeRetrievalText(text).split(" ")
     .filter(word => word.length >= 3 && !stopwords.has(word))
-    .map(word => word.replace(/^test(?:ed|ing|s)$/, "test").replace(/^deploy(?:ed|ing|ments?)$/, "deploy")))];
+    .flatMap(word => (synonyms[word] ?? word).split(" "))
+    .map(word => word.replace(/^test(?:ed|ing|s)$/, "test").replace(/^deploy(?:ed|ing|ments?)$/, "deploy")
+      .replace(/^model(?:s|ed|ing|ling)$/, "model").replace(/^topics$/, "topic")))];
+}
+
+function buildLexicalIndex() {
+  const records = [...assistantEntities.flatMap(entity => entity.evidence), ...assistantCollections];
+  const postings = new Map<string, { id: string; weight: number; length: number }[]>();
+  let totalLength = 0;
+  for (const record of records) {
+    const body = words(record.approvedExcerpt);
+    const title = new Set(words(`${record.knowledgeCategory ?? ""} ${record.section ?? ""}`));
+    totalLength += body.length;
+    for (const word of new Set([...body, ...title])) {
+      const entries = postings.get(word) ?? [];
+      entries.push({ id: record.id, weight: title.has(word) ? 2 : 1, length: body.length });
+      postings.set(word, entries);
+    }
+  }
+  return { postings, count: records.length, average: totalLength / records.length };
+}
+
+let lexicalIndex: ReturnType<typeof buildLexicalIndex> | undefined;
+function lexicalScores(query: readonly string[], scope?: string) {
+  const { postings, count, average } = lexicalIndex ??= buildLexicalIndex();
+  const scores = new Map<string, number>();
+  for (const word of query) {
+    const entries = postings.get(word);
+    if (!entries) continue;
+    const idf = Math.log(1 + (count - entries.length + .5) / (entries.length + .5));
+    for (const { id, weight, length } of entries) {
+      if (scope && !id.startsWith(scope + ":")) continue;
+      const score = idf * weight * 2.2 / (weight + 1.2 * (.25 + .75 * length / average));
+      scores.set(id, (scores.get(id) ?? 0) + score);
+    }
+  }
+  return scores;
+}
+
+export function siteEvidence(question: string) {
+  if (/\b(?:event|meetup|challenge|competition) archive\b/.test(question)) return;
+  const newsletter = /\b(?:newsletter|signal daily)\b/.test(question);
+  const feature = newsletter ? /\b(?:filters?|topics?|search)\b/
+    : /\b(?:walkthrough|tour|replay|cursor tracking|pause minime|dark mode|light mode|chatbot|assistant|archive|navigation|redirect)\b/;
+  if (!feature.test(question)) return;
+  const query = words(question);
+  const route = newsletter ? "/newsletter"
+    : /\bproject archive\b/.test(question) ? "/projects" : undefined;
+  const scores = lexicalScores(query, "collection:site");
+  const [best] = assistantCollections.filter(record => (!route || route === record.publicRoute) && (scores.get(record.id) ?? 0) >= 5 &&
+    words(`${record.knowledgeCategory} ${record.approvedExcerpt}`).filter(word => query.includes(word)).length >= 2)
+    .sort((a, b) => scores.get(b.id)! - scores.get(a.id)!);
+  return best;
+}
+
+export function searchPublishedEvidence(question: string) {
+  if (!/\b(?:what|which|where|how|show|find|examples?|evidence|explain|point me)\b/.test(question)) return [];
+  if (/\b(?:someone else|another person|not in (?:this|the) portfolio|outside (?:this|the) portfolio)\b/.test(question)) return [];
+  const query = words(question).filter(word => !/^(?:projects?|examples?|evidence|show|find|listed|portfolio|published|case|study|studies|events?|meetups?|articles?|writing|publications?|experience|internships?|technical|behind|build|concept|uses|used|theory|point|comparing|exact)\b$/.test(word));
+  if (query.length < 2) return [];
+  const kind = preferredKind(question);
+  const scope = kind ? kind : /\b(?:writing|articles?|publications?)\b/.test(question) ? "collection:writing" : undefined;
+  const scores = lexicalScores(query, scope);
+  const { postings, count } = lexicalIndex!;
+  const distinctive = new Set(query.filter(word => (postings.get(word)?.length ?? count) <= Math.max(3, count * .09)));
+  const candidates = (scope === "collection:writing" ? assistantCollections : assistantEntities.flatMap(entity => entity.evidence))
+    .filter(record => {
+      if ((scores.get(record.id) ?? 0) < 7) return false;
+      const matched = words(record.approvedExcerpt + " " + record.knowledgeCategory).filter(word => query.includes(word));
+      return matched.length >= 2 && matched.some(word => distinctive.has(word));
+    })
+    .sort((a, b) => scores.get(b.id)! - scores.get(a.id)!);
+  return candidates.filter((record, i) => candidates.findIndex(item => item.entityId === record.entityId) === i).slice(0, 3);
 }
 
 const fieldPriority: Readonly<Record<string, readonly string[]>> = {
@@ -191,9 +273,14 @@ export function selectDetail(entity: AssistantEntity, question: string, compare 
   const entityWords = new Set(words([entity.title, entity.slug, ...entity.aliases].join(" ")));
   const query = words(question).filter(word => !entityWords.has(word));
   const topic = compareArchitecture ? "architecture" : projectTopic(question);
+  const scores = lexicalScores(query, entity.id);
+  const detailed = /\b(?:in detail|detailed|step by step|all steps|full workflow|show the steps)\b/.test(question);
+  const steps = detailed && topic === "workflow" && records.find(record => record.id.endsWith(":published-workflow"));
+  if (steps) return [steps];
   const rank = (record: (typeof records)[number]) => {
-    const id = record.id.split(":").at(-1) ?? "";
-    const score = weightedMatch(query, record.knowledgeCategory ?? "", record.approvedExcerpt);
+    const id = record.section ?? "";
+    const score = weightedMatch(query, record.knowledgeCategory ?? "", record.approvedExcerpt) +
+      Math.min(5, (scores.get(record.id) ?? 0) / 4);
     if (entity.kind !== "project") return score;
     const priorities = fieldPriority[topic ?? (compare ? "architecture" : "")] ?? [];
     const placement = priorities.indexOf(id);
@@ -214,7 +301,7 @@ export function selectDetail(entity: AssistantEntity, question: string, compare 
     const architecture = records.find(record => record.id.endsWith(":architecture"));
     if (architecture && architecture !== primary) return [primary, architecture];
   }
-  return meaningful.slice(0, 2).map(({ record }) => record);
+  return meaningful.slice(0, detailed && !compare ? 4 : 2).map(({ record }) => record);
 }
 
 export function publishedTopicAnswer(question: string) {
@@ -225,11 +312,12 @@ export function publishedTopicAnswer(question: string) {
       .filter(value => value.score >= minimum).sort((a, b) => b.score - a.score).slice(0, 3).map(value => value.item);
 
   const publication = portfolioKnowledge.publications.find(item => has(item.title));
-  if (publication || /\b(?:papers?|publications?|articles?|writing|written|write)\b/.test(question)) {
-    const matches = publication ? [publication] : strongest(portfolioKnowledge.publications, item => item.title, 3);
+  if (publication || /\b(?:papers?|publications?|articles?|writing|written|write|published about)\b/.test(question)) {
+    const matches = publication ? [publication] : strongest(portfolioKnowledge.publications, item => `${item.title} ${item.summary ?? ""}`, 3);
     if (matches.length) return {
       category: "writing" as const,
       content: matches.map(item => item.title + " (" + item.venue + "). " + (item.summary ?? "")).join(" ") + " Read /writing.",
+      evidenceIds: matches.map(item => `collection:writing:${item.id}:summary`),
     };
   }
   if (/\b(?:certifications?|credentials?|badges?|certified|certificates?|courses?)\b/.test(question)) {
@@ -322,6 +410,7 @@ function requestedTools(question: string) {
 
 export function technologyProjects(question: string) {
   if (!/\b(?:projects?|use[ds]?|using|built|combine\w*|combining|experience with|implemented|examples?)\b/.test(question)) return;
+  if (/\b(?:training|internships?|job simulations?)\b/.test(question) && !/\bprojects?\b/.test(question)) return;
   const terms = requestedTools(question);
   if (!terms.length) return;
   const candidates = portfolioKnowledge.projects.flatMap(project => {
@@ -338,7 +427,7 @@ export function technologyProjects(question: string) {
   }).slice(0, 2) : [];
   if (candidates.length || evidence.length) return {
     category: "projects" as const,
-    content: [...candidates.slice(0, 5), ...evidence.map(row => row.text)].join("\n"),
+    content: [...candidates, ...evidence.map(row => row.text)].join("\n"),
     evidenceIds: evidence.map(row => row.record.id),
   };
   if (terms.length > 1 || question.match(unknownTechnology)) {
