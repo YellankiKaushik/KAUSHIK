@@ -28,7 +28,7 @@ export default function ChallengeDetail() {
     if (!title || !intro) return;
     setPageSeo(title + " | Challenge Participation | Kaushik Yellanki", intro, entry?.path ?? null);
     trackEvent("challenge_detail_view", {
-      challenge_slug: slug, challenge_title: title, data_status: entry?.event.evidence ?? legacy?.dataStatus,
+      challenge_slug: slug,
     });
   }, [entry, intro, legacy, slug, title]);
 
