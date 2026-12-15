@@ -37,7 +37,7 @@ I explore technology through developer meetups, technical discussions and buildi
 
 ## Authored writing and event reflections
 
-The Technical Writing and Reflections archive at `/writing` collects my publications in the current local implementation. The references below preserve bylines and link to the associated engineering or event record where available. Exact publication dates appear when documented by the publisher.
+The Technical Writing and Reflections archive at `/writing` collects my publications. The references below preserve bylines and link to the associated engineering or event record where available. Exact publication dates appear when documented by the publisher.
 
 | Publication | Platform | Associated work |
 | --- | --- | --- |
