@@ -14,9 +14,7 @@ I practiced full-stack application development, tested implementations and took 
 
 ### College-based application development training
 
-I spent about two months in college-based full-stack application development training. The training combined practical implementation, testing and regular assessments.
-
-I took assessments about every 15 days. The recurring checks were part of the training alongside building and testing application work.
+I completed college-based full-stack training of about two months and took assessments about every 15 days. The recurring checks were part of the training alongside building and testing application work.
 
 <a id="05-role-objectives-and-expectations"></a>
 

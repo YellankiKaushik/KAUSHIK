@@ -16,6 +16,8 @@ The static catalog is empty. The archive shows the empty-reader state and an unk
 
 ## Publication workflow
 
+When public editions exist, readers can search by title or introduction and filter by topic.
+
 The portfolio renders the reviewed JSON edition catalog. Drafting, review and publication occur in the separate authoring workflow. Only public edition fields reach the reader.
 
 [Reader maintenance guide](../docs/SIGNAL_DAILY.md)

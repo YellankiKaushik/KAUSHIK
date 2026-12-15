@@ -11,7 +11,7 @@
       "id": "architecture",
       "title": "Architecture",
       "paragraphs": [
-        "A React and Vite SPA loads reading routes lazily and ships to both a root host and a GitHub Pages base path. The assistant answers from local portfolio records. A separate Vercel function can check an evidence selection, while the application supplies the factual text."
+        "A React and Vite SPA loads reading routes lazily and supports a root deployment and a GitHub Pages base path. The assistant composes answers from approved public records in the browser. The Vercel compatibility endpoint returns the local answer by default."
       ]
     },
     {

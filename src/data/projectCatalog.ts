@@ -175,9 +175,9 @@ export const projectCatalog: readonly ProjectSummary[] = [
   {
     slug: "kaushik-portfolio", title: "KAUSHIK Portfolio",
     media: projectScreenshots["kaushik-portfolio"],
-    description: "A dual-hosted portfolio with engineering case studies, a newsletter reader, and a local-first assistant with optional server-side enhancement.",
+    description: "A dual-hosted portfolio with engineering case studies, a newsletter reader, and a browser-local assistant grounded in public portfolio records.",
     classification: { specialty: ["frontend", "fullstack", "architecture"], origin: ["personal"], contribution: ["original", "public"], domain: ["media", "developer"], status: ["active"] },
-    technologies: ["React", "TypeScript", "Vite", "Vercel", "GitHub Pages"], references: [repository("KAUSHIK")], related: ["minime-kaushik", "signal-daily"],
+    technologies: ["React", "TypeScript", "Vite", "Vercel", "GitHub Pages"], related: ["minime-kaushik", "signal-daily"],
   },
   {
     slug: "minime-kaushik", title: "MiniMe Kaushik",
