@@ -29,7 +29,7 @@ jobs:
       - run: node --test tests/*.test.mjs
       - run: node tests/assistant-benchmark.mjs --check
       - run: node tests/assistant-acceptance.mjs --check
-      - name: Verify the packaged Vercel assistant
+      - name: Verify packaged Vercel API handlers
         env:
           VERCEL_TELEMETRY_DISABLED: '1'
           npm_config_audit: 'false'
@@ -41,7 +41,7 @@ jobs:
           {"projectId":"prj_portfolio-local-smoke","orgId":"team_portfolio-local-smoke","settings":{"framework":"vite","nodeVersion":"24.x","installCommand":"","buildCommand":"","outputDirectory":"dist-vercel.local"}}
           JSON
           npm exec --yes --package=vercel@54.4.1 -- vercel build --standalone --non-interactive --no-color
-          PORTFOLIO_VERCEL_OUTPUT=.vercel/output node --test tests/portfolio-chat.test.mjs
+          PORTFOLIO_VERCEL_OUTPUT=.vercel/output node --test tests/portfolio-chat.test.mjs tests/contact.test.mjs
           git diff --exit-code -- package.json package-lock.json
       - name: Reject high or critical production dependency advisories
         run: npm audit --omit=dev --audit-level=high
