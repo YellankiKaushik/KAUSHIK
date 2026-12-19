@@ -223,3 +223,21 @@ Stage5A did not stage, commit, push, merge, create/delete branch, create PR, tri
 Final validation: 24 Markdown documents, 26 required numbered sections, index all 24, 1095 relative links and 5 heading anchors resolved with exact path casing, 2 external Markdown link occurrences not fully checked; no unresolved paths, unbalanced fences or suspected credential/host-path patterns in scan. Final status five tracked modified paths (four owner docs + P4 AGENTS), 25 untracked paths (24 preservation docs + one excluded item), no staged paths. Git diff --check passed (pre-existing line-ending warning only); HEAD unchanged. No task-introduced change outside README index and final audit.
 
 Stage 5A is complete to the extent reported. The proposed publication manifest is ready for owner review. No files have been staged, committed, pushed or deployed. Explicit owner approval is required before Stage 5B GitHub publication.
+
+## Stage 5B CI compatibility addendum
+
+The initial documentation-only pull request exposed an existing
+canonical-content test assumption: only events, experience and
+projects were allowed as subdirectories of portfolio-docs.
+
+The new development directory contains preservation documentation,
+not canonical professional records. A minimal test-only adjustment
+excludes this directory from the canonical record inventory.
+
+The publication scope is therefore 26 changed files:
+24 preservation Markdown documents, AGENTS.md and
+tests/canonical-content.test.mjs.
+
+No application implementation or canonical professional content
+was changed. All previously disclosed browser and production
+verification limitations remain open.
