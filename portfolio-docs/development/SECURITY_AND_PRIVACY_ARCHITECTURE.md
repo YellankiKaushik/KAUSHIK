@@ -2,6 +2,10 @@
 
 Baseline main `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. This is source/config verification, not an external penetration test or assertion of production enforcement. Active guidance: [SECURITY](../../SECURITY.md), [threat model](../../docs/PORTFOLIO_THREAT_MODEL.md), [analytics](../../docs/PORTFOLIO_ANALYTICS.md), [dependency review](../../docs/DEPENDENCY_SECURITY.md), [canonical boundaries](../README.md). No credentials or private settings inspected. See [technical architecture](TECHNICAL_ARCHITECTURE.md) for detailed retrieval and [data flows](DATA_AND_CONTENT_FLOWS.md) for public evidence policy.
 
+## Contact email boundary (local extension, 2026-12-19)
+
+[Contact API](../../api/contact.ts) is separate from assistant admission: POST-only, exact JSON fields, 16 KiB application budget, origin/Fetch Metadata checks, honeypot, server-only Resend key/sender/recipient, validated Reply-To, plain-text body, provider timeout and idempotency, minimal non-cacheable results. Per-address and aggregate warm-instance limits with hashed addresses are not distributed protection. See [setup](CONTACT_FORM_SETUP.md) for limits, safe configuration, provider data processing and recommended edge abuse/quota review before public activation. No visitor contents or email sent to analytics or assistant; no live provider acceptance, inbox, packaged serverless or production verification claimed. [Tests](../../tests/contact.test.mjs) mock provider calls.
+
 ## Trust boundaries
 
 ```mermaid
