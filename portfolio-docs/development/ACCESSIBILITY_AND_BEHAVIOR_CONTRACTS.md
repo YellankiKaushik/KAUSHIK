@@ -1,5 +1,9 @@
 # KAUSHIK — Accessibility and behavior contracts
 
+## Local contact-form extension (2026-12-19)
+
+[ContactForm](../../src/components/ContactForm.tsx) opens in the home `#contact` section, focuses the labelled name input, and restores invitation focus on Back. Native required labelled fields, associated inline errors, alert/live status feedback, synchronous submit guard, read-only fields/disabled controls while sending, retained failed drafts, focusable success heading; honeypot is hidden from keyboard and assistive technology. On failure it restores submit focus if disabling the control dropped focus to the body, without stealing focus from another control. [CSS](../../src/components/ContactForm.css) uses existing focus/control tokens, ≥44px controls, fluid card and reduced-motion-gated entrance. Compact contact unchanged; static Pages gives explicit email fallback. [Browser fixture](../../tests/browser/contact.mjs) specifies keyboard/disclosure, responsive and scoped axe checks; manual accessibility, zoom, actual touch and browser rendering remain separate verification. See [setup](CONTACT_FORM_SETUP.md); do not conflate the pre-existing 360px header issue with the form.
+
 Baseline `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. Engineering contract for current source, not certification of WCAG or physical device access. [Phase2 component patterns](COMPONENT_AND_MOTION_PATTERNS.md) owns visual/timing details, [typography/layout](TYPOGRAPHY_AND_LAYOUT.md) owns breakpoints, [visual baseline](VISUAL_BASELINE.md) records past measured observations. No new browser check during Phase3.
 
 ## State, persistence and invalid/failure behavior
