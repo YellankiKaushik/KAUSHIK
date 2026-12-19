@@ -2,9 +2,13 @@
 
 Baseline `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. Existing test assertions and exact supported commands, not a new test framework. [CI workflow](CI_DEPLOYMENT_AND_GIT_WORKFLOWS.md), [Phase1](PHASE_01_CODEBASE_DISCOVERY.md), [Phase2 evidence](VISUAL_BASELINE.md), [feature catalog](FEATURE_CATALOG.md). A test module's existence or historical pass does not establish fresh runtime or production behavior.
 
+## Local contact-form regression (2026-12-19)
+
+For [contact changes](CONTACT_FORM_SETUP.md), run `node --test tests/contact.test.mjs` (provider mocked: input/routing/size/origin/limits/recipient/idempotency/failure) and existing full suite, evidence, assistant benchmark/acceptance, type/lint and both builds. Set `PORTFOLIO_VERCEL_OUTPUT` to the actual Build Output API directory to run the suite against the packaged contact function; the [frontend workflow](../../.github/workflows/newsletter-check.yml) now includes this with packaged assistant tests. [Contact browser fixture](../../tests/browser/contact.mjs) runs within existing `node tests/browser/run.mjs` or alone with `node tests/browser/run.mjs --contact` against both existing preview bases; synthetic intercepted API only. Check actual contact card at all five viewport widths, light/dark, keyboard focus, validation, draft preservation, failure/retry, success, static fallback, scoped axe checks at 390/1440 and manual zoom/touch where available. Real provider acceptance and inbox receipt require separately authorized configured delivery, not an automated test. No new dependencies. See the setup guide for the dated final integration results and remaining limits.
+
 ## Test ownership and execution matrix
 
-All top-level .test.mjs files are discovered by `node --test tests/*.test.mjs` (12 suites). Single suite: `node --test tests/<exact-name>.test.mjs`. Node24 native test/assert, Vite SSR loaders for typed modules, React DOM server static rendering, VM or mocked API and timers; no external provider required. Optional environment result writes disabled in this phase. Browser scripts separate. Expected for each assertion suite is exit0 and all assertions pass; see execution record below. Source links identify actual files.
+All top-level .test.mjs files are discovered by `node --test tests/*.test.mjs` (12 suites at the original preservation baseline; the contact suite is an additional local extension). Single suite: `node --test tests/<exact-name>.test.mjs`. Node24 native test/assert, Vite SSR loaders for typed modules, React DOM server static rendering, VM or mocked API and timers; no external provider required. Optional environment result writes disabled in this phase. Browser scripts separate. Expected for each assertion suite is exit0 and all assertions pass; see execution record below. Source links identify actual files.
 
 | Suite | Scope / primary modules and mechanism | Limits, safety and execution |
 |---|---|---|
