@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createServer } from "vite";
 
 const root = "portfolio-docs/";
-const files = execFileSync("git", ["ls-files", "-z", "--", root], { encoding: "utf8" }).split("\0").filter(Boolean);
+const files = execFileSync("git", ["ls-files", "-z", "--", root], { encoding: "utf8" }).split("\0").filter(file => file && !file.startsWith(root + "development/"));
 const documents = new Map(await Promise.all(files.map(async file => [file, await readFile(file, "utf8")])));
 const document = name => documents.get(root + name);
 const sectionLink = (file, slug) => file.includes("](" + slug + ".md)");

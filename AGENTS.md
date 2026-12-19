@@ -7,3 +7,4 @@
 - Get explicit approval before pushing, merging, or deploying.
 - Read `docs/portfolio-design/README.md` alongside the existing project skill before nontrivial portfolio UI work.
 - For typography work, use the project skill with its companion workflow in `docs/portfolio-design/TYPOGRAPHY_WORKFLOW.md`.
+- Before making changes, read [the AI handoff](portfolio-docs/development/AI_HANDOFF.md) and the task-specific preservation references it identifies; verify the current source and preserve existing work.
