@@ -35,6 +35,7 @@ Audited source baseline: `cb5080817da27a7c57cf4b8d17e377f5c893c52a` (main, 2026-
 | [Accessibility and behavior contracts](ACCESSIBILITY_AND_BEHAVIOR_CONTRACTS.md) | Focus, keyboard/touch, theme, motion and storage |
 | [CI deployment and Git workflows](CI_DEPLOYMENT_AND_GIT_WORKFLOWS.md) | Commands, CI, hosting and release evidence |
 | [Verification and regression framework](VERIFICATION_AND_REGRESSION_FRAMEWORK.md) | Selecting and reporting tests |
+| [Contact form setup](CONTACT_FORM_SETUP.md) | Two-stage contact, server-only delivery, abuse controls, local review and Pages fallback |
 
 ## Future-session governance
 
