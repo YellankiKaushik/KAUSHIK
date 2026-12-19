@@ -2,6 +2,10 @@
 
 Baseline main `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. Source and configuration snapshot; no new execution evidence. Design and facts remain owned by [Phase 2](COMPONENT_AND_MOTION_PATTERNS.md) and [canonical records](../README.md). See [feature catalog](FEATURE_CATALOG.md), [data flows](DATA_AND_CONTENT_FLOWS.md), [security](SECURITY_AND_PRIVACY_ARCHITECTURE.md), [CI](CI_DEPLOYMENT_AND_GIT_WORKFLOWS.md).
 
+## Local contact-form extension (2026-12-19)
+
+The authorized working-tree addition at HEAD `0e0e0d848c5db986f5c5c132aa1b3af7e3840ba1` adds [ContactForm](../../src/components/ContactForm.tsx) to full [GetInTouchSection](../../src/components/GetInTouchSection.tsx) only. Shared [validation](../../src/utils/contactValidation.ts) runs in browser and [contact API](../../api/contact.ts); browser → same-origin POST → server validation/rate limiter → Resend HTTPS API → minimal result. No assistant or analytics dependency; no new package. Existing Vercel filesystem API routing and CSP apply; static Pages build has email-only fallback. See [contact setup](CONTACT_FORM_SETUP.md) for environment gates, local review and unverified deployment/delivery boundaries.
+
 ## Stack and dependency boundaries
 
 | Technology | Actual use / version | Evidence and maintenance contract |

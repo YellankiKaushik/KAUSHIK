@@ -1,0 +1,42 @@
+.contact-invitation { justify-content: center; max-width: 100%; }
+.contact-availability { max-width: 46ch; }
+.contact-card {
+  width: min(100%, 32rem);
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--nav-shadow);
+  text-align: start;
+}
+.contact-card-header { display: grid; gap: .45rem; margin-block-end: .75rem; }
+.contact-back { justify-self: start; }
+.contact-card-header h3 { font-size: var(--type-subsection); }
+.contact-card form { display: grid; gap: 1rem; min-width: 0; }
+.contact-helper, .contact-status, .contact-error { font-size: var(--type-meta); color: var(--muted); }
+.contact-field { display: grid; gap: .35rem; min-width: 0; }
+.contact-field label { font-weight: 570; font-size: var(--type-ui); }
+.contact-field :is(input, textarea) {
+  width: 100%; min-width: 0; min-height: 44px;
+  padding: .7rem .85rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--control); color: var(--ink);
+  font: inherit; line-height: 1.45;
+}
+.contact-field textarea { min-height: 8rem; resize: vertical; }
+.contact-field [aria-invalid="true"] { border-color: var(--gold-active-border); }
+.contact-error { color: var(--ink); }
+.contact-honeypot { display: none; }
+.contact-submit { width: 100%; justify-content: center; min-height: 48px; }
+.contact-card button:disabled { opacity: .7; cursor: wait; translate: none; }
+.contact-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.contact-confirmation { display: grid; gap: .6rem; padding-block: 1rem; }
+.contact-confirmation svg { color: var(--gold); }
+.contact-confirmation h4 { font: 650 var(--type-card)/1.3 var(--display-font); }
+@media (prefers-reduced-motion: no-preference) {
+  .contact-card { animation: contact-enter .18s ease-out both; }
+  @keyframes contact-enter { from { opacity: .65; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+}

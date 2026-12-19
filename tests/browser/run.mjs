@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { checkAmberContrast, checkThemeBehavior, checkThemeGeometry } from "./theme.mjs";
 import { checkSignalFixture } from "./signal-fixture.mjs";
 import { checkCometBehavior, observeComets } from "./comets.mjs";
+import { checkContact } from "./contact.mjs";
 
 const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
   ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
@@ -299,9 +300,11 @@ async function checkLayout(page, width, height) {
   console.log(`Layout ${width}×${height}: Experience y=${Math.round(layout.experienceTop)}, DOM ready ${Math.round(layout.domContentLoadedMs)} ms`);
 }
 
-async function checkA11y(page, label) {
+async function checkA11y(page, label, scope) {
   const { AxeBuilder } = requireTool("@axe-core/playwright");
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const builder = new AxeBuilder({ page });
+  if (scope) builder.include(scope);
+  const { violations } = await builder.analyze();
   const items = violations.map(({ id, impact }) => ({ id, impact }));
   console.log(`Accessibility ${label}: ${JSON.stringify(items)}`);
   assert.deepEqual(items.filter(({ impact }) => impact === "serious" || impact === "critical"), []);
@@ -912,7 +915,9 @@ async function checkMaintainedSuite(browser) {
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  if (process.argv.includes("--assistant")) {
+  if (process.argv.includes("--contact")) {
+    await checkContact(browser, root, pages, checkA11y);
+  } else if (process.argv.includes("--assistant")) {
     for (const [base, width, height] of [[root, 1440, 900], [pages, 390, 844]]) {
       for (const theme of ["light", "dark"]) {
         const context = await returningContext(browser, { viewport: { width, height }, reducedMotion: "reduce", hasTouch: width < 600 });
@@ -982,7 +987,10 @@ try {
     } else {
       console.log("iPhone WebKit navigation unavailable. Install the Playwright WebKit browser to run it.");
     }
-    if (!process.argv.includes("--mobile-navigation")) await checkMaintainedSuite(browser);
+    if (!process.argv.includes("--mobile-navigation")) {
+      await checkMaintainedSuite(browser);
+      await checkContact(browser, root, pages, checkA11y);
+    }
   }
 } finally {
   await browser.close();

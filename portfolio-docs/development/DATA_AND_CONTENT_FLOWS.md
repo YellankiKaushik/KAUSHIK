@@ -2,6 +2,10 @@
 
 Baseline `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. Source/config verified; canonical authority is [portfolio-docs README](../README.md) and [PORTFOLIO_STRUCTURE](../PORTFOLIO_STRUCTURE.md). This describes technical projection, not new facts. Read [writing standards](WRITING_AND_CONTENT_STANDARDS.md) for factual voice, evidence and privacy rules.
 
+## Contact submission boundary (local extension, 2026-12-19)
+
+Approved email still comes from [PERSONAL_PROFILE](../PERSONAL_PROFILE.md); visitor input is **not** professional content or assistant evidence. [ContactForm](../../src/components/ContactForm.tsx) holds the draft and retry ID in volatile component state; [contact API](../../api/contact.ts) validates it and forwards plain text to the configured recipient via Resend. No canonical mutation, analytics event containing visitor data, generated record, or browser persistence. Provider and recipient mailbox process the message; review retention before enabling. [Setup and privacy contract](CONTACT_FORM_SETUP.md).
+
 ## Canonical ownership and identity
 
 Tracked corpus: 99 Markdown (10 master, 45 project, 34 event + matrix, 8 experience + leads). Matching public JSON has 45 case studies and 34 event narratives; individual roles are TypeScript narratives, not automatically generated Markdown conversion. Phase1 reported 45 projects, six featured, 34 events, four featured, eight experiences, 29 challenge journey entries, eight legacy challenges, 9 display vs8 knowledge skills, education3, certifications15, achievements10, publications9. Runtime counts historical, not a new execution result. Project/event file identities are slug-based; stable route and chapter IDs serve links, sitemap, analytics allowed paths and evidence. Preserve identities even when editing title/description.
