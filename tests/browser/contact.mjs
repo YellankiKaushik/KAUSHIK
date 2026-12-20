@@ -3,7 +3,7 @@ import { returningContext } from "./returning-visitor.mjs";
 
 // All sends are intercepted, never sent to a deployed endpoint or email provider.
 export async function checkContact(browser, root, pages, checkA11y) {
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     for (const theme of ["light", "dark"]) {
       const context = await returningContext(browser, { viewport: { width, height: 900 }, reducedMotion: "reduce", hasTouch: width < 600 });
       let release;
@@ -74,8 +74,8 @@ export async function checkContact(browser, root, pages, checkA11y) {
         await page.waitForFunction(() => !document.querySelector(".contact-submit")?.disabled);
         await contact.getByText("Direct messaging is currently unavailable", { exact: false }).waitFor();
         await form.getByRole("button", { name: "Send Message" }).click();
-        await contact.getByText("Message sent successfully", { exact: true }).waitFor();
-        await page.waitForFunction(() => document.activeElement?.textContent === "Message sent successfully");
+        await contact.getByText("Message accepted for delivery", { exact: true }).waitFor();
+        await page.waitForFunction(() => document.activeElement?.textContent === "Message accepted for delivery");
         assert.equal(calls, 5);
         await contact.getByRole("button", { name: "Back" }).click();
         await trigger.click();
