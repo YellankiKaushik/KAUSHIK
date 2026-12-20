@@ -139,7 +139,7 @@ const PortfolioChatbot = () => {
     questionSource: QuestionSource = "manual",
     starterIndex = 0
   ) => {
-    const trimmedPrompt = prompt.trim();
+    const trimmedPrompt = prompt.trim().slice(0, 1000);
     if (!trimmedPrompt || pendingRequest.current) return;
     const consentAtPrompt = analyticsConsentEpoch();
 
@@ -156,7 +156,15 @@ const PortfolioChatbot = () => {
       return;
     }
     const previousContextId = contextId.current;
-    const localResult = engine.getPortfolioAnswer(trimmedPrompt, previousContextId, priorId.current);
+    let localResult: ReturnType<typeof engine.getPortfolioAnswer>;
+    try {
+      localResult = engine.getPortfolioAnswer(trimmedPrompt, previousContextId, priorId.current);
+    } catch {
+      setMessages(current => [...current, createMessage("assistant", "I couldn't answer that question. Please try again or explore the published portfolio pages.")].slice(-transcriptLimit));
+      pendingRequest.current = null;
+      setIsLoading(false);
+      return;
+    }
     if (localResult.priorContextId) priorId.current = localResult.priorContextId;
     else if (localResult.contextId !== previousContextId) priorId.current = localResult.contextId ? previousContextId : undefined;
     contextId.current = localResult.contextId;

@@ -1,9 +1,8 @@
-import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DetailLayout } from "@/components/DetailContent";
 import { experiences, learningExperiences } from "@/data/experiences";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 
 const [challenges, internship, techSaksham, ...campusRoles] = experiences;
 const [kaggle, ...additionalTraining] = learningExperiences;
@@ -17,7 +16,7 @@ const groups = [
 const description = "Explore my work in AI-assisted assessment, technical training, campus communities and time-bound engineering challenges.";
 
 export default function ExperienceOverview() {
-  useEffect(() => setPageSeo("Professional journey | Kaushik Yellanki", description, "/experience"), []);
+  usePageSeo("Professional journey | Kaushik Yellanki", description, "/experience");
 
   return <DetailLayout back="/#experience" label="Back to portfolio">
     <header className="detail-heading">

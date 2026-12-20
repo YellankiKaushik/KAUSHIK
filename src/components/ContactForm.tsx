@@ -98,8 +98,8 @@ export default function ContactForm() {
     </div>
     {status === "success" ? <div className="contact-confirmation" role="status">
       <CheckCircle2 size={28} aria-hidden="true" />
-      <h4 ref={confirmation} tabIndex={-1}>Message sent successfully</h4>
-      <p>Thanks for reaching out — I'll get back to you as soon as I can.</p>
+      <h4 ref={confirmation} tabIndex={-1}>Message accepted for delivery</h4>
+      <p>Thanks for reaching out - I'll get back to you as soon as I can.</p>
     </div> : <form onSubmit={submit} noValidate aria-labelledby="contact-form-title">
       <p className="contact-helper">All fields are required. Your details and message will be sent to my inbox through an email delivery service.</p>
       <div className="contact-field">

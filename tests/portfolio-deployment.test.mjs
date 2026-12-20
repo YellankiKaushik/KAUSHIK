@@ -82,3 +82,13 @@ test("the landing page, robots file and sitemap use the canonical production ori
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every(url => new URL(url).origin === "https://kaaush.vercel.app"));
 });
+
+test("all reading routes use the tour-aware metadata hook rather than a direct setter", async () => {
+  for (const path of ["src/components/SignalDaily.tsx", "src/pages/EventsArchive.tsx", "src/pages/EventDetail.tsx",
+    "src/pages/ExperienceOverview.tsx", "src/pages/ExperienceDetail.tsx", "src/pages/ChallengeOverview.tsx", "src/pages/ChallengeDetail.tsx"]) {
+    const source = await read(path);
+    assert.match(source, /usePageSeo\(/, path);
+    assert.doesNotMatch(source, /\bsetPageSeo\b/, path);
+  }
+  assert.match(await read("src/App.tsx"), /<PageSeoEnabled\.Provider value=\{false\}>/);
+});

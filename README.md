@@ -36,8 +36,8 @@ The Portfolio Assistant answers deterministically from approved public evidence 
 
 ### Requirements
 
-- Node.js **20.19+** or **22.12+**
-- npm
+- Node.js **24** (matches CI and packaged API checks)
+- npm; `package-lock.json` is the authoritative installation lockfile. The historical Bun lockfile is retained, not used in CI.
 
 ### Install and start
 
@@ -77,12 +77,20 @@ Never commit `.env` files, API keys, or other credentials. Client-prefixed `VITE
 | `npm run dev` | Start the Vite development server |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm run deploy` | Publish the `dist/` directory with `gh-pages` (requires the repository's publishing setup) |
+| `npm run typecheck` | Check app, build configuration and strict contact, error-boundary, analytics-policy and metadata types |
+| `npm run lint` | Run ESLint without automatic fixes |
+| `npm test` | Run the Node regression suite |
+| `npm run check:assistant` | Verify public evidence, benchmark and acceptance suites |
+| `node scripts/dev-contact.mjs` | Review contact locally with delivery disabled |
+| `node tests/browser/performance.mjs` | Repeatable local Chromium load measurements (existing QA toolchain and root preview required) |
+| `node tests/browser/completion.mjs` | Verify local directory HTML metadata, six viewports and both appearances in installed browser engines |
+| `node tests/browser/zoom.mjs` | Actual 125%/200% tab zoom in a disposable local Chromium profile (compatible installed Playwright browser required) |
+| `npm run deploy` | Publication command, **never run during local-only development** |
 
 ## Repository layout
 
 ```text
-api/                 Vercel serverless API for the portfolio assistant
+api/                 Vercel serverless APIs for contact and assistant compatibility
 public/              Static assets and site metadata
 src/
   components/        Page sections and shared UI components
@@ -103,7 +111,7 @@ npm ci
 npm run build
 ```
 
-The production site is hosted on Vercel. Connect the repository to a Vercel project and configure any required environment variables in that project's settings. Vercel serves the React application and the assistant API route; the Vite development server by itself serves only the front end.
+The production site is hosted on Vercel. Vercel serves the React application and both API routes; ordinary Vite dev serves only the front end. GitHub Pages uses the static email fallback and the browser-local assistant. Delivery, external configuration and publication require separate owner authorization. For the server-only contact switch and mocked tests, see [Contact form setup](portfolio-docs/development/CONTACT_FORM_SETUP.md).
 
 ## Contributing and content accuracy
 

@@ -16,7 +16,7 @@ const root = new URL(process.env.PORTFOLIO_ROOT_PREVIEW ?? "http://127.0.0.1:417
 const pages = new URL(process.env.PORTFOLIO_PAGES_PREVIEW ?? "http://127.0.0.1:4173/KAUSHIK/");
 const sizes = [
   [1920, 1080], [1600, 900], [1440, 900], [1366, 768], [1280, 720],
-  [1024, 768], [768, 1024], [390, 844], [320, 720],
+  [1024, 768], [768, 1024], [390, 844], [360, 640], [320, 720],
 ];
 const contentEdges = ["#experience", "#skills", "#projects", "#community", "#education", "#certifications", "#achievements", "#contact"];
 const homeAnchors = ["#home", ...contentEdges];

@@ -74,10 +74,39 @@ test("contact production accepts only known origin or platform preview", async (
   const { handler, calls } = fixture({ env: { ...env, VERCEL: "1", VERCEL_URL: "preview.example.test" } });
   assert.equal((await request(handler, payload(), { headers })).status, 403);
   for (const origin of ["https://kaaush.vercel.app", "https://preview.example.test"]) {
-    assert.equal((await request(handler, payload(), { headers: { ...headers, origin, host: new URL(origin).host } })).status, 200);
+    assert.equal((await request(handler, payload(), { headers: { ...headers, origin, host: new URL(origin).host, "x-forwarded-for": "192.0.2.1" } })).status, 200);
   }
   assert.equal((await request(handler, payload(), { headers: { ...headers, origin: "https://kaaush.vercel.app", host: "preview.example.test" } })).status, 403);
   assert.equal(calls.length, 2);
+});
+test("contact requires a single valid hosted address before provider dispatch", async () => {
+  const { handler, calls } = fixture({ env: { ...env, VERCEL: "1" } });
+  for (const address of [undefined, "unknown", "192.0.2.1, 192.0.2.2", ["192.0.2.1"], "fe80::1%eth0"]) {
+    assert.equal((await request(handler, payload(), { headers: { ...headers, origin: "https://kaaush.vercel.app", host: "kaaush.vercel.app", "x-forwarded-for": address } })).status, 429);
+  }
+  assert.equal(calls.length, 0);
+});
+test("contact quota consolidates equivalent IPv6 and mapped IPv4 addresses", async () => {
+  const { handler, calls } = fixture();
+  for (const address of ["192.0.2.1", "::ffff:192.0.2.1", "::ffff:c000:201", "0:0:0:0:0:ffff:c000:0201"]) {
+    assert.equal((await request(handler, payload(), { socket: { remoteAddress: address } })).status, 200);
+  }
+  assert.equal((await request(handler)).status, 429);
+  assert.equal(calls.length, 4);
+  for (const address of ["2001:db8::1", "2001:0db8:0:0:0:0:0:1", "2001:DB8::1", "2001:db8:0:0::1"]) {
+    assert.equal((await request(handler, payload(), { socket: { remoteAddress: address } })).status, 200);
+  }
+  assert.equal((await request(handler, payload(), { socket: { remoteAddress: "2001:db8::1" } })).status, 429);
+});
+test("contact explicit disable or invalid switch never calls a configured provider", async () => {
+  for (const value of ["off", "", "ON", "unexpected"]) {
+    const { handler, calls } = fixture({ env: { ...env, CONTACT_DELIVERY: value } });
+    assert.equal((await request(handler)).status, 503);
+    assert.equal(calls.length, 0);
+  }
+  const { handler, calls } = fixture({ env: { ...env, CONTACT_DELIVERY: "on" } });
+  assert.equal((await request(handler)).status, 200);
+  assert.equal(calls.length, 1);
 });
 test("contact limits provider attempts per address and replenishes window", async () => {
   let now = 0;
@@ -92,6 +121,39 @@ test("contact unavailable configuration never calls provider", async () => {
   assert.equal(result.status, 503);
   assert.deepEqual(result.body, { ok: false, code: "unavailable" });
   assert.equal(calls.length, 0);
+});
+const sharedEnv = { ...env, CONTACT_ADMISSION: "redis", CONTACT_REDIS_URL: "https://synthetic.upstash.io", CONTACT_REDIS_TOKEN: "synthetic-token", CONTACT_RATE_SECRET: "ab".repeat(32) };
+test("optional shared admission coordinates separate handler instances and sends only pseudonymous identifiers", async () => {
+  const counts = new Map(); let total = 0, deliveries = 0;
+  const fetcher = async (url, init) => {
+    if (url === sharedEnv.CONTACT_REDIS_URL) {
+      const [command, script, keys, visitor, global] = JSON.parse(init.body);
+      assert.equal(command, "EVAL"); assert.equal(keys, "2"); assert.match(script, /redis.call\('SET', KEYS\[i\], 1, 'EX', 600\)/);
+      assert.match(visitor, /^contact:\{quota\}:ip:[a-f0-9]{64}$/); assert.equal(global, "contact:{quota}:total");
+      assert.equal(init.redirect, "error"); assert.equal(init.headers.Authorization, "Bearer synthetic-token");
+      assert.ok(!init.body.includes("192.0.2.1") && !init.body.includes("visitor@example.test"));
+      const count = counts.get(visitor) ?? 0;
+      if (count >= 4 || total >= 30) return Response.json({ result: 0 });
+      counts.set(visitor, count + 1); total++; return Response.json({ result: 1 });
+    }
+    assert.equal(url, "https://api.resend.com/emails"); deliveries++; return Response.json({ id: "synthetic-id" });
+  };
+  const a = fixture({ env: sharedEnv, fetcher }).handler, b = fixture({ env: sharedEnv, fetcher }).handler;
+  for (let i = 0; i < 4; i++) assert.equal((await request(i % 2 ? a : b)).status, 200);
+  assert.equal((await request(b, payload(), { socket: { remoteAddress: "::ffff:192.0.2.1" } })).status, 429);
+  for (let i = 2; i <= 27; i++) assert.equal((await request(i % 2 ? a : b, payload(), { socket: { remoteAddress: `192.0.2.${i}` } })).status, 200);
+  assert.equal((await request(a, payload(), { socket: { remoteAddress: "192.0.2.28" } })).status, 429);
+  assert.equal(deliveries, 30);
+});
+test("shared admission fails closed on invalid configuration, denial, malformed response, HTTP failure and timeout", async () => {
+  for (const env of [{ ...sharedEnv, CONTACT_ADMISSION: "typo" }, { ...sharedEnv, CONTACT_REDIS_URL: "https://example.test" }, { ...sharedEnv, CONTACT_REDIS_TOKEN: "" }, { ...sharedEnv, CONTACT_RATE_SECRET: "weak" }]) {
+    const { handler, calls } = fixture({ env }); assert.equal((await request(handler)).status, 503); assert.equal(calls.length, 0);
+  }
+  for (const [result, status] of [[() => Response.json({ result: 0 }), 429], [() => Response.json({ result: "1" }), 503], [() => Response.json({ result: 1, error: "private" }), 503], [() => Response.json({ result: 1 }, { status: 500 }), 503], [() => Response.json({ result: "x".repeat(9000) }), 503], [() => { throw new Error("private"); }, 503], [(_url, init) => new Promise((_resolve, reject) => init.signal.addEventListener("abort", () => reject(new Error("timeout")))), 503]]) {
+    let calls = 0;
+    const handler = fixture({ env: sharedEnv, timeoutMs: 20, fetcher: async (url, init) => { assert.equal(url, sharedEnv.CONTACT_REDIS_URL); calls++; return result(url, init); } }).handler;
+    assert.equal((await request(handler)).status, status); assert.equal(calls, 1);
+  }
 });
 test("contact rejects missing or malformed configuration before provider access", async () => {
   for (const configuration of [{ ...env, RESEND_API_KEY: "" }, { ...env, CONTACT_FROM_EMAIL: "bad sender" },

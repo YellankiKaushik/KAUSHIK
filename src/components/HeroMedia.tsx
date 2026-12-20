@@ -74,6 +74,7 @@ export default function HeroMedia() {
       {hasReel && <>
         <video ref={video} muted={muted} loop playsInline preload="none"
           aria-label="My technology meetups and hackathons"
+          aria-describedby="hero-reel-description"
           aria-hidden={!started}
           onLoadedMetadata={event => detectAudio(event.currentTarget)}
           onTimeUpdate={event => {
@@ -124,5 +125,6 @@ export default function HeroMedia() {
         </div>
       </>}
     </div>
+    {hasReel && <figcaption id="hero-reel-description" className="sr-only">A silent visual montage of technology meetups and hackathons. The community section provides the event details and participation context in text.</figcaption>}
   </figure>;
 }

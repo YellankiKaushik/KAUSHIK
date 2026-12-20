@@ -1,7 +1,6 @@
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Link, Routes, Route, useMatch } from "react-router-dom";
+import { BrowserRouter, Link, Routes, Route, useLocation, useMatch } from "react-router-dom";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -16,6 +15,7 @@ import { useCometMotion, type CometMotion } from "@/hooks/useCometMotion";
 import ScrollToTop from "./components/ScrollToTop";
 import { loadRoute, prefetchRoute, type routeChunks } from "./routeChunks";
 import { PageSeoEnabled, usePageSeo } from "@/utils/seo";
+import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 
 function RouteUnavailable() {
   usePageSeo("Page unavailable | Kaushik Yellanki", "This portfolio page could not be loaded.", null);
@@ -97,6 +97,7 @@ function PortfolioRoutes({ previewPath }: { previewPath?: string }) {
 type PortfolioPagesProps = { previewPath?: string; replayTour?: (trigger: HTMLElement) => void; cometMotion?: CometMotion };
 
 export function PortfolioPages({ previewPath, replayTour, cometMotion }: PortfolioPagesProps = {}) {
+  const { pathname } = useLocation();
   const home = useMatch("/");
   const newsletter = useMatch("/newsletter/*");
   const archive = useMatch("/projects");
@@ -105,17 +106,21 @@ export function PortfolioPages({ previewPath, replayTour, cometMotion }: Portfol
 
   return <>
     <main id="main-content" tabIndex={-1} hidden={Boolean(previewPath)}>
+      <RouteErrorBoundary resetKey={pathname} fallback={<RouteUnavailable />}>
       <Suspense fallback={<p className="wrap reading-page meta" role="status">Loading portfolio page…</p>}>
         <PortfolioRoutes />
         <ScrollToTop />
       </Suspense>
+      </RouteErrorBoundary>
     </main>
     {/* Keep the actual route mounted so its state survives the temporary preview. */}
     {previewPath && <main id="portfolio-tour-preview" data-clarity-mask="true">
       <PageSeoEnabled.Provider value={false}>
+        <RouteErrorBoundary resetKey={previewPath} fallback={<p className="wrap reading-page meta" role="status">Preview unavailable. Continue or close the tour.</p>}>
         <Suspense fallback={<p className="wrap reading-page meta">Loading portfolio page…</p>}>
           <PortfolioRoutes previewPath={previewPath} />
         </Suspense>
+        </RouteErrorBoundary>
       </PageSeoEnabled.Provider>
     </main>}
     <SiteFooter replayTour={replayTour} cometMotion={cometMotion} contact={home ? "full" : newsletter || archive || eventsArchive || writing ? undefined : "compact"} />
@@ -128,7 +133,6 @@ const App = () => {
   return <>
       <GoldenCometBackground motion={cometMotion} />
       {miniMeTracking.enabled && <MiniMeAfterLoad />}
-      <Toaster />
       <Sonner />
 
       <BrowserRouter basename={import.meta.env.BASE_URL}>

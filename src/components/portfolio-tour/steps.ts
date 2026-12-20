@@ -39,7 +39,7 @@ export const tourSteps: readonly TourStep[] = [
   },
   {
     id: "signal", title: "Read Signal Daily",
-    description: "Open Signal Daily for briefings on AI and technology. Browse published editions or subscribe by email.",
+    description: "Open Signal Daily for AI and technology briefings. Browse published editions and subscribe by email when subscriptions are available.",
     targets: [control("signal")],
   },
   {

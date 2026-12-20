@@ -10,7 +10,7 @@ import EngineeringWorkflow from "@/components/EngineeringWorkflow";
 import ProjectScreenshotFigure from "@/components/ProjectScreenshotFigure";
 import { sortedChallenges } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
 import "./projects.css";
 
@@ -24,9 +24,9 @@ export default function ChallengeDetail() {
   const title = legacy?.title ?? entry?.event.title;
   const intro = entry?.event.description ?? legacy?.summary;
 
+  usePageSeo(title && intro ? title + " | Challenge Participation | Kaushik Yellanki" : undefined, intro, entry?.path ?? null);
   useEffect(() => {
     if (!title || !intro) return;
-    setPageSeo(title + " | Challenge Participation | Kaushik Yellanki", intro, entry?.path ?? null);
     trackEvent("challenge_detail_view", {
       challenge_slug: slug,
     });
