@@ -12,7 +12,7 @@ export function usePageSeo(title: string | undefined, description = "", canonica
   }, [canonicalPath, description, enabled, title]);
 }
 
-export const setPageSeo = (
+const setPageSeo = (
   title: string,
   description: string,
   canonicalPath: string | null = "/"

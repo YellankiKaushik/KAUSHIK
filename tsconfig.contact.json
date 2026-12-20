@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "strict": true, "noImplicitAny": true },
+  "include": ["api/contact.ts", "src/utils/contactValidation.ts", "src/components/ContactForm.tsx", "src/components/RouteErrorBoundary.tsx", "src/utils/seo.ts", "src/utils/analyticsPolicy.ts", "src/vite-env.d.ts"]
+}
