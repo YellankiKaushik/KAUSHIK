@@ -675,7 +675,7 @@
   .record-card-content > .copy { margin-block: 0; }
   .record-card-content > .text-link { justify-self: start; }
 }
-@media (max-width: 21rem) {
+@media (max-width: 24rem) {
   .site-nav,.nav-utilities { gap: .25rem; }
   .nav-menu .menu-trigger { gap: .25rem; padding-inline: .2rem; }
   .pub-link { width: 44px; justify-content: center; }

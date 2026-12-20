@@ -18,7 +18,7 @@ export default function ProjectCard({ project, archiveSearch }: { project: Proje
   const [origin] = project.classification.origin;
   const [status] = project.classification.status;
   const metadata = [origin && projectTaxonomy.origin[origin], specialty && projectTaxonomy.specialty[specialty],
-    archive && status !== "unspecified" && projectTaxonomy.status[status]].filter(Boolean);
+    status !== "unspecified" && projectTaxonomy.status[status]].filter(Boolean);
 
   return (
     <article className="project-feature golden-surface">

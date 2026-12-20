@@ -16,12 +16,14 @@ import "./projects.css";
 
 const bySlug = new Map(projectCatalog.map(project => [project.slug, project]));
 
-type StudyLinks = { events?: boolean; related: boolean; archiveState: unknown };
+type StudyLinks = { events?: boolean; relatedEvents: boolean; relatedWriting: boolean; related: boolean; archiveState: unknown };
 
-function StudyContent({ sections, events, related, archiveState }: StudyLinks & { sections: readonly CaseStudySection[] }) {
+function StudyContent({ sections, events, relatedEvents, relatedWriting, related, archiveState }: StudyLinks & { sections: readonly CaseStudySection[] }) {
   const links = [
     ...sections.map(({ id, title }) => ({ id, title })),
     ...(events ? [{ id: "event-context", title: "Event context" }] : []),
+    ...(relatedEvents ? [{ id: "related-events", title: "Related events" }] : []),
+    ...(relatedWriting ? [{ id: "related-writing", title: "Related writing" }] : []),
     ...(related ? [{ id: "related-work", title: "Related work" }] : []),
   ];
   return <>
@@ -105,7 +107,8 @@ export default function ProjectDetail() {
     </header>
     {project.media?.map(screenshot => <ProjectScreenshotFigure key={screenshot.file} screenshot={screenshot} />)}
     <EngineeringWorkflow slug={project.slug} />
-    {Narrative ? <Narrative events={Boolean(project.events?.length)} related={related.length > 0} archiveState={state} /> : <StudyUnavailable />}
+    {Narrative ? <Narrative events={Boolean(project.events?.length)} relatedEvents={relatedEvents.length > 0} relatedWriting={writing.length > 0}
+      related={related.length > 0} archiveState={state} /> : <StudyUnavailable />}
     {project.events?.length ? <section className="project-study-section" aria-labelledby="event-context">
       <h2 className="record-title professional-subheading" id="event-context" tabIndex={-1}>Event context</h2>
       <ul className="project-context-list">

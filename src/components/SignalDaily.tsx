@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Newspaper, Radio } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import catalog from "@/data/newsletters.json" with { type: "json" };
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import { trackEvent } from "@/utils/analytics";
 import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
 import "./SignalDaily.css";
@@ -100,27 +100,12 @@ export function NewsletterPage() {
   const [topic, setTopic] = useState("");
   const measureSearch = useSearchMeasurement("signal_daily_interaction");
   const edition = slug ? editions.find(record => record.slug === slug) : undefined;
-  useEffect(() => {
-    if (edition) {
-      setPageSeo(
-        `${edition.title} | Signal Daily | Kaushik Yellanki`,
-        edition.intro.replace(/\s+/g, " ").trim().slice(0, 160),
-        `/newsletter/${encodeURIComponent(edition.slug)}`
-      );
-    } else if (slug) {
-      setPageSeo(
-        "Edition not found | Signal Daily | Kaushik Yellanki",
-        "This edition has not been published in the Signal Daily archive.",
-        null
-      );
-    } else {
-      setPageSeo(
-        "Signal Daily Newsletter Archive | Kaushik Yellanki",
-        "Read Signal Daily editions on AI, reviewed by a human and linked to original sources. Browse the newsletter archive by title and topic.",
-        "/newsletter"
-      );
-    }
-  }, [edition, slug]);
+  usePageSeo(edition ? `${edition.title} | Signal Daily | Kaushik Yellanki` : slug
+    ? "Edition not found | Signal Daily | Kaushik Yellanki" : "Signal Daily Newsletter Archive | Kaushik Yellanki",
+    edition ? edition.intro.replace(/\s+/g, " ").trim().slice(0, 160) : slug
+    ? "This edition has not been published in the Signal Daily archive."
+    : "Read Signal Daily editions on AI, reviewed by a human and linked to original sources. Browse the newsletter archive by title and topic.",
+    edition ? `/newsletter/${encodeURIComponent(edition.slug)}` : slug ? null : "/newsletter");
 
   const search = query.trim().toLowerCase();
   const filtered = editions.filter(record => (!topic || record.topic === topic) && `${record.title} ${record.intro}`.toLowerCase().includes(search));

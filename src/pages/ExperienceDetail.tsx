@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { experienceDetails } from "@/data/experiences";
@@ -6,16 +5,14 @@ import { experienceNarratives } from "@/data/experienceNarratives";
 import { DetailLayout } from "@/components/DetailContent";
 import ReadingChapters from "@/components/ReadingChapters";
 import { trackEvent } from "@/utils/analytics";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
 import "./projects.css";
 
 export default function ExperienceDetail() {
   const { slug } = useParams();
   const role = experienceDetails.find(entry => entry.slug === slug);
-  useEffect(() => {
-    if (role) setPageSeo(role.title + " | Kaushik Yellanki", role.description, "/experience/" + role.slug);
-  }, [role]);
+  usePageSeo(role && role.title + " | Kaushik Yellanki", role?.description, role ? "/experience/" + role.slug : null);
 
   if (!role) return <NotFound title="Experience not found" to="/experience" label="Professional journey" />;
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { ArrowLeft, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import EventCard from "@/components/EventCard";
@@ -7,7 +7,7 @@ import { trackEvent } from "@/utils/analytics";
 import { eventCatalog } from "@/data/eventCatalog";
 import { eventSectionTitle } from "@/data/eventTypes";
 import { discoverEvents, eventGroups, eventGroupKeys, eventOptions, eventSorts, type EventGroup } from "@/utils/eventDiscovery";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import "./projects.css";
 import "./community.css";
 
@@ -20,9 +20,7 @@ export default function EventsArchive() {
   const measureSearch = useSearchMeasurement("event_archive_search");
   const { query, active, sort, events } = discoverEvents(params);
 
-  useEffect(() => {
-    setPageSeo(eventSectionTitle + " | Kaushik Yellanki", description, "/events");
-  }, []);
+  usePageSeo(eventSectionTitle + " | Kaushik Yellanki", description, "/events");
 
   const update = (key: string, values: readonly string[], replace = false) => {
     const next = new URLSearchParams(params);

@@ -5,14 +5,14 @@ import { DetailLayout } from "@/components/DetailContent";
 import { competitionJourney } from "@/data/competitionJourney";
 import { sortedChallenges } from "@/data/challenges";
 import { trackEvent } from "@/utils/analytics";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import "./projects.css";
 
 const description = "I use engineering challenges to turn scoped problems into prototypes, test how they behave and explain the decisions behind them.";
 
 export default function ChallengeOverview() {
+  usePageSeo("Challenge & Participation Experience | Kaushik Yellanki", description, "/experience/challenge-participation");
   useEffect(() => {
-    setPageSeo("Challenge & Participation Experience | Kaushik Yellanki", description, "/experience/challenge-participation");
     trackEvent("challenge_overview_view", { challenge_count: competitionJourney.length });
   }, []);
 

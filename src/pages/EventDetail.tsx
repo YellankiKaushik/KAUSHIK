@@ -8,7 +8,7 @@ import { projectCatalog } from "@/data/projectCatalog";
 import { challengePath, type EventChapter, type EventPhoto } from "@/data/eventTypes";
 import { getEventPhotoFile } from "@/utils/eventMedia";
 import { focusAnchor } from "@/utils/anchorScroll";
-import { setPageSeo } from "@/utils/seo";
+import { usePageSeo } from "@/utils/seo";
 import NotFound from "./NotFound";
 import "./projects.css";
 import "./community.css";
@@ -76,9 +76,7 @@ export default function EventDetail() {
   const fromArchive = state?.fromEventArchive === true;
   const archiveSearch = fromArchive && typeof state.archiveSearch === "string" && state.archiveSearch.startsWith("?") ? state.archiveSearch : "";
 
-  useEffect(() => {
-    if (event) setPageSeo(event.title + " | Kaushik Yellanki", event.description, "/event/" + event.slug);
-  }, [event]);
+  usePageSeo(event && event.title + " | Kaushik Yellanki", event?.description, event ? "/event/" + event.slug : null);
 
   if (!event) return <NotFound title="Event not found" to="/events" label="Explore All Events" />;
   const Article = articles.get(event.slug);
