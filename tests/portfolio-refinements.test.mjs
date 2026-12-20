@@ -14,6 +14,7 @@ const { StaticRouter } = "StaticRouter" in Router ? Router : await import("react
 let vite;
 let fixtureVite;
 let PortfolioPages;
+let RouteErrorBoundary;
 let projectCatalog;
 let caseStudyLoaders;
 let buildDiscovery;
@@ -62,6 +63,7 @@ const makeServer = (plugins = [], subscribeUsername = "") => createServer({
 before(async () => {
   vite = await makeServer();
   ({ PortfolioPages } = await vite.ssrLoadModule("/src/App.tsx"));
+  ({ default: RouteErrorBoundary } = await vite.ssrLoadModule("/src/components/RouteErrorBoundary.tsx"));
   ({ projects } = await vite.ssrLoadModule("/src/data/projects.ts"));
   ({ projectCatalog } = await vite.ssrLoadModule("/src/data/projectCatalog.ts"));
   ({ caseStudyLoaders } = await vite.ssrLoadModule("/src/data/projectCaseStudies.ts"));
@@ -70,6 +72,29 @@ before(async () => {
   ({ challenges } = await vite.ssrLoadModule("/src/data/challenges.ts"));
   ({ getPortfolioAnswer } = await vite.ssrLoadModule("/src/utils/portfolioChatbotEngine.ts"));
   ({ skillEvidence } = await vite.ssrLoadModule("/src/data/skillEvidence.ts"));
+});
+
+test("route recovery boundary preserves healthy content and resets failures only on route change", () => {
+  const props = { children: "healthy route", fallback: "recoverable state", resetKey: "/projects" };
+  const boundary = new RouteErrorBoundary(props);
+  assert.equal(boundary.render(), props.children);
+  boundary.state = { ...boundary.state, ...RouteErrorBoundary.getDerivedStateFromError() };
+  assert.equal(boundary.render(), props.fallback);
+  assert.equal(RouteErrorBoundary.getDerivedStateFromProps(props, boundary.state), null);
+  boundary.state = { ...boundary.state, ...RouteErrorBoundary.getDerivedStateFromProps({ ...props, resetKey: "/writing" }, boundary.state) };
+  assert.equal(boundary.render(), props.children);
+});
+
+test("featured project cards surface approved status without inventing an unspecified status", async () => {
+  const { default: ProjectCard } = await vite.ssrLoadModule("/src/components/ProjectCard.tsx");
+  for (const [slug, status] of [["agroguia-ai", "Prototype"], ["youtube-review", "Historical"], ["hazlo", null]]) {
+    const project = projectCatalog.find(item => item.slug === slug);
+    const html = renderToStaticMarkup(createElement(StaticRouter, { location: "/" }, createElement(ProjectCard, { project })));
+    const context = html.match(/class="project-context">([^<]+)</)?.[1];
+    assert.ok(context);
+    if (status) assert.ok(context.includes(status), slug);
+    else assert.doesNotMatch(context, /Status unspecified|Prototype|Completed release/);
+  }
 });
 
 after(async () => {
@@ -235,6 +260,10 @@ test("the archive maps the complete runtime catalog, and all engineering details
     const detail = await renderRoute(`/project/${project.slug}`);
     assert.match(detail, /<h2[^>]*>Architecture<\/h2>/, project.slug);
     assert.match(detail, /aria-label="On this page"/, project.slug);
+    const contents = detail.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0];
+    for (const anchor of ["event-context", "related-events", "related-writing", "related-work"]) {
+      assert.equal(contents?.includes(`#${anchor}"`), detail.includes(`id="${anchor}"`), `${project.slug}: ${anchor} contents coverage`);
+    }
     assert.match(detail, /id="contact"/, project.slug);
     for (const related of project.related ?? []) assert.ok(slugs.includes(related) && related !== project.slug);
     assert.doesNotMatch(detail, /Gym-Membership\.git|\/projects detailed research\/|[A-Z]:\\Users\\|60-70%|about 50%/i);

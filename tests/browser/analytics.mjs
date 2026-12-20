@@ -9,6 +9,7 @@ const requireTool = createRequire(process.env.PORTFOLIO_QA_TOOLCHAIN
   ? join(process.env.PORTFOLIO_QA_TOOLCHAIN, "package.json") : import.meta.url);
 const { chromium } = requireTool("playwright");
 const root = new URL(process.env.PORTFOLIO_ROOT_PREVIEW ?? "http://127.0.0.1:4174/");
+assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(root.hostname), "Analytics fixture must use a local preview");
 const fixtureId = "G-Z84Q92MKP1";
 const canary = "qa-sensitive-q888";
 const mockTag = `
@@ -27,9 +28,11 @@ const mockTag = `
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const [width, appearance] of [[1440, "light"], [390, "dark"]]) {
-    const context = await returningContext(browser, { viewport: { width, height: 900 }, hasTouch: width < 600, reducedMotion: "reduce" });
+    const context = await returningContext(browser, { viewport: { width, height: 900 }, hasTouch: width < 600, reducedMotion: "reduce", serviceWorkers: "block" });
     try {
       await context.addInitScript(theme => localStorage.setItem("kaushik:appearance", theme), appearance);
+      // Register first so the more specific synthetic routes below take precedence.
+      await context.route("**/*", route => new URL(route.request().url()).origin === root.origin ? route.continue() : route.abort());
       const calls = [];
       const events = [];
       let blocked = false;

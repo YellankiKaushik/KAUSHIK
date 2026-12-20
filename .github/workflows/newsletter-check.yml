@@ -23,8 +23,11 @@ jobs:
         env:
           VERCEL: '1'
         run: npm run build -- --outDir dist-vercel.local
+      - name: Check public build boundaries
+        run: node scripts/check-public-build.mjs dist dist-vercel.local
       - run: npx --no-install tsc --noEmit -p tsconfig.app.json
       - run: npx --no-install tsc --noEmit -p tsconfig.node.json
+      - run: npx --no-install tsc --noEmit -p tsconfig.contact.json
       - run: npx --no-install eslint .
       - run: node --test tests/*.test.mjs
       - run: node tests/assistant-benchmark.mjs --check
@@ -70,3 +73,23 @@ jobs:
           node tests/browser/run.mjs
           node tests/browser/minime.mjs
           node tests/browser/events.mjs
+      - name: Verify synthetic analytics browser integration
+        env:
+          PORTFOLIO_QA_TOOLCHAIN: ${{ runner.temp }}/portfolio-qa
+          VITE_GA_MEASUREMENT_ID: G-Z84Q92MKP1
+          VITE_GA_PRIVACY_REVIEWED: 'true'
+          VITE_CLARITY_PROJECT_ID: ''
+          VITE_BUTTONDOWN_USERNAME: synthetic-portfolio-fixture
+          VERCEL: '1'
+          PORTFOLIO_ROOT_PREVIEW: http://127.0.0.1:4175/
+        run: |
+          npm run build -- --outDir analytics-fixture.local
+          node node_modules/vite/bin/vite.js preview --outDir analytics-fixture.local --host 127.0.0.1 --port 4175 --strictPort &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl --fail --silent "$PORTFOLIO_ROOT_PREVIEW" --output /dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent --show-error "$PORTFOLIO_ROOT_PREVIEW" --output /dev/null
+          node tests/browser/analytics.mjs
