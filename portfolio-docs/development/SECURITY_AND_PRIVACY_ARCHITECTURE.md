@@ -8,6 +8,10 @@ Baseline main `cb5080817da27a7c57cf4b8d17e377f5c893c52a`. This is source/config 
 
 ## Trust boundaries
 
+**2026-12-20 local candidate update:** optional shared admission for contact is implemented in the API, distinct from the assistant's budget interface. Existing unset/local mode stays backward compatible; enabled Redis mode fails closed without a validated server-only configuration and a positive atomic quota response. See [contact setup](CONTACT_FORM_SETUP.md#optional-distributed-admission-2026-12-20-local-candidate) for activation/incident procedures. There is no new browser connection or CSP allowance. Store processing/retention beyond application TTL needs owner verification. No production infrastructure was configured.
+
+Before any future release, run `node scripts/check-public-build.mjs <root-output> <pages-output>` (paths/categories only), inspect the exact candidate diff and use a local redacted historical scanner where available. A read-only narrow check of current tracked content is `git grep -I -l -E 'sk-or-v1-[a-zA-Z0-9]{32,}|gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_[a-zA-Z0-9_]{40,}|re_[a-zA-Z0-9]{32,}' HEAD --`; exit 1 is no pattern match, not a secret-free certification. For history, enumerate `git rev-list --all` and apply the same filename-only check to each revision or use an approved offline secret scanner with redaction. Review matches privately, including historical branches, stashes and provider-side key inventory; do not print matching token values, publish scan artifacts, or rewrite history without explicit separate approval. Revoke a suspected exposed credential through the owner before release. No complete historical scan or fresh registry audit is claimed by this update.
+
 ```mermaid
 flowchart LR
   Private["Private owner intake (outside bundle)"] --> Review["Owner approval"]
