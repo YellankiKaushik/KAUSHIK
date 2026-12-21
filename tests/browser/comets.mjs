@@ -156,8 +156,8 @@ export async function checkCometBehavior(browser, root, pages) {
     await canvas.evaluate(node => { window.qaCometCanvas = node; });
     await theme(page, "Light");
     console.log(`Comet pixels composed on desktop: top ${topPixels}, middle ${middlePixels}, Light contact ${lightPixels}, Dark footer ${darkPixels}.`);
-    await page.locator(".pub-link").click();
-    await page.getByRole("heading", { name: "Signal Daily", level: 1 }).waitFor();
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Technical Writing", exact: true }).click();
+    await page.getByRole("heading", { name: "Technical Writing and Reflections", level: 1 }).waitFor();
     await page.goBack();
     await page.getByRole("heading", { name: "Kaushik Yellanki", level: 1 }).waitFor();
     await watchProgress(page);
@@ -264,8 +264,8 @@ export async function checkCometBehavior(browser, root, pages) {
     assert.equal(await page.locator(selector).getAttribute("data-running"), null);
     await control.press("Space");
     await motion(page, "Resume MiniMe mouse tracking").waitFor();
-    await page.locator(".pub-link").click();
-    await page.getByRole("heading", { level: 1, name: "Signal Daily" }).waitFor();
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Technical Writing", exact: true }).click();
+    await page.getByRole("heading", { level: 1, name: "Technical Writing and Reflections" }).waitFor();
   } finally {
     await unsupported.close();
   }

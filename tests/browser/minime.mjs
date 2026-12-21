@@ -173,8 +173,8 @@ async function checkMounted(browser, url, { extensive = false } = {}) {
     await page.waitForURL("**/projects");
     await page.locator(".archive-grid a[href$='/project/hazlo']").first().click();
     await page.waitForURL("**/project/hazlo");
-    await page.locator(".pub-link").click();
-    await page.getByRole("heading", { name: "Signal Daily", level: 1 }).waitFor();
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Technical Writing", exact: true }).click();
+    await page.getByRole("heading", { name: "Technical Writing and Reflections", level: 1 }).waitFor();
     await page.locator(".brand").click();
     await page.locator("#home h1").waitFor();
     assert.equal(await sprite.count(), 1);
@@ -404,13 +404,14 @@ async function checkPreference(browser) {
     for (const [label, path] of [
       ["Engineering Projects", "projects"], ["Technology Events", "events"],
       ["Professional Experience", "experience"], ["Challenges & Participation", "experience/challenge-participation"],
-      ["Technical Writing", "writing"], ["Signal Daily", "newsletter"], ["Get in Touch", "#contact"],
+      ["Technical Writing", "writing"], ["Get in Touch", "#contact"],
     ]) {
       await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: label, exact: true }).click();
       await page.waitForURL(new URL(path, root).href);
       assert.equal(await page.locator(spriteSelector).count(), 0);
       await resumeTracking(page).waitFor();
     }
+    assert.equal(await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
     await page.goBack();
     await resumeTracking(page).waitFor();
     await page.goForward();
