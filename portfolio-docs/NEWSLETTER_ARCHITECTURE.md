@@ -4,7 +4,7 @@
 
 | Surface | Implementation | Content authority |
 |---|---|---|
-| Entry from the portfolio | Signal Daily link in `src/components/Navigation.tsx`. The former homepage section after Contact is historical. | Reader copy and approved public catalog |
+| Entry from the portfolio | Header and footer links open the verified independent [Signal Daily site](https://yellankikaushik.github.io/AI-el-bolet-n/). The former homepage section after Contact is historical. | The standalone Signal Daily reader |
 | `/newsletter` archive | `NewsletterPage` in `SignalDaily.tsx`, route in `src/App.tsx` | `src/data/newsletters.json`; title/intro search and topic filter |
 | `/newsletter/:slug` edition | Same component and router | Exact matching exported public edition; missing slugs show an absent-edition state |
 | Newsletter SEO | `NewsletterPage` effect and `src/utils/seo.ts` | Archive copy or the actual exported edition title/intro; absent editions have no canonical URL |
@@ -16,7 +16,7 @@ The static catalog is empty. The archive shows the empty-reader state and an unk
 
 ## Publication workflow
 
-When public editions exist, readers can search by title or introduction and filter by topic.
+New editions are published only on the independent Signal Daily website through its reviewed GitHub Pages workflow. The historical portfolio routes and catalog remain available for compatibility, with a link to the independent reader; do not duplicate future exports here. The historical catalog search and source-attributed detail behavior remain intact.
 
 The portfolio renders the reviewed JSON edition catalog. Drafting, review and publication occur in the separate authoring workflow. Only public edition fields reach the reader.
 

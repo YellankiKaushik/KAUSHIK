@@ -7,6 +7,7 @@ import { trackEvent } from "@/utils/analytics";
 import { focusAnchor } from "@/utils/anchorScroll";
 import type { MiniMeTracking } from "@/hooks/useMiniMeTracking";
 import { eventSectionTitle } from "@/data/eventTypes";
+import { SIGNAL_DAILY_URL } from "@/data/signalDailyUrl";
 
 const sections = [
   { id: "home", label: "Home", navLabel: "Home" },
@@ -151,10 +152,9 @@ export default function Navigation({ miniMeTracking, previewMenu, previewPath }:
       </details>
       <div className="nav-utilities">
         <ThemeSelector miniMeTracking={miniMeTracking} />
-        <Link className="pub-link golden-surface" to="/newsletter" onClick={close} aria-label="Signal Daily" data-tour-target="signal"
-          aria-current={pathname.startsWith("/newsletter") ? "page" : undefined}>
+        <a className="pub-link golden-surface" href={SIGNAL_DAILY_URL} onClick={close} aria-label="Signal Daily" data-tour-target="signal">
           <Newspaper size={16} aria-hidden="true" /> <span>Signal Daily</span>
-        </Link>
+        </a>
       </div>
     </nav>
   </header>
