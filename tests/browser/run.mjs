@@ -247,6 +247,8 @@ async function checkEducationLinks(page, base) {
     await page.locator("[data-route-heading]").waitFor();
     if (!desktop) await menu.press("Enter");
     assert.deepEqual(await links.allTextContents(), order);
+    assert.equal(await header.getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
+    assert.equal(await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
     assert.equal(await education.getAttribute("href"), new URL("#education", base).pathname + "#education");
     await education.press("Enter");
     await page.waitForURL(new URL("#education", base).href);

@@ -140,7 +140,12 @@ try {
         prompt.press("Enter"),
       ]);
       await page.getByRole("button", { name: "Close chat panel" }).click();
-      await page.locator(".site-footer").getByRole("link", { name: "Signal Daily" }).click();
+      // The public navigation now leaves the portfolio. Exercise the retained
+      // local legacy subscription fixture directly, without contacting the public reader.
+      await Promise.all([
+        page.waitForResponse(response => response.request().postData()?.includes('"page_view"')),
+        page.goto(new URL("newsletter", root).href),
+      ]);
       const email = page.getByLabel("Email address", { exact: true });
       await email.fill(`${canary}@example.test`);
       assert.equal(await email.getAttribute("type"), "email");
@@ -191,8 +196,8 @@ try {
       await footer.click();
       await settings.getByRole("button", { name: "Allow analytics" }).click();
       await done.click();
-      await page.locator(".site-footer").getByRole("link", { name: "Signal Daily" }).click();
-      await page.getByRole("heading", { name: "Signal Daily", exact: true, level: 1 }).waitFor();
+      await page.locator(".site-footer").getByRole("link", { name: "Technical Writing", exact: true }).click();
+      await page.getByRole("heading", { name: "Technical Writing and Reflections", exact: true, level: 1 }).waitFor();
       assert.equal(calls.length, previous + 1);
       assert.equal(await page.evaluate(() => window.dataLayer.length), 0);
       console.log(`Analytics privacy and consent passed in Chromium at ${width}px, ${appearance}.`);

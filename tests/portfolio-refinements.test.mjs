@@ -207,9 +207,10 @@ test("writing keeps all authored publications and footer destinations on both ba
     }
     assert.match(footer, /<nav[^>]*aria-label="Footer navigation"/);
     for (const path of ["projects", "experience", "#skills", "#achievements", "events", "experience/challenge-participation",
-      "writing", "newsletter", "#education", "#certifications", "#contact"]) {
+      "writing", "#education", "#certifications", "#contact"]) {
       assert.ok(footer.includes(`href="${basename}${path}"`), `${basename}${path}`);
     }
+    assert.ok(footer.includes('href="https://yellankikaushik.github.io/AI-el-bolet-n/"'));
     assert.ok(footer.includes('href="https://medium.com/@kaushikyellanki"'));
   }
 });
@@ -460,6 +461,7 @@ test("the newsletter archive and missing-edition routes omit portfolio contact",
     const newsletter = await renderRoute("/newsletter", PortfolioPages, base);
     assert.match(newsletter, /<h1[^>]*>Signal Daily<\/h1>/);
     assert.match(newsletter, /Edition archive/);
+    assert.ok(newsletter.includes('href="https://yellankikaushik.github.io/AI-el-bolet-n/"'));
     assert.doesNotMatch(newsletter, /id="contact"/);
     assert.doesNotMatch(newsletter, /buttondown\.com\/api\/emails/);
     const invalid = await renderRoute("/newsletter/missing-edition", PortfolioPages, base);

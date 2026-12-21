@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import catalog from "@/data/newsletters.json" with { type: "json" };
 import { usePageSeo } from "@/utils/seo";
+import { SIGNAL_DAILY_URL } from "@/data/signalDailyUrl";
 import { trackEvent } from "@/utils/analytics";
 import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
 import "./SignalDaily.css";
@@ -121,6 +122,7 @@ export function NewsletterPage() {
             <p className="eyebrow">Signal Daily</p>
             <h1 className="page-title professional-heading" tabIndex={-1} data-route-heading>Edition not found</h1>
             <p className="copy">This edition has not been published here.</p>
+            <a className="text-link" href={SIGNAL_DAILY_URL}>Browse the independent Signal Daily website <ArrowUpRight size={15} aria-hidden="true" /></a>
           </section>
         )
       ) : (
@@ -130,6 +132,8 @@ export function NewsletterPage() {
               <p className="eyebrow"><Radio size={19} aria-hidden="true" />AI Newsletter</p>
               <h1 className="professional-heading" tabIndex={-1} data-route-heading>Signal Daily</h1>
               <p className="copy">A briefing on AI, reviewed by a human and linked to original sources.</p>
+              <p className="copy">New editions are published on the independent Signal Daily website. This portfolio route preserves the historical archive.</p>
+              <a className="text-link" href={SIGNAL_DAILY_URL}>Read Signal Daily <ArrowUpRight size={15} aria-hidden="true" /></a>
             </header>
             <Subscribe />
           </div>

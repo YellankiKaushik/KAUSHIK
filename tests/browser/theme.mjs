@@ -102,8 +102,9 @@ export async function checkThemeBehavior(browser, root, pages) {
     assert.equal(await trigger(page).evaluate(el => getComputedStyle(el).outlineStyle), "solid");
     await page.emulateMedia({ colorScheme: "light" });
     assert.equal(await page.evaluate(() => matchMedia("(prefers-color-scheme: light)").matches), true);
-    await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).click();
-    await page.waitForURL(new URL("newsletter", root).href);
+    assert.equal(await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Technical Writing", exact: true }).click();
+    await page.waitForURL(new URL("writing", root).href);
     await verifyTheme(page, "dark");
     for (const appearance of ["dark", "light"]) {
       if (appearance === "light") await trigger(page).press("Space");
@@ -162,8 +163,9 @@ export async function checkThemeBehavior(browser, root, pages) {
     assert.equal(await message.isVisible(), true);
     assert.equal(await carousel.isVisible(), true);
     assert.equal(await page.evaluate(() => scrollY), scroll);
-    await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).click();
-    await page.waitForURL(new URL("newsletter", pages).href);
+    assert.equal(await page.locator(".site-header").getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
+    await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Technical Writing", exact: true }).click();
+    await page.waitForURL(new URL("writing", pages).href);
     await trigger(page).tap();
     await verifyTheme(page, "dark");
   } finally {

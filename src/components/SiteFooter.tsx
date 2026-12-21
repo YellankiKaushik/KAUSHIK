@@ -5,6 +5,7 @@ import PrivacySettings from "@/components/PrivacySettings";
 import type { CometMotion } from "@/hooks/useCometMotion";
 import { publicProfile } from "@/data/publicProfile";
 import { socialProfileLinks } from "@/data/socialProfileLinks";
+import { SIGNAL_DAILY_URL } from "@/data/signalDailyUrl";
 import { stopAnchorScroll } from "@/utils/anchorScroll";
 import { trackEvent } from "@/utils/analytics";
 import "./SiteFooter.css";
@@ -20,7 +21,7 @@ const groups = [
     { label: "Technology Events", to: "/events" },
     { label: "Challenges & Participation", to: "/experience/challenge-participation" },
     { label: "Technical Writing", to: "/writing" },
-    { label: "Signal Daily", to: "/newsletter" },
+    { label: "Signal Daily", to: SIGNAL_DAILY_URL },
   ] },
   { title: "Professional", links: [
     { label: "Education", to: "/#education" },
@@ -65,7 +66,7 @@ export default function SiteFooter({ contact, replayTour, cometMotion }: {
         <nav className="site-footer-nav" aria-label="Footer navigation">
           {groups.map(({ title, links }) => <div key={title}>
             <h2 className="record-title">{title}</h2>
-            <ul>{links.map(({ label, to }) => <li key={to}><Link className="text-link" to={to}>{label}</Link></li>)}</ul>
+            <ul>{links.map(({ label, to }) => <li key={to}>{to === SIGNAL_DAILY_URL ? <a className="text-link" href={to}>{label}</a> : <Link className="text-link" to={to}>{label}</Link>}</li>)}</ul>
           </div>)}
           <div>
             <h2 className="record-title">Connect</h2>
