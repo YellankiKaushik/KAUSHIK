@@ -36,7 +36,7 @@ const explicitArchitecture = /\b(?:architectures?|architecturally|architectural|
 const oversight = /\b(?:oversight|automation controls?|human (?:review|approval|control)|policy checks?)\b/;
 
 const topics = [
-  ["limitations", /\b(?:missing from|limitations?|constraints?)\b/],
+  ["limitations", /\b(?:missing from|limitations?|constraints?|drawbacks?|shortcomings?|weaknesses?|challenges faced)\b/],
   ["decisions", /\b(?:untrusted|approvals?|stale|credentials?|api key management|prevents?|prompt injection|private data)\b/],
   ["validation", /\b(?:test\w*|deploy\w*|validation|quality assurance|hosting)\b/],
   ["architecture", /\b(?:storing|storage|database|front ?end|back ?end|algorithm)\b/],
@@ -47,7 +47,7 @@ const topics = [
   ["workflow", /\b(?:workflows?|steps?|agent flow|how does|how did|process|pipeline)\b/],
   ["implementation", /\b(?:impl[ea]ment\w*|frontend|back ?end|database|persistence|schema|api|models?|ml|integrat\w*|algorithms?|agent)\b/],
   ["origin", /\b(?:origin|motivation|why build|started|began)\b/],
-  ["background", /\b(?:objective|problem|purpose|background|goal|use case)\b/],
+  ["background", /\b(?:objectives?|problems?|purpose|background|goals?|use cases?|intended audience|built for|solve[ds]?)\b/],
   ["milestones", /\b(?:milestones?|versions?|maintenance|retired|history)\b/],
 ] as const;
 
@@ -110,6 +110,7 @@ function findMatches(question: string, preferred?: EntityKind) {
 }
 
 const followUp = /^(?:(?:and |also )?(?:what about (?:it|that|this|its \w+)|(?:show|share|provide)(?: me)? (?:its|the) (?:links?|proof|details|architecture|workflow|implementation)|(?:its|the) (?:links?|proof|details|architecture|workflow|implementation)|(?:more|tell me more)(?: about (?:it|that|this))?)|(?:how|where|when|what) (?:is|was|does|did) (?:it|that|this|its)\b.*)$/;
+const shortFollowUp = /^(?:and |also )?(?:(?:what about|tell me about|explain|describe|show(?: me)?) (?:the )?)?(?:architecture|tech(?:nology)? stack|technologies|implementation|workflow|limitations|testing|deployment|contributions?|background|motivation|more details|go deeper)(?: please)?$/;
 
 export function resolveQuestionEntities(question: string, contextId?: string, priorId?: string) {
   const preference = preferredKind(question) ??
@@ -128,7 +129,7 @@ export function resolveQuestionEntities(question: string, contextId?: string, pr
       matches.unshift({ entity: current, start: -1, end: -1, rank: 4 });
     }
   }
-  const context = !exactBeforeContext && !compare && current && (followUp.test(question) || scoped) ? current : undefined;
+  const context = !exactBeforeContext && !compare && current && (followUp.test(question) || shortFollowUp.test(question) || scoped) ? current : undefined;
   const independent = matches.some((entry, i) => i > 0 && entry.start > matches[i - 1].end);
   // An event and its explicitly linked competition can share an alias. Resolve
   // that intent by kind. Unrelated editions sharing a span remain ambiguous.
@@ -218,7 +219,7 @@ export function siteEvidence(question: string) {
 }
 
 export function searchPublishedEvidence(question: string) {
-  if (!/\b(?:what|which|where|how|show|find|examples?|evidence|explain|point me)\b/.test(question)) return [];
+  if (!/\b(?:what|which|where|how|why|who|when|show|find|examples?|evidence|explain|describe|tell me|point me)\b/.test(question)) return [];
   if (/\b(?:someone else|another person|not in (?:this|the) portfolio|outside (?:this|the) portfolio)\b/.test(question)) return [];
   const query = words(question).filter(word => !/^(?:projects?|examples?|evidence|show|find|listed|portfolio|published|case|study|studies|events?|meetups?|articles?|writing|publications?|experience|internships?|technical|behind|build|concept|uses|used|theory|point|comparing|exact)\b$/.test(word));
   if (query.length < 2) return [];
@@ -227,7 +228,10 @@ export function searchPublishedEvidence(question: string) {
   const scores = lexicalScores(query, scope);
   const { postings, count } = lexicalIndex!;
   const distinctive = new Set(query.filter(word => (postings.get(word)?.length ?? count) <= Math.max(3, count * .09)));
-  const candidates = (scope === "collection:writing" ? assistantCollections : assistantEntities.flatMap(entity => entity.evidence))
+  const candidates = (scope === "collection:writing" ? assistantCollections : [
+    ...assistantEntities.flatMap(entity => entity.evidence),
+    ...assistantCollections.filter(record => record.sourceReference.startsWith("portfolio-docs/")),
+  ])
     .filter(record => {
       if ((scores.get(record.id) ?? 0) < 7) return false;
       const matched = words(record.approvedExcerpt + " " + record.knowledgeCategory).filter(word => query.includes(word));
@@ -274,7 +278,7 @@ export function selectDetail(entity: AssistantEntity, question: string, compare 
   const query = words(question).filter(word => !entityWords.has(word));
   const topic = compareArchitecture ? "architecture" : projectTopic(question);
   const scores = lexicalScores(query, entity.id);
-  const detailed = /\b(?:in detail|detailed|step by step|all steps|full workflow|show the steps)\b/.test(question);
+  const detailed = /\b(?:in detail|detailed|step by step|all steps|full workflow|show the steps|deep dive|comprehensive|go deeper|more details|tell me more|everything about)\b/.test(question);
   const steps = detailed && topic === "workflow" && records.find(record => record.id.endsWith(":published-workflow"));
   if (steps) return [steps];
   const rank = (record: (typeof records)[number]) => {
@@ -292,9 +296,24 @@ export function selectDetail(entity: AssistantEntity, question: string, compare 
   const meaningful = sorted.filter(entry => entry.score >= 2);
   if (entity.kind !== "project") return meaningful.slice(0, 2).map(({ record }) => record);
   if (topic === "architecture" || (compare && !topic)) {
-    return sorted.filter(entry => entry.record.id.endsWith(":architecture")).slice(0, 1).map(({ record }) => record);
+    return sorted.filter(entry => entry.record.section === "architecture").slice(0, detailed && !compare ? 4 : 1).map(({ record }) => record);
   }
-  if (!topic && !questions.technical.test(question)) return [];
+  if (!topic && detailed && !compare) {
+    return ["background", "origin", "architecture", "workflow", "implementation", "limitations", "validation"]
+      .flatMap(section => records.find(record => record.section === section) ?? []).slice(0, 6);
+  }
+  if (!topic && !questions.technical.test(question)) {
+    // Named-record questions need not contain one of the predefined chapter
+    // keywords. Rank specific terms against the approved body text, requiring
+    // a rare term or multiple matching terms rather than generic wording.
+    const focus = query.filter(word => !/^(?:tell|describe|explain|please|more|details?|give|show|project|work|help|know|information|support|supports|feature|features|like|about)$/.test(word));
+    const { postings, count } = lexicalIndex!;
+    const focused = meaningful.filter(({ record }) => {
+      const matched = words(record.approvedExcerpt).filter(word => focus.includes(word));
+      return matched.length >= 2 || matched.some(word => (postings.get(word)?.length ?? count) <= count * .02);
+    });
+    return focused.slice(0, 2).map(({ record }) => record);
+  }
   const primary = meaningful[0]?.record;
   if (topic === "workflow" && primary && !detail && !compare && !/\b(?:workflow steps?|step by step)\b/.test(question)) {
     // A system boundary complements implicitly phrased questions about this workflow.

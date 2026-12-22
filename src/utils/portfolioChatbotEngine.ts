@@ -195,11 +195,15 @@ const answerChallenges = (question: string): ChatbotAnswer => {
   };
 };
 
-const answerIdentity = (): ChatbotAnswer => ({
-  category: "identity",
-  content: "Kaushik Yellanki is an " + portfolioKnowledge.identity.title +
-    ". His portfolio documents work on AI-powered software, assessment workflows, and structured planning. See /experience and /projects.",
-});
+const answerIdentity = (): ChatbotAnswer => {
+  const profile = findApprovedEvidence("collection:site:professional-profile:summary");
+  return {
+    category: "identity",
+    content: profile ? "Kaushik Yellanki — public profile\n\n" + profile.approvedExcerpt +
+      "\n\nExplore /experience and /projects." : "Kaushik Yellanki is an " + portfolioKnowledge.identity.title + ".",
+    evidenceIds: profile ? [profile.id] : undefined,
+  };
+};
 
 const answerSkills = (): ChatbotAnswer => ({
   category: "skills",
@@ -367,13 +371,16 @@ const officialOutcome = /\b(?:official|competition|contest|leaderboard|judg\w*)\
 function formatEvidence(records: readonly PortfolioEvidence[]) {
   return records.map(record =>
     record.knowledgeCategory + ": " + record.approvedExcerpt + " Source: " + record.publicRoute + ".",
-  ).join(" ");
+  ).join("\n\n");
 }
 
 function answerEntity(entity: AssistantEntity, question: string, request: ReturnType<typeof resolveQuestionEntities>): ChatbotAnswer {
   const { slug, kind, route, title } = entity;
   const identity = { contextId: entity.id };
   const records = selectDetail(entity, question);
+  if (/\b(?:market share|market value|valuation|stock price|net worth|birth date|birthday|how old|current traffic|download count|number of downloads)\b/.test(question)) {
+    return { category: "fallback", contextId: entity.id, content: "The public portfolio does not document that information. Read " + route + "." };
+  }
   const summary = () => entity.evidence.find(record => record.id.endsWith(":summary"));
   const relations = () => entity.related.map(findAssistantEntity).filter(Boolean);
   const related = request.related ? relations().filter(item =>
@@ -436,7 +443,7 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
           (competition.length ? " Related event records: " + competition.map(item => item.title + " " + item.route).join(", ") + "." : ""),
       }, [summary()].filter(Boolean));
     }
-    if (/\b(?:stack|which technologies|what technologies|what tools)\b/.test(question)) {
+    if (/\b(?:stack|technologies|which tools|what tools|programming languages?|written in|built with)\b/.test(question)) {
       const list = project.technologies;
       return evidence({
         category,
@@ -453,6 +460,11 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
       });
     }
     const overview = answerProjectDetail(project);
+    const overviewRecords = ["architecture", "workflow", "limitations"].flatMap(section =>
+      entity.evidence.find(record => record.section === section) ?? []);
+    if (overviewRecords.length && !asksAboutMaturity(question)) return evidence({
+      ...overview, content: overview.content + "\n\n" + formatEvidence(overviewRecords),
+    }, [summary(), ...overviewRecords].filter(Boolean));
     return evidence(asksAboutMaturity(question)
       ? { ...overview, content: overview.content + projectMaturity(project) } : overview, [summary()]);
   }
@@ -547,9 +559,13 @@ function answerResolvedQuestion(question: string, contextId?: string, priorId?: 
 function answerPublishedPassages(question: string): ChatbotAnswer | undefined {
   const ranked = searchPublishedEvidence(question);
   if (!ranked.length) return;
+  const collectionCategory = (route: string): ChatbotAnswer["category"] => route === "/#skills" ? "skills"
+    : route === "/#certifications" ? "certifications" : route === "/#achievements" ? "achievements"
+      : route === "/#education" ? "education" : route === "/events" ? "events"
+        : route.startsWith("/writing") || route.startsWith("/newsletter") ? "writing" : "identity";
   return {
     category: ranked[0].entityType === "event" ? "events" : ranked[0].entityType === "experience" ? "experience"
-      : ranked[0].entityType === "collection" ? "writing" : "projects",
+      : ranked[0].entityType === "collection" ? collectionCategory(ranked[0].publicRoute) : "projects",
     content: "Relevant published passages\n" + ranked.map(record => {
       const entry = findAssistantEntity(record.entityId);
       return `${entry ? entry.title + " - " : ""}${formatEvidence([record])}`;
@@ -600,6 +616,12 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
     };
   }
 
+  if (/^(?:hi|hello|hey|good morning|good evening|good afternoon)(?: there)?$/.test(retrievalQuestion)) {
+    return { category: "identity", content: "Hello! Ask me about Kaushik's projects, engineering decisions, experience, skills, credentials or community participation. I answer using the published portfolio evidence." };
+  }
+  if (/^(?:thanks|thank you|thank you so much|many thanks)$/.test(retrievalQuestion)) {
+    return { category: "identity", content: "You're welcome! You can ask for more details about the last portfolio record or explore another topic.", contextId };
+  }
   const site = siteEvidence(retrievalQuestion);
   if (site) return { category: "identity", content: `${site.approvedExcerpt} See ${site.publicRoute}.`, evidenceIds: [site.id] };
 
