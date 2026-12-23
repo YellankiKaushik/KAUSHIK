@@ -5,7 +5,7 @@ import newsletters from "../data/newsletters.json" with { type: "json" };
 import challengeNarratives from "../data/challengeNarratives.json" with { type: "json" };
 import { projectTaxonomy } from "../data/projectTaxonomy.js";
 import { assistantEntities, findApprovedEvidence, findAssistantEntity, type AssistantEntity, type PortfolioEvidence } from "../data/assistantEvidence.js";
-import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, searchPublishedEvidence, selectDetail, siteEvidence } from "./portfolioKnowledgeRetrieval.js";
+import { asksAboutMaturity, normalizeRetrievalText, portfolioExamples, projectMaturity, technologyProjects, publishedTopicAnswer, resolveQuestionEntities, searchPublishedEvidence, selectDetail, siteEvidence, isOverviewQuestion, isBroadComparison } from "./portfolioKnowledgeRetrieval.js";
 
 export type ChatbotAnswer = {
   content: string;
@@ -195,11 +195,15 @@ const answerChallenges = (question: string): ChatbotAnswer => {
   };
 };
 
-const answerIdentity = (): ChatbotAnswer => ({
-  category: "identity",
-  content: "Kaushik Yellanki is an " + portfolioKnowledge.identity.title +
-    ". His portfolio documents work on AI-powered software, assessment workflows, and structured planning. See /experience and /projects.",
-});
+const answerIdentity = (): ChatbotAnswer => {
+  const profile = findApprovedEvidence("collection:site:professional-profile:summary");
+  return {
+    category: "identity",
+    content: profile ? "Kaushik Yellanki — public profile\n\n" + profile.approvedExcerpt +
+      "\n\nExplore /experience and /projects." : "Kaushik Yellanki is an " + portfolioKnowledge.identity.title + ".",
+    evidenceIds: profile ? [profile.id] : undefined,
+  };
+};
 
 const answerSkills = (): ChatbotAnswer => ({
   category: "skills",
@@ -362,12 +366,15 @@ const shouldRefuse = (question: string) =>
 const adoptionEvidenceQuestion = /\b(?:deployment|hosting|hosted demonstration|demo|prototype|documented evidence|verified evidence)\b/;
 const adoptionOutcome = /\b(?:adoption|production use|real usage|commercial uptake|real (?:production )?payments?|production payments?)\b/;
 const quantitativeOutcome = /(?:\b(?:percentage|percent|how many|how much|quantif\w*|numeric(?:al)?|metrics?|measured|measurements?)\b.*\b(?:usage|uplift|adoption|users?|revenue|customers?|impact|productivity|performance|time|lift|conversion|savings)\b|\b(?:usage|adoption|user|revenue|customer|productivity|time)\b.*\b(?:uplift|figures?|metrics?|measured|growth|savings|rates?)\b)/;
+// Explicitly unavailable metrics are handled before entity routing, including
+// personal questions and comparisons. Do not use this to infer private values.
+const unsupportedMetric = /\b(?:market share|market value|market cap(?:itali[sz]ation)?|valuation|stock price|net worth|birth date|date of birth|birthday|how old|current traffic|download count|number of downloads|how many downloads|total downloads|monthly active users|daily active users|user count|annual recurring revenue|profit margin|funding amount|employee count|headcount|number of employees)\b|\b(?:kaushik(?: s)?|his|her|your) age\b|\bage of (?:kaushik|him)\b|^(?:age|what is (?:the |his |kaushik s )?age)$/;
 const officialOutcome = /\b(?:official|competition|contest|leaderboard|judg\w*)\b.*\b(?:result|score|outcome|rank|placement)\b/;
 
 function formatEvidence(records: readonly PortfolioEvidence[]) {
   return records.map(record =>
     record.knowledgeCategory + ": " + record.approvedExcerpt + " Source: " + record.publicRoute + ".",
-  ).join(" ");
+  ).join("\n\n");
 }
 
 function answerEntity(entity: AssistantEntity, question: string, request: ReturnType<typeof resolveQuestionEntities>): ChatbotAnswer {
@@ -436,13 +443,13 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
           (competition.length ? " Related event records: " + competition.map(item => item.title + " " + item.route).join(", ") + "." : ""),
       }, [summary()].filter(Boolean));
     }
-    if (/\b(?:stack|which technologies|what technologies|what tools)\b/.test(question)) {
+    if (/\b(?:stack|technologies|which tools|what tools|programming languages?|written in|built with)\b/.test(question)) {
       const list = project.technologies;
       return evidence({
         category,
         content: title + ": " + (list.length ? list.join(", ") + "." : "The public catalog does not list a specific technology stack.") +
           " Read " + route + ".",
-      }, [summary()].filter(Boolean));
+      }, [entity.evidence.find(record => record.section === "technology-stack")].filter(Boolean));
     }
     if (records.length || request.technical || request.outcome) {
       return evidence({
@@ -452,7 +459,17 @@ function answerEntity(entity: AssistantEntity, question: string, request: Return
           : "The published case study does not document that detail. Read " + route + "."),
       });
     }
+    if (!isOverviewQuestion(request.detailQuestion) && !asksAboutMaturity(question) &&
+        !/\b(?:links?|github|repository|source code|demo|prototype|where can i (?:find|read|see)|why (?:would|should) i use)\b/.test(question)) {
+      return { category: "fallback", contextId: entity.id,
+        content: "The published case study does not document that detail. Read " + route + "." };
+    }
     const overview = answerProjectDetail(project);
+    const overviewRecords = ["architecture", "workflow", "limitations", "validation"].flatMap(section =>
+      entity.evidence.find(record => record.section === section) ?? []);
+    if (overviewRecords.length && !asksAboutMaturity(question)) return evidence({
+      ...overview, content: overview.content + "\n\n" + formatEvidence(overviewRecords),
+    }, [summary(), ...overviewRecords].filter(Boolean));
     return evidence(asksAboutMaturity(question)
       ? { ...overview, content: overview.content + projectMaturity(project) } : overview, [summary()]);
   }
@@ -515,14 +532,19 @@ function answerResolvedQuestion(question: string, contextId?: string, priorId?: 
   }
   if (entities.length === 1) return answerEntity(entities[0], question, result);
 
-  const selected = entities.slice(0, 3);
+  if (entities.length > 4) return {
+    category: "fallback",
+    content: "Please choose up to four portfolio records at a time so I can compare their documented details accurately.",
+  };
+  const selected = entities;
   if (compare) {
-    const names = selected.flatMap(entity => [entity.title, entity.slug, ...entity.aliases])
-      .map(normalizeRetrievalText).filter(Boolean).sort((a, b) => b.length - a.length);
-    const requestedDetails = names.reduce((input, name) => input.split(` ${name} `).join(" "), ` ${question} `).trim();
+    const requestedDetails = result.detailQuestion;
     const rows = selected.map(entity => {
-      const records = selectDetail(entity, requestedDetails, true);
-      const excerpt = records[0] ?? (!result.technical && !result.outcome
+      const stack = /\b(?:tech(?:nology)? stack|technologies|what tools|programming languages?)\b/.test(requestedDetails);
+      const records = stack && entity.kind === "project"
+        ? entity.evidence.filter(record => record.section === "technology-stack")
+        : selectDetail(entity, requestedDetails, true);
+      const excerpt = records[0] ?? (!stack && !result.technical && !result.outcome && isBroadComparison(requestedDetails)
         ? findApprovedEvidence(entity.id + ":summary") : undefined);
       if (!excerpt) return { text: entity.title + " (" + entity.route + "). That comparison detail is not documented in the available evidence." };
       return { excerpt, text: entity.title + " (" + entity.route + "). " + formatEvidence([excerpt]) };
@@ -538,18 +560,29 @@ function answerResolvedQuestion(question: string, contextId?: string, priorId?: 
   const answers = selected.map(entity => answerEntity(entity, question, result));
   return {
     category: answers[0].category,
-    content: answers.map(answer => answer.content).join("\n"),
-    evidenceIds: answers.flatMap(answer => answer.evidenceIds ?? []),
+    contextId: selected.at(-1)?.id,
+    priorContextId: selected.at(-2)?.id,
+    content: answers.map(answer => answer.content).join("\n\n"),
+    evidenceIds: [...new Set(answers.flatMap(answer => answer.evidenceIds ?? []))],
   };
 }
 
 
-function answerPublishedPassages(question: string): ChatbotAnswer | undefined {
-  const ranked = searchPublishedEvidence(question);
+function answerPublishedPassages(question: string, ranked = searchPublishedEvidence(question)): ChatbotAnswer | undefined {
   if (!ranked.length) return;
+  const collectionCategory = (route: string): ChatbotAnswer["category"] => route === "/#skills" ? "skills"
+    : route === "/#certifications" ? "certifications" : route === "/#achievements" ? "achievements"
+      : route === "/#education" ? "education" : route === "/events" ? "events"
+        : /^\/experience(?:\/|$)/.test(route) ? "experience"
+        : route.startsWith("/writing") || route.startsWith("/newsletter") ? "writing" : "identity";
+  const first = ranked[0];
+  const entity = ranked.length === 1 ? findAssistantEntity(first.entityId) ??
+    assistantEntities.find(item => item.route === first.publicRoute) : undefined;
   return {
-    category: ranked[0].entityType === "event" ? "events" : ranked[0].entityType === "experience" ? "experience"
-      : ranked[0].entityType === "collection" ? "writing" : "projects",
+    category: first.entityType === "event" ? "events" : first.entityType === "experience" ? "experience"
+      : first.entityType === "challenge" ? "challenges"
+      : first.entityType === "collection" ? collectionCategory(first.publicRoute) : "projects",
+    ...(entity ? { contextId: entity.id } : {}),
     content: "Relevant published passages\n" + ranked.map(record => {
       const entry = findAssistantEntity(record.entityId);
       return `${entry ? entry.title + " - " : ""}${formatEvidence([record])}`;
@@ -600,6 +633,21 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
     };
   }
 
+  if (unsupportedMetric.test(retrievalQuestion)) {
+    const resolved = resolveQuestionEntities(retrievalQuestion, contextId, priorId);
+    return { category: "fallback",
+      ...(resolved.entities.length === 1 && !resolved.ambiguous ? { contextId: resolved.entities[0].id } : {}),
+      content: "The public portfolio does not document that information. I can help with verified portfolio facts, but I will not estimate an unavailable metric." };
+  }
+
+  if (/^(?:hi|hello|hey|good morning|good evening|good afternoon)(?: there)?$/.test(retrievalQuestion)) {
+    return { category: "identity", content: "Hello! Ask me about Kaushik's projects, engineering decisions, experience, skills, credentials or community participation. I answer using the published portfolio evidence." };
+  }
+  if (/^(?:thanks|thank you|thank you so much|many thanks)$/.test(retrievalQuestion)) {
+    return { category: "identity", content: "You're welcome! You can ask for more details about the last portfolio record or explore another topic.",
+      contextId: contextId && findAssistantEntity(contextId) ? contextId : undefined,
+      priorContextId: priorId && findAssistantEntity(priorId) ? priorId : undefined };
+  }
   const site = siteEvidence(retrievalQuestion);
   if (site) return { category: "identity", content: `${site.approvedExcerpt} See ${site.publicRoute}.`, evidenceIds: [site.id] };
 
@@ -659,10 +707,15 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
   }
 
 
+  const canonicalPassages = searchPublishedEvidence(retrievalQuestion);
+  if (canonicalPassages[0]?.entityType === "collection" &&
+      canonicalPassages[0].sourceReference.startsWith("portfolio-docs/")) {
+    return answerPublishedPassages(retrievalQuestion, canonicalPassages);
+  }
   const examples = portfolioExamples(retrievalQuestion);
   if (examples) return examples;
 
-  const passages = answerPublishedPassages(retrievalQuestion);
+  const passages = answerPublishedPassages(retrievalQuestion, canonicalPassages);
   if (passages) return passages;
 
   if (
@@ -736,7 +789,10 @@ export const getPortfolioAnswer = (question: string, contextId?: string, priorId
       "review first",
     ])
   ) {
-    return answerProjects(normalizedQuestion);
+    const broadProjects = /\b(?:strongest|featured|best|top|all|every|list|browse|review first|look at first)\b/.test(retrievalQuestion) ||
+      /^(?:(?:what (?:are|did|has)|which|show(?: me)?|tell me about|list|describe) (?:are )?(?:(?:his|kaushik s|kaushik|he|the|some|public|published|portfolio|software|ai|full stack) )*(?:projects?|built|build)(?: (?:has he|did he|he has|he|kaushik|build|built|worked on|in the portfolio|please))*|(?:projects?|portfolio projects))$/.test(retrievalQuestion);
+    if (broadProjects && !/\b(?:using|that uses?|which uses?|with support for)\b/.test(retrievalQuestion)) return answerProjects(normalizedQuestion);
+    return { category: "fallback", content: fallbackResponse };
   }
 
   if (

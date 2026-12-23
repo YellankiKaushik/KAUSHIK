@@ -81,6 +81,20 @@ try {
     return (await readFile(path, "utf8")).replace(/\r\n/g, "\n");
   };
   const approvedCanonical = await approvedCanonicalPassages(readCanonical, eligibleExcerpt);
+  // Evidence already approved for the public website can also be traced to its
+  // owning Markdown record, but only on an exact text match. Never index raw
+  // Markdown, development notes, links, media, or unreviewed new paragraphs.
+  for (const [kind, records] of Object.entries(indexes)) {
+    for (const [slug, rows] of Object.entries(records)) {
+      const file = `portfolio-docs/${kind === "project" ? "projects" : "events"}/${slug}.md`;
+      const markdown = await readCanonical(file);
+      for (const [key, , excerpt] of rows) {
+        if (!markdown.includes(excerpt)) {
+          throw new Error(`Review canonical evidence for ${kind}:${slug}:${key} in ${file}.`);
+        }
+      }
+    }
+  }
   const output = "{\n" + Object.entries(indexes).map(([kind, records]) =>
     "  " + JSON.stringify(kind) + ": {\n" + Object.entries(records).map(([slug, rows]) =>
       "    " + JSON.stringify(slug) + ": " + JSON.stringify(rows),
@@ -92,7 +106,7 @@ try {
     // aliases, dates and relationships, before updating this fingerprint.
     const { assistantEntities, assistantCollections } = await server.ssrLoadModule("/src/data/assistantEvidence.ts");
     const fingerprint = createHash("sha256").update(JSON.stringify([assistantEntities, assistantCollections])).digest("hex");
-    if (fingerprint !== "3d880bb716e92464d1a66c0b639a150610b92cd819eb8f8d0da2d51c6d308ad4") {
+    if (fingerprint !== "8d77d1b488bd4599594e8e434daf93d92af95dc734a5a09d3c62417257081934") {
       throw new Error("Review changed public evidence before updating the fingerprint: " + fingerprint);
     }
   } else {

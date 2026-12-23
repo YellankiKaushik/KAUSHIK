@@ -13,6 +13,7 @@ export type PortfolioEvidence = {
   entityId: string;
   entityType: EvidenceEntityType;
   sourceReference: string;
+  canonicalSourceReference?: string;
   publicRoute: string;
   approvedExcerpt: string;
   section?: string;
@@ -77,6 +78,10 @@ function entity(input: EntityInput): AssistantEntity {
       entityId: id,
       entityType: kind,
       section: chapter === "published-workflow" ? "workflow" : chapter,
+      ...((kind === "project" || kind === "event") && !sourceOverride &&
+        chapter !== "summary" && chapter !== "published-workflow"
+        ? { canonicalSourceReference: `portfolio-docs/${kind === "project" ? "projects" : "events"}/${slug}.md` }
+        : {}),
       sourceReference: sourceOverride ?? (chapter === "summary" && summarySource ? summarySource
         : chapter === "published-workflow" ? "src/data/projectWorkflows.ts:" + slug
         : chapter === "legacy-published-status" && legacyStatusSource ? legacyStatusSource : source + "#" + chapter),

@@ -121,6 +121,10 @@ test("published excerpt text and anchors come only from allowlisted case study a
       assert.ok(chapter);
       assert.ok([...(chapter.paragraphs ?? []), ...(chapter.items ?? []), ...(chapter.steps ?? [])]
         .some(value => value.trim() === record.approvedExcerpt));
+      const canonical = `portfolio-docs/${entity.kind === "project" ? "projects" : "events"}/${entity.slug}.md`;
+      assert.equal(record.canonicalSourceReference, canonical);
+      assert.ok(readFileSync(canonical, "utf8").includes(record.approvedExcerpt),
+        "Canonical documentation must contain the exact public evidence: " + record.id);
       assert.equal(record.publicRoute, entity.route + "#" + chapter.id);
     }
   }
