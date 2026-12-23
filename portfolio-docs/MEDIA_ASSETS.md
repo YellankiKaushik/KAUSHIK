@@ -74,4 +74,4 @@ Review the exact public file for visible personal information, confidential scre
 
 ## Current hero reel
 
-Updated 2026-12-23 with Kaushik's owner-created silent portrait montage for public portfolio display. The full 61.93-second sequence is served as H.264/yuv420p at 450 × 800 and 30 fps, with fast-start metadata and no audio (3,517,193 bytes). The existing accessible caption describes the technology meetups and hackathons shown. The original 2160 × 3840 source is retained outside the repository and public build.
+Updated 2026-12-23 with Kaushik's owner-created silent portrait montage for public portfolio display. The full 61.93-second sequence is served as H.264/yuv420p at 360 × 640 and 30 fps, with fast-start metadata and no audio (1,833,238 bytes). The existing accessible caption describes the technology meetups and hackathons shown. The original 2160 × 3840 source is retained outside the repository and public build.
