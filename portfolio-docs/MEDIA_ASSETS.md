@@ -71,3 +71,7 @@ New captures use optimized WebP files with intrinsic dimensions and descriptive 
 | Hero reel | Record publication scope, creator, caption or transcript requirements and replacement version here. | Replace `public/media/personal-reel.mp4` after review. See the [hero media guide](../docs/PORTFOLIO_HERO_MEDIA.md) for encoding and validation. |
 
 Review the exact public file for visible personal information, confidential screens, private notifications and embedded metadata. Every file under `public/` is copied into the build even if no page links to it. Confirm the asset is covered by its creator's permission and review third-party rights before adding it.
+
+## Current hero reel
+
+Updated 2026-12-23 with Kaushik's owner-created silent portrait montage for public portfolio display. The full 61.93-second sequence is served as H.264/yuv420p at 360 × 640 and 30 fps, with fast-start metadata and no audio (1,833,238 bytes). The existing accessible caption describes the technology meetups and hackathons shown. The original 2160 × 3840 source is retained outside the repository and public build.

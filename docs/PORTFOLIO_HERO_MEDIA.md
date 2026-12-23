@@ -2,7 +2,7 @@
 
 Replace `public/media/personal-reel.mp4` using the same filename. Both hosts serve this local file through their own base path. `src/assets/profile.jpeg` supplies the initial portrait and fallback.
 
-Use an MP4 with H.264 video, yuv420p pixel format, fast-start metadata, and optional AAC audio. Keep people and text inside a safe portrait crop. The current file is 450 × 800, about 25 seconds and 1.0 MB. A short 9:16 file at 450 × 800 or 720 × 1280 with a target under 2 MB gives a similar mobile cost. Test a larger file on a throttled mobile connection before adopting it.
+Use an MP4 with H.264 video, yuv420p pixel format, fast-start metadata, and optional AAC audio. Keep people and text inside a safe portrait crop. The current version is 360 × 640, 30 fps, 61.93 seconds and 1,833,238 bytes. This 9:16 rendition keeps the full montage clear in the 256 CSS pixel hero frame while staying under 2 MB. Aim for 2 MB or less when practical and test larger files on a throttled mobile connection before adopting them.
 
 The site waits for the portrait to render before attempting muted inline playback. The video loops and pauses when it leaves view or the tab is hidden. Automatic playback is suppressed for reduced-motion or available Save-Data preferences. Manual Play remains available. The mute control appears when the browser detects an audio track. A missing, blocked or failed video leaves the portrait in place. Supply captions or equivalent accessible text if speech carries information a visitor needs.
 
