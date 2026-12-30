@@ -4,11 +4,12 @@ For approved future updates only. Snapshot `cb5080817da27a7c57cf4b8d17e377f5c893
 
 ## Shared process
 
-1. Obtain owner-approved public wording, date/precision, identity, evidence/issuer/link, attribution, relationship, outcome and visibility. Keep originals, unredacted certificates, private drafts and approvals outside the repo. Don't infer attendance, employment, recognition or rights from a logo, agenda or public artifact.
-2. Find existing record/id; correct canonical owner first, then index or relation. Preserve slug even if title changes; check uniqueness, route, chapter anchors and archive filters. Only introduce a new record if actually a distinct entity.
-3. Manually project approved fields into typed catalog and chapter data. Existing records are NOT automatically converted from Markdown. Reuse current components/styles and existing taxonomy. Update sitemap and linked registries when public route/relationship changes (analytics allowed paths depend on sitemap).
-4. Review assistant impact: [portfolioKnowledge](../../src/data/portfolioKnowledge.ts), [assistantEvidence](../../src/data/assistantEvidence.ts), [generator](../../scripts/build-assistant-evidence.mjs). When explicitly authorized to regenerate, normal generator writes tracked excerpts; exact Markdown-only passage approval lives in [assistant-canonical](../../scripts/assistant-canonical.mjs). Review generated diff and full fingerprint; never add private sources or change fingerprint simply to silence a failure.
-5. Run canonical/retrieval/regression checks as relevant, verify all public links and citations, render affected screen at representative breakpoints and themes. Owner approves actual public facts and separately approves publication; no forms, private information or new unapproved facts.
+Start with the [portfolio research and integration framework](PORTFOLIO_RESEARCH_FRAMEWORK.md) for intake, evidence validation, approval and canonical edits. Use this playbook when mapping approved changes onto the current portfolio.
+
+1. Start from the owning canonical record and affected relations. Preserve IDs, slugs, route and chapter anchors, and existing taxonomy.
+2. Manually project the approved fields into the existing typed catalog and chapter data. Markdown records do not generate the website automatically. Reuse existing renderers and update linked registries and sitemap when a public route or relationship changes.
+3. For an authorized assistant knowledge update, inspect [portfolioKnowledge](../../src/data/portfolioKnowledge.ts), [assistantEvidence](../../src/data/assistantEvidence.ts) and the [generator](../../scripts/build-assistant-evidence.mjs). An exact Markdown-only passage requires approval in [assistant-canonical](../../scripts/assistant-canonical.mjs). Use [the generation rules](DATA_AND_CONTENT_FLOWS.md#evidence-generation-eligibility-and-consistency) and review generated excerpts and the complete evidence fingerprint.
+4. Apply the checks below to the affected public projection, links and citations. Render affected screens at representative breakpoints and themes. Confirm separately which facts are approved for each public surface and whether Git publication is authorized.
 
 ## Content workflow matrix
 

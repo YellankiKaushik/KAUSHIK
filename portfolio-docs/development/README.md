@@ -45,7 +45,8 @@ Audited source baseline: `cb5080817da27a7c57cf4b8d17e377f5c893c52a` (main, 2026-
 | [AI handoff](AI_HANDOFF.md) | First preservation reading, task routing and quick-start |
 | [Documentation authority](DOCUMENTATION_AUTHORITY.md) | Resolve differences by domain and owner |
 | [Future development playbook](FUTURE_DEVELOPMENT_PLAYBOOK.md) | End-to-end scoped changes and release review |
-| [Content update playbook](CONTENT_UPDATE_PLAYBOOK.md) | Approved fact-to-website procedure |
+| [Portfolio research and integration framework](PORTFOLIO_RESEARCH_FRAMEWORK.md) | Content intake, project and event research, evidence review, execution modes, and handoff |
+| [Content update playbook](CONTENT_UPDATE_PLAYBOOK.md) | Canonical record and approved website and assistant projection procedures |
 | [Preservation and maintenance rules](PRESERVATION_AND_MAINTENANCE_RULES.md) | Guardrails, versioning and persistent verification debt |
 | [AI task templates](AI_TASK_TEMPLATES.md) | Copy-ready future requests |
 

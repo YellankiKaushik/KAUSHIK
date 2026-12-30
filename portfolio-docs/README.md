@@ -13,6 +13,8 @@ The portfolio shares my technical work, community experience and learning throug
 - [Media](MEDIA_ASSETS.md)
 - [Site structure](PORTFOLIO_STRUCTURE.md)
 - [Signal Daily](NEWSLETTER_ARCHITECTURE.md)
+- [Portfolio research and integration framework](development/PORTFOLIO_RESEARCH_FRAMEWORK.md)
+- [Developer documentation and AI handoff](development/README.md)
 
 ## Who owns each fact
 
@@ -30,11 +32,9 @@ Master inventories link to the owning record for detail. A public website summar
 
 ## Review and publish an update
 
-1. Keep owner-supplied drafts, original certificates, unredacted photos and consent records outside the repository and build. Record the intended slug, first-person statement, source or issuer, date, project or event relationship, verification status and proposed public wording. For media, include creator, permission scope, intended crop, caption and alt text.
-2. Review the evidence and choose which facts can be published. Preserve the distinction between organizer material, first-person participation, independently documented outcomes and unconfirmed details. Save approved facts in the owning record using the existing identity, template and headings. Link the record from its existing master inventory.
-3. Project only the approved web fields into the mapped data module. Preserve slugs and use the public detail route for citations. Update related registries when the relationship changes. See [Media intake](MEDIA_ASSETS.md#media-intake) for asset destinations.
-4. The assistant reads the shared published records. After changing approved case-study or event chapters, regenerate with `node scripts/build-assistant-evidence.mjs`. A Markdown-only excerpt needs a specific approval in `scripts/assistant-canonical.mjs`. Review generated excerpts and the full assistant fingerprint before accepting a change. Keep raw Markdown and intake files outside browser assets.
-5. Run `node scripts/build-assistant-evidence.mjs --check`, `node --test tests/canonical-content.test.mjs`, `node tests/assistant-acceptance.mjs --check` and both builds. Verify the visible content, public citations and their links before publishing. Send any unresolved source conflict back for review.
+Start with the [research and integration framework](development/PORTFOLIO_RESEARCH_FRAMEWORK.md) for intake, source research, claim review, disclosure approval, and publication scope. Keep raw intake and unapproved dossiers in authorized private storage outside the tracked repository and public build. Store approved facts in the owning record above and link them from its inventory.
+
+For authorized website and assistant changes, follow the [content update playbook](development/CONTENT_UPDATE_PLAYBOOK.md) and [data and content flows](development/DATA_AND_CONTENT_FLOWS.md) for the existing projections and evidence checks. Use the [media intake guide](MEDIA_ASSETS.md#media-intake) for public assets. Publication requires explicit approval and the [Git release workflow](development/CI_DEPLOYMENT_AND_GIT_WORKFLOWS.md).
 
 ## Historical execution roadmap
 

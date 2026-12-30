@@ -8,3 +8,4 @@
 - Read `docs/portfolio-design/README.md` alongside the existing project skill before nontrivial portfolio UI work.
 - For typography work, use the project skill with its companion workflow in `docs/portfolio-design/TYPOGRAPHY_WORKFLOW.md`.
 - Before making changes, read [the AI handoff](portfolio-docs/development/AI_HANDOFF.md) and the task-specific preservation references it identifies; verify the current source and preserve existing work.
+- For portfolio content research, imports, updates, or audits, follow the [portfolio research framework](portfolio-docs/development/PORTFOLIO_RESEARCH_FRAMEWORK.md). Establish the authorized scope, find the owning record, and keep private intake and unapproved dossiers outside the tracked repository and public build.
