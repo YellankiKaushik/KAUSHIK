@@ -54,7 +54,7 @@ Vercel is the primary host for [kaaush.vercel.app](https://kaaush.vercel.app/). 
 
 ## Signal Daily newsletter
 
-Signal Daily reader architecture, publication boundaries and maintenance instructions are documented in [portfolio-docs/NEWSLETTER_ARCHITECTURE.md](portfolio-docs/NEWSLETTER_ARCHITECTURE.md). The public catalog is intentionally empty and subscriptions remain disabled until an approved edition is published. Actual editions must come from the approved Signal Daily export workflow; the portfolio does not host the private editor or its database.
+[Signal Daily](https://yellankikaushik.github.io/AI-el-bolet-n/) publishes new editions through its [independent repository](https://github.com/YellankiKaushik/AI-el-bolet-n). The portfolio retains its historical newsletter routes and empty compatibility catalog. The [reader architecture](portfolio-docs/NEWSLETTER_ARCHITECTURE.md) explains the separate publication workflow and private editorial boundaries.
 
 ### Optional environment variables
 
@@ -100,7 +100,7 @@ src/
 portfolio-docs/      Canonical portfolio knowledge and content ownership
 ```
 
-The typed data in `src/data/` publishes approved fields from the owning canonical records. The project catalog controls cards and routes. Each engineering narrative under `src/data/case-studies/` loads on its detail route. See the [canonical workflow](portfolio-docs/README.md) and [project architecture](docs/portfolio-design/PROJECT_SHOWCASE.md).
+The typed data in `src/data/` publishes approved fields from the owning canonical records. The project catalog controls cards and routes. Each engineering narrative under `src/data/case-studies/` loads on its detail route. See the [canonical workflow](portfolio-docs/README.md) and [project architecture](docs/portfolio-design/PROJECT_SHOWCASE.md). For new projects, events, research imports, and other content updates, start with the [portfolio research and integration framework](portfolio-docs/development/PORTFOLIO_RESEARCH_FRAMEWORK.md).
 
 ## Build and deploy
 

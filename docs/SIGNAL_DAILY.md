@@ -1,6 +1,10 @@
 # Signal Daily portfolio integration
 
-## Current local preparation — 25 October 2026
+## Current reader and publication
+
+The portfolio header and footer link to the [independent Signal Daily site](https://yellankikaushik.github.io/AI-el-bolet-n/). New editions publish from the [Signal Daily repository](https://github.com/YellankiKaushik/AI-el-bolet-n) through its approved GitHub Pages workflow. The portfolio keeps the historical archive and edition routes for compatibility. Follow the [maintained architecture](../portfolio-docs/NEWSLETTER_ARCHITECTURE.md) for the current boundaries. The October export instructions below describe the previous integration.
+
+## Historical local preparation — 25 October 2026
 
 See [maintained reader architecture](../portfolio-docs/NEWSLETTER_ARCHITECTURE.md) for exact file mapping and editorial/public data boundaries. Phase 3 removes unused Zod and adds archive/detail/missing-edition metadata via the existing SEO helper. Canonical host `https://kaaush.vercel.app/` is owner-selected and confirmed by Vercel's existing 307 redirect from `kaaushik.vercel.app`; no alias was changed. Full local audit now has 6 moderate findings and production audit 2 moderate, both with zero high/critical. See [current dependency evidence](DEPENDENCY_SECURITY.md).
 

@@ -6,9 +6,13 @@ Repository: YellankiKaushik/KAUSHIK; public URL https://kaaush.vercel.app/. Sour
 
 1. Confirm authorized access and repo identity; run `git rev-parse --show-toplevel`, `git status --short --branch`, `git rev-parse HEAD`, `git diff --name-only`, `git ls-files`. Check staged and untracked work; sanitize remote URLs. Never reset/stash/clean or overwrite unrelated changes.
 2. Read [AGENTS.md](../../AGENTS.md), applicable nested instructions, [this handoff](AI_HANDOFF.md), and [authority rules](DOCUMENTATION_AUTHORITY.md). Read the [canonical ownership guide](../README.md) for content and [design guide](../../docs/portfolio-design/README.md) plus the project [skill](../../.agents/skills/universal-design-development/SKILL.md) for design/UX/motion/QA. Use the [typography workflow](../../docs/portfolio-design/TYPOGRAPHY_WORKFLOW.md) for type changes.
-3. Establish owner-authorized objective, scope and facts; use routing below. Inspect actual modules and dependencies before edits. Compare baseline and current source/history. Stop for missing approval/facts, not merely missing historical context.
+3. Establish owner-authorized objective, scope and facts; use routing below. Inspect actual modules and dependencies before edits. Compare baseline and current source/history. Pause only the affected action when evidence or approval is missing.
 4. Follow [development playbook](FUTURE_DEVELOPMENT_PLAYBOOK.md), [preservation rules](PRESERVATION_AND_MAINTENANCE_RULES.md) and [regression framework](VERIFICATION_AND_REGRESSION_FRAMEWORK.md). Make minimum authorized change; preserve design, public boundaries, identities and unrelated features.
 5. Review diff (including untracked), test as appropriate, update affected references, report dated results and omissions. Explicit owner approval before committing, pushing, merging, triggering deployment or publication. Never equate permission to edit with release permission.
+
+## Portfolio content requests
+
+Start here for a project URL, event link, research document, rough notes, corrections, or a batch. Establish the scope from the request, then identify the input and look for existing record identities before adding anything. Use the [portfolio research and integration framework](PORTFOLIO_RESEARCH_FRAMEWORK.md) for the workflow and [short future requests](AI_TASK_TEMPLATES.md#portfolio-content-requests) for examples. Follow the reading paths below when the request reaches canonical records, the website, or the portfolio assistant.
 
 ## Reading depth
 

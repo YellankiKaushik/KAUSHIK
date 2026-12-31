@@ -1,20 +1,52 @@
 # Reusable AI task templates
 
-Copy a template into a new coding session with authorized KAUSHIK repository access. Replace bracketed details with approved inputs. The following common header applies to every template; it provides scope and verification without copying the corpus.
+Copy a request into a new coding session with authorized KAUSHIK repository access. Replace bracketed details with what you have. The short portfolio content requests can be used on their own. Use the common header for other tasks.
 
 ## Common header
 
 > Work in YellankiKaushik/KAUSHIK. Read root AGENTS.md and portfolio-docs/development/AI_HANDOFF.md, DOCUMENTATION_AUTHORITY.md, the applicable reading paths and VERIFICATION_AND_REGRESSION_FRAMEWORK.md. Inspect current branch/HEAD/status and actual source; preserve all unrelated owner edits. Make only the authorized change, retain existing visual identity/behavior and approved facts, verify relevant checks and update only affected documentation. Report what was actually read/run, changed paths, limitations and approval status. Do not stage, commit, push, merge or deploy unless I explicitly authorize that operation.
 
-References: [handoff](AI_HANDOFF.md), [authority](DOCUMENTATION_AUTHORITY.md), [regression](VERIFICATION_AND_REGRESSION_FRAMEWORK.md), [content](CONTENT_UPDATE_PLAYBOOK.md), [playbook](FUTURE_DEVELOPMENT_PLAYBOOK.md), [maintenance](PRESERVATION_AND_MAINTENANCE_RULES.md). All templates include the common header and its approval boundary.
+The approval boundary applies to every request. [Handoff](AI_HANDOFF.md) · [Authority](DOCUMENTATION_AUTHORITY.md) · [Regression](VERIFICATION_AND_REGRESSION_FRAMEWORK.md) · [Content](CONTENT_UPDATE_PLAYBOOK.md) · [Development](FUTURE_DEVELOPMENT_PLAYBOOK.md) · [Preservation](PRESERVATION_AND_MAINTENANCE_RULES.md)
 
 ## General-purpose request
 
 > Objective [desired result]. Authorized scope [files/features or outcome]; exclusions [unchanged behavior]. Inputs [approved facts/evidence, reproduction or acceptance criteria]. Use the task-specific handoff route to identify source owners; propose minimum change, validate targeted and dependency checks, update affected guides, report actual evidence. Ask before expanding scope/publication.
 
-## Add a project
+## Portfolio content requests
 
-> Add approved project [title, slug, scope, contribution, stack, limitations, public evidence, visibility]. Follow content playbook and data-flow/project route; update canonical record/index then reviewed project catalog/case chapters, conditional relations and sitemap. Preserve archive filters/cards; verify canonical, assistant evidence/retrieval/acceptance, links and both bases; update affected references. No unrelated layout or new facts.
+Use ordinary language or name a mode. A link or a short note is enough to start. [Execution modes and approval boundaries](PORTFOLIO_RESEARCH_FRAMEWORK.md)
+
+### Research only
+
+> Follow the KAUSHIK portfolio research framework. Research [project or event link/name] and save the dossier in my authorized private workspace. Use RESEARCH ONLY.
+
+### Add a project
+
+> Follow the KAUSHIK portfolio research framework. Research [repository URL] comprehensively and update the canonical project record with approved facts. Use DOCUMENTATION UPDATE. Include my relevant experience from [optional notes].
+
+### Add an event
+
+> Follow the KAUSHIK portfolio research framework. Identify the exact edition from [official registration URL or event name]. Check official sources and relevant LinkedIn posts, and include my experience from [optional notes]. Use DOCUMENTATION UPDATE to add or update the canonical event record with approved facts.
+
+### Import a research document
+
+> Follow the KAUSHIK portfolio research framework. Read [attached research document] in full, revalidate important claims at their sources, and reconcile it with existing records. Integrate approved facts using DOCUMENTATION UPDATE.
+
+### Update existing professional content
+
+> Follow the KAUSHIK portfolio research framework. Find [record name, slug, or link], verify [correction or new context] using [source, if available], and update the owning record while preserving its identity. Use DOCUMENTATION UPDATE.
+
+### Integrate a batch
+
+> Follow the KAUSHIK portfolio research framework. Process [links, attachments, and notes], resolve duplicates and relationships, and integrate approved facts using FULL PORTFOLIO INTEGRATION.
+
+### Integrate and publish
+
+> Follow the KAUSHIK portfolio research framework for [item, evidence, and approved scope]. Use FULL PORTFOLIO INTEGRATION AND PUBLISH. Update the canonical record, website and assistant where approved, verify the result, and publish this reviewed update through the protected Git workflow.
+
+### Audit records and evidence
+
+> Follow the KAUSHIK portfolio research framework. Use AUDIT AND RECONCILIATION to check [records] for duplicate identities, superseded facts, broken links and unsupported claims. Report the evidence and any unresolved conflicts.
 
 ## Add an achievement
 
@@ -27,14 +59,6 @@ References: [handoff](AI_HANDOFF.md), [authority](DOCUMENTATION_AUTHORITY.md), [
 ## Add experience
 
 > Add [role, organization, employment/training/simulation classification, dates, responsibilities, personal contribution, verified evidence]. Follow experience reading path; canonical then typed roles/narrative, conditional relations and public route. Test canonical/assistant/overview/detail and links. Preserve classification and scope; no invented outcomes.
-
-## Add an event
-
-> Add [event, organizer, dates, participation, technical topics/learning, evidence, related work]. Use community/matrix/event ownership, typed catalog and narrative, event/challenge relations only if supported. Run event-discovery, canonical/assistant, archive/detail/filter/history QA. No invented attendance or placement.
-
-## Update existing professional content
-
-> Correct [existing record/slug, approved fact, public wording, supporting evidence]. Follow authority/content playbook; update canonical first, then public projection and evidence, preserving identity, tone and unrelated claims. Run relevant canonical/assistant and visible/link checks. No broad rewriting.
 
 ## Update a page UI
 

@@ -1,5 +1,17 @@
 # Dependency release review
 
+## PR #12 development dependency remediation
+
+The [original frontend run](https://github.com/YellankiKaushik/KAUSHIK/actions/runs/52812076610/job/163476129438) failed `npm audit --audit-level=high` with one high and three moderate affected package entries. Its production audit reported zero. A fresh registry audit of the original lockfile reported five affected entries, including the newly reported glob matcher dependency.
+
+| Development dependency path | Locked update | Evidence |
+| --- | --- | --- |
+| ESLint → `@eslint/eslintrc` → `js-yaml` | 4.3.2 → 4.3.3 within `^4.1.1` | [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) |
+| `typescript-eslint` → `@typescript-eslint/typescript-estree` → `minimatch` | 11.0.10 → 11.0.31 within `^11.0.1`. Its dependencies resolve `@isaacs/nonrecursive-glob-match` 1.1.0 → 1.1.14 and `brace-expansion` 5.0.12 → 5.1.6. Node 24 satisfies the engine requirement. | [Minimatch fixed range](https://github.com/advisories/GHSA-p9q2-3w37-w9wr), [glob matcher advisory](https://github.com/advisories/GHSA-69rp-mmxg-f33g) |
+| Tailwind and `postcss-nested`, plus `@tailwindcss/typography` via its existing scoped override → `postcss-selector-parser` | 6.1.5 → 6.1.6. The patched parser replaces its external `cssesc` dependency with an internal implementation. | [GHSA-67xj-gfww-g738](https://github.com/advisories/GHSA-67xj-gfww-g738) |
+
+Updated the existing typography override and ran `npm audit fix --package-lock-only --ignore-scripts --no-fund`. The remaining changes are transitive lockfile resolutions. A clean `npm ci --no-audit --no-fund` on Node 24.16.0 and npm 11.9.0 installed 397 packages. Fresh `npm audit --omit=dev --audit-level=high` and `npm audit --audit-level=high` both exited successfully with zero vulnerabilities. The workflow retains its existing audit gates.
+
 ## 8 December 2026 appearance and showcase review
 
 `npm ls cross-spawn` and `npm explain cross-spawn` identified ESLint 9.39.2 as the sole parent of `cross-spawn` 7.1.0. The full audit flagged the dependency and the dependent ESLint entry. The existing `overrides.eslint.cross-spawn` now selects 7.1.1, and npm regenerated the package's resolution and integrity entry in `package-lock.json`. ESLint's declared range accepts the patched release. [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
