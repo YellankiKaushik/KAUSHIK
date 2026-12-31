@@ -22,6 +22,7 @@ const groups = [
     { label: "Challenges & Participation", to: "/experience/challenge-participation" },
     { label: "Technical Writing", to: "/writing" },
     { label: "Signal Daily", to: SIGNAL_DAILY_URL },
+    { label: "Latest newsletter on portfolio", to: "/newsletter" },
   ] },
   { title: "Professional", links: [
     { label: "Education", to: "/#education" },

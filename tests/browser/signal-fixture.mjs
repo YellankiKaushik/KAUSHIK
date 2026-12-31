@@ -50,8 +50,20 @@ export async function checkSignalFixture(browser, root, checkA11y) {
       const contentType = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : "font/woff2";
       return route.fulfill({ contentType, body });
     });
+    await context.route("https://yellankikaushik.github.io/AI-el-bolet-n/latest.json", route => route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ schema_version: 1, edition: {
+        title: "Synthetic latest public edition", topic: "AI", intro: "Fictional public summary.",
+        published_at: "2026-12-31T06:00:00+00:00", slug: "synthetic-latest-public-edition",
+      } }),
+    }));
     const page = await context.newPage();
     await page.goto(new URL("newsletter", root).href);
+    const latest = page.getByRole("region", { name: "Latest public edition" });
+    const latestLink = latest.getByRole("link", { name: "Synthetic latest public edition" });
+    await latestLink.waitFor();
+    assert.equal(await latestLink.getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/issue/synthetic-latest-public-edition/");
     const search = page.getByRole("searchbox", { name: "Search editions" });
     const topic = page.getByRole("combobox", { name: "Topic" });
     const email = page.getByRole("textbox", { name: "Email address" });

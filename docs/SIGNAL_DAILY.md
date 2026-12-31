@@ -2,7 +2,13 @@
 
 ## Current reader and publication
 
-The portfolio header and footer link to the [independent Signal Daily site](https://yellankikaushik.github.io/AI-el-bolet-n/). New editions publish from the [Signal Daily repository](https://github.com/YellankiKaushik/AI-el-bolet-n) through its approved GitHub Pages workflow. The portfolio keeps the historical archive and edition routes for compatibility. Follow the [maintained architecture](../portfolio-docs/NEWSLETTER_ARCHITECTURE.md) for the current boundaries. The October export instructions below describe the previous integration.
+The portfolio header and footer link to the [independent Signal Daily site](https://yellankikaushik.github.io/AI-el-bolet-n/). New editions publish from the [Signal Daily repository](https://github.com/YellankiKaushik/AI-el-bolet-n) through its approved GitHub Pages workflow. The portfolio keeps the historical archive and edition routes for compatibility, and the latest-edition card at `/newsletter` reads the public independent summary on each visit. Its fallback continues linking directly to the independent reader even before the summary endpoint is promoted. Follow the [maintained architecture](../portfolio-docs/NEWSLETTER_ARCHITECTURE.md) for the current boundaries. The October export instructions below describe the previous integration.
+
+## 31 December 2026 — latest-edition preview candidate
+
+This change is scoped to the portfolio reader and footer navigation. It depends on the separate Signal Daily public summary introduced by [Signal Daily PR #7](https://github.com/YellankiKaushik/AI-el-bolet-n/pull/7); until that source is merged and separately promoted, the safe unavailable state and direct reader link remain useful. No real edition is inserted into the portfolio catalog.
+
+Local verification used an isolated copy of 474 Git blobs matching the current main revision `1c7422d023b5eb105dd4bb064e8b52b9c8ff2c57`; the unrelated 37.6 MB public personal reel was omitted from this test copy only. Both Vite bases compiled, TypeScript, ESLint, 310 Node tests, approved assistant evidence, 24 assistant benchmark cases, 145 acceptance cases and both public artifact boundary scans passed. On both local preview bases, Chromium verified the fictional latest summary, null summary, invalid slug response, unavailable server, links, both themes, no horizontal overflow and no CSP violations at 1440 and 390px. No live publishing, subscriber form submission, or server-side account setting change occurred. The actual public response/CORS and complete media build remain release acceptance checks.
 
 ## Historical local preparation — 25 October 2026
 

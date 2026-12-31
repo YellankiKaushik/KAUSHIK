@@ -27,6 +27,10 @@ test("Vercel applies security headers, retires the resume and preserves API and 
   assert.doesNotMatch("/media/personal-reel.mp4", new RegExp(immutable.src));
   assert.doesNotMatch("/index.html", new RegExp(immutable.src));
   assert.match(policy, /base-uri 'none'; frame-ancestors 'none'/);
+  const connections = policy.split(";").find(directive => directive.trim().startsWith("connect-src")).trim().split(/\s+/);
+  assert.ok(connections.includes("https://yellankikaushik.github.io/AI-el-bolet-n/latest.json"));
+  assert.ok(!connections.includes("https://yellankikaushik.github.io"));
+
   assert.doesNotMatch(policy.split(";").find(directive => directive.trim().startsWith("script-src")), /unsafe-inline|unsafe-eval/);
   for (const file of ["index.html", "public/404.html"]) {
     const html = (await read(file)).replace(/\r\n?/g, "\n");

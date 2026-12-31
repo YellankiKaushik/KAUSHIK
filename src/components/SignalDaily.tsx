@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, Newspaper, Radio } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import catalog from "@/data/newsletters.json" with { type: "json" };
 import { usePageSeo } from "@/utils/seo";
 import { SIGNAL_DAILY_URL } from "@/data/signalDailyUrl";
+import { fetchLatestSignalEdition, latestSignalEditionUrl, type LatestSignalEdition } from "@/data/signalDailyLatest";
 import { trackEvent } from "@/utils/analytics";
 import { useSearchMeasurement } from "@/hooks/useSearchMeasurement";
 import "./SignalDaily.css";
@@ -33,6 +34,65 @@ function Subscribe() {
       )}
     </aside>
   );
+}
+
+type LatestState =
+  | { status: "loading" | "unavailable" }
+  | { status: "ready"; edition: LatestSignalEdition | null };
+
+function LatestPublicEdition() {
+  const [state, setState] = useState<LatestState>({ status: "loading" });
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      if (active) setState({ status: "unavailable" });
+    }, 5000);
+    fetchLatestSignalEdition(controller.signal)
+      .then(edition => {
+        if (active && !controller.signal.aborted) setState({ status: "ready", edition });
+      })
+      .catch(() => {
+        if (active) setState({ status: "unavailable" });
+      })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, []);
+
+  return <section className="signal-archive" aria-labelledby="signal-latest-title">
+    <h2 className="professional-heading professional-subheading" id="signal-latest-title">Latest public edition</h2>
+    {state.status === "ready" && state.edition ? (
+      <article className="edition-card edition-latest golden-surface">
+        <p className="signal-edition-meta">
+          <span>{state.edition.topic}</span>
+          <time dateTime={state.edition.published_at}>{state.edition.published_at.slice(0, 10)}</time>
+        </p>
+        <h3 className="professional-heading">
+          <a href={latestSignalEditionUrl(state.edition)}
+            onClick={() => trackEvent("signal_daily_interaction", { action: "edition_open" })}>
+            {state.edition.title}
+          </a>
+        </h3>
+        <p className="copy">{state.edition.intro}</p>
+        <a className="text-link" href={latestSignalEditionUrl(state.edition)}>Read the full edition <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </article>
+    ) : (
+      <div className="signal-empty">
+        <Newspaper size={24} aria-hidden="true" />
+        <div>
+          <p role="status" className="copy">{state.status === "loading" ? "Checking the independent reader…" :
+            state.status === "ready" ? "No edition has been published on the independent reader yet." :
+            "The latest edition could not be loaded."}</p>
+          <a className="text-link" href={SIGNAL_DAILY_URL}>Open Signal Daily <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+    )}
+  </section>;
 }
 
 function EditionMeta({ edition }: { edition: Edition }) {
@@ -132,13 +192,14 @@ export function NewsletterPage() {
               <p className="eyebrow"><Radio size={19} aria-hidden="true" />AI Newsletter</p>
               <h1 className="professional-heading" tabIndex={-1} data-route-heading>Signal Daily</h1>
               <p className="copy">A briefing on AI, reviewed by a human and linked to original sources.</p>
-              <p className="copy">New editions are published on the independent Signal Daily website. This portfolio route preserves the historical archive.</p>
+              <p className="copy">Explore the latest published briefing here, or visit the independent reader for the full archive.</p>
               <a className="text-link" href={SIGNAL_DAILY_URL}>Read Signal Daily <ArrowUpRight size={15} aria-hidden="true" /></a>
             </header>
             <Subscribe />
           </div>
+          <LatestPublicEdition />
           <section className="signal-archive" aria-labelledby="signal-archive-title">
-            <h2 className="professional-heading professional-subheading" id="signal-archive-title">Edition archive</h2>
+            <h2 className="professional-heading professional-subheading" id="signal-archive-title">Edition archive (historical)</h2>
             {editions.length > 0 && (
               <div className="signal-filters" data-clarity-mask="true">
                 <label>Search editions<input type="search" value={query} onChange={event => {
@@ -163,7 +224,7 @@ export function NewsletterPage() {
                 <Newspaper size={24} aria-hidden="true" />
                 <div>
                   <h3 className="professional-heading">{editions.length ? "No matching editions" : "No published editions yet"}</h3>
-                  <p className="copy">{editions.length ? "Try a different search or topic." : "Published briefings will appear here once they have been approved."}</p>
+                  <p className="copy">{editions.length ? "Try a different search or topic." : "Older editions from the historical portfolio catalog will appear here if available."}</p>
                 </div>
               </div>
             )}
