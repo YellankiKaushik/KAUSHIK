@@ -9,6 +9,7 @@ const development = "portfolio-docs/development";
 const framework = `${development}/PORTFOLIO_RESEARCH_FRAMEWORK.md`;
 const entryPoints = [
   "AGENTS.md",
+  "README.md",
   "portfolio-docs/README.md",
   `${development}/README.md`,
   `${development}/AI_HANDOFF.md`,
