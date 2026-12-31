@@ -211,7 +211,9 @@ async function checkWritingAndFooter(page, base) {
   await page.reload();
   await title.waitFor();
   const footer = page.getByRole("navigation", { name: "Footer navigation" });
-  assert.equal(await footer.getByRole("link").count(), 15);
+  assert.equal(await footer.getByRole("link").count(), 16);
+  assert.equal(await footer.getByRole("link", { name: "Signal Daily", exact: true }).getAttribute("href"), "https://yellankikaushik.github.io/AI-el-bolet-n/");
+  assert.equal(await footer.getByRole("link", { name: "Latest newsletter on portfolio" }).getAttribute("href"), new URL("newsletter", base).pathname);
   await checkA11y(page, `${base.pathname} writing and footer`);
   await footer.getByRole("link", { name: "Get in Touch" }).click();
   await page.waitForURL(new URL("#contact", base).href);
